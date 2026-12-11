@@ -144,6 +144,22 @@ try {
   assert.notEqual(hash(await compounding.locator('canvas').screenshot()), hash(compoundingBefore)); await screenshot(page, 'compounding-file');
   record('Embedded injection and compounding controls alter actual rendered geometry and manual-axis state');
 
+  await page.evaluate(() => switchTab('proc')); await page.selectOption('#process', 'extrusion');
+  const tube = page.locator('#processEquipmentMotion');
+  await page.waitForFunction(() => document.querySelector('#processEquipmentMotion')?.dataset.motionState === 'ready');
+  await page.locator('.atlas-step[data-step="3"]').click();
+  assert.equal(await tube.locator('[data-eq="focus"]').inputValue(), 'saw');
+  await tube.locator('.equipment-study summary').click();
+  await tube.locator('[data-study-drive]').selectOption('cutter');
+  assert.match(await tube.locator('.study-result').innerText(), /6\.00 cuts\/min.*10\.00 s\/cut/);
+  const beforeSaw = hash(await tube.locator('canvas').screenshot());
+  await tube.locator('[data-study-run]').click();
+  await page.waitForFunction(() => PHAEquipmentMotion.getState().study?.cycles > .005);
+  await tube.locator('[data-study-stop]').click();
+  assert.notEqual(hash(await tube.locator('canvas').screenshot()), beforeSaw);
+  await screenshot(page, 'extrusion-saw-file');
+  record('Offline extrusion checkpoint opens the flying saw and drives its GLB from cuts per minute');
+
   let flash = await flashModel(page); assert.ok(flash.model && !flash.failed);
   await page.locator('#fg-image-open img').evaluate(image => image.decode()); await range(page, '#fg-opening', 95);
   const opened = await page.evaluate(() => PHAFlashGuide.snapshot());

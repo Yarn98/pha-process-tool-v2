@@ -223,15 +223,8 @@ kit.bake_linear()
 SCREW_PER_M, STACK_PER_M = TURNS['screw'] / TRAVEL, 1000 / (math.pi * STACK_D)
 WIND = 2.0                                           # metres of sheet wound during the winding step (compressed growth)
 STARTUP, CONTROLS = kit.startup(
-    ['실제 라인의 기동 순서입니다. 롤 갭을 연 상태에서 스크류가 용융 시트를 평다이 밖으로 밀어내 상단과 중단 롤 사이로 넣고, 유압 실린더로 '
-     '상단 롤을 내려 갭을 닫고, 갭 조정기로 하단 롤을 올려 중단·하단 롤 갭을 맞춘 뒤 롤 스택을 돌려 시트를 S자로 감아 롤러 테이블, 트림, '
-     '인취를 거쳐 권취기까지 보내고 권취를 시작합니다. 실제 라인은 존과 롤 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 '
-     '기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.',
-     'The real start-up order: with the roll gaps open, the screw pushes the melt sheet out of the flat die between the top '
-     'and middle rolls; the hydraulic cylinders lower the top roll to close the gap, the gap adjusters raise the bottom roll '
-     'to set the middle-bottom gap, the stack draws the sheet through its S-wrap over the roller table, trim and haul-off to '
-     'the winder, and winding starts. A real line only lets the screw start once every zone and roll has reached its set '
-     'point and soaked (cold-start protection); the model starts after that.'],
+    ['예열과 온도 안정화가 끝난 모형입니다. 롤 간격을 조절한 뒤 시트가 세 롤 사이를 S자로 지나 권취기에 도달하는 과정을 따라가세요.',
+     'The model starts after warm-up and soaking. Adjust the gaps and follow the S-shaped web path through the three rolls to the winder.'],
     [kit.step('screw', ['압출 시작 · 스크류 회전', 'Start extruding · screw'],
               ['스크류를 돌려 용융 시트를 평다이에서 열린 상단·중단 롤 사이로 보내세요.',
                'Turn the screw to push the melt sheet from the flat die into the open gap between the top and middle rolls.'],
@@ -265,8 +258,8 @@ STARTUP, CONTROLS = kit.startup(
               spin={'winder': [round(WIND * 1000 / (math.pi * (CORE_D + WOUND_D) / 2), 4), 0], 'roll': [round(WIND * STACK_PER_M, 4), 0],
                     'screw': [round(WIND * SCREW_PER_M, 4), 0]},
               wind={'node': 'Winder_body', 'core': round(CORE_D / WOUND_D, 4)})],
-    ['기동 완료 · "자동 공정으로 돌아가기"를 누르면 정상 운전(3 m/min)을 재생합니다.',
-     'Start-up complete. Choose "Return to cycle" to play steady running at 3 m/min.'],
+    ['기동 완료 · "자동 공정으로 돌아가기"를 누른 뒤 "재생"을 누르면 정상 운전(3 m/min)을 재생합니다.',
+     'Start-up complete. Choose "Return to cycle" then "Play" to see steady running at 3 m/min.'],
     LOOP, pinned={'nip': 1, 'gap': 1})
 centre = [(ext['x_rear'] + X_WIND + WR) / 2, .85, 0]
 META = {

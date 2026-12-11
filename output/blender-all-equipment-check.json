@@ -7,6 +7,7 @@
     "extrusion: signed screw rotation matches the helix and conveys toward the die (+X)",
     "extrusion: both belt runs that grip the profile move downstream; pulley speed = 1000 v / (pi d)",
     "extrusion: flying saw moves with the profile at line speed while cutting; one 500 mm cut per loop",
+    "extrusion: hollow tube, 4 mm seam follows the feed through all 241 frames, blade centered during travel, clamp releases on return",
     "compounding: start-up - product segments tile the path from the die, thread steps chain, actuators key open to closed, every moved carrier stands in a new pose half-way through its step, and cylinder rods stay on axis inside their bodies through the stroke",
     "compounding: closed and open - no two roll stands (bearing blocks, rotary unions, hoses) intersect, and no carriage part intersects a part it does not ride with (rods in their own bodies excepted)",
     "compounding: both bilobal screws co-rotate on fixed axes at the stated centre distance and convey toward the die",
@@ -42,9 +43,10 @@
   ],
   "models": {
     "extrusion": {
-      "objects": 169,
+      "objects": 173,
       "motion_groups": [
         "cutter",
+        "feed",
         "flow",
         "haul",
         "nip",

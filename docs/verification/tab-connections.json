@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-10-30T00:13:51.461Z",
+  "reviewed": "2026-12-11T23:18:52.385Z",
   "scope": [
     "proc",
     "hist",
@@ -19,7 +19,7 @@
   "testOnlyInstrumentation": "Expose unchanged myaiExecTool in the existing localhost-only test hook; no production file altered.",
   "chartVersion": "4.4.0",
   "sourceSha256": {
-    "index.html": "04cf7e7d1b1bbb45bfe9f4d6768f259f6eb777635f6b9aadfa2198926acc9b2e",
+    "index.html": "92dfb1d15da93ebf31bd5e635836352ecfb73d0f22da693c390c590f9ad41ae9",
     "custom.js": "5168214ac7e1e9943265dd0f4b107dc6c00c51c97af4c743f4dc2c647d7e5be3"
   },
   "baseline": {
@@ -682,7 +682,7 @@
       "status": "passed",
       "observations": {
         "saved": {
-          "ts": "2026-10-30T00:12:20.094Z",
+          "ts": "2026-12-11T23:17:29.842Z",
           "proc": "extrusion",
           "grade": "CA1180P",
           "params": {

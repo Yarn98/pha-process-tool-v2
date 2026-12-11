@@ -37,15 +37,17 @@ CUT = .5                             # cut length, m
 LOOP = CUT / (LINE_SPEED / 60)       # 10 s: one cut per loop
 FRAMES = round(LOOP * FPS)
 PULLEY_D = 80.0                      # haul-off belt pulley, mm
-RPM = {'screw': 60.0, 'haul': 1000 * LINE_SPEED / (math.pi * PULLEY_D), 'cutter': LINE_SPEED / CUT}
+RPM = {'screw': 60.0, 'haul': 1000 * LINE_SPEED / (math.pi * PULLEY_D)}
+SAW_CYCLES_MIN = LINE_SPEED / CUT
 TURNS = {'screw': 10, 'haul': 2, 'cutter': 1}        # whole turns (cutter: saw cycles) per loop
 for _key, _turns in TURNS.items():
-    _exact = RPM[_key] * LOOP / 60
+    _exact = (SAW_CYCLES_MIN if _key == 'cutter' else RPM[_key]) * LOOP / 60
     assert abs(_turns - _exact) / _exact < .006, (_key, _exact)
 
 D = .045
 AX = 1.00
 PROFILE_R = .016                     # 32 mm tube
+BORE_R = PROFILE_R * .8             # illustrative wall only, not a product tolerance
 ADAPTER = (0.0, .135)
 DIE = (.135, .335)
 BATH = (.45, 2.95)
@@ -92,12 +94,14 @@ bath = [kit.box('Bath tank', ((BATH[0] + BATH[1]) / 2, 0, AX - .05), (BATH[1] - 
 for y in (-.151, .151):
     bath.append(kit.box('Bath wall', ((BATH[0] + BATH[1]) / 2, y, AX), (BATH[1] - BATH[0], .002, .10), M['stainless'], bevel=0))
 for x in BATH:
-    bath.append(kit.box('Bath end', (x, 0, AX), (.004, .30, .10), M['stainless'], bevel=0))
+    end = kit.box('Bath end', (x, 0, AX), (.004, .30, .10), M['stainless'], bevel=0)
+    kit.boolean_cut(end, (x, 0, AX), (.012, .04, .04))
+    bath.append(end)
 bath += [kit.box('Bath water', ((BATH[0] + BATH[1]) / 2, 0, (AX - .049 + WATER) / 2), (BATH[1] - BATH[0] - .01, .296, WATER - AX + .049),
                  M['water'], bevel=0),
          kit.box('Bath lid', ((BATH[0] + BATH[1]) / 2, .08, AX + .056), (BATH[1] - BATH[0], .14, .004), M['stainless'], bevel=0),
          kit.box('Bath lid window', ((BATH[0] + BATH[1]) / 2, -.07, AX + .056), (BATH[1] - BATH[0], .16, .004), M['glass'], bevel=0),
-         kit.cylinder('Calibrator sleeve', (BATH[0] + .10, 0, AX), PROFILE_R + .006, .18, 'X', M['brass'], segments=32),
+         kit.ring('Calibrator sleeve', BATH[0]+.01, BATH[0]+.19, PROFILE_R+.0005, PROFILE_R+.006, (0, AX), M['brass']),
          kit.box('Bath frame', ((BATH[0] + BATH[1]) / 2, 0, AX - .07), (BATH[1] - BATH[0] + .04, .34, .03), M['paint_dark']),
          kit.box('Vacuum pump', (1.2, .32, .25), (.30, .24, .30), M['paint_accent'], bevel=.01),
          kit.box('Water tank', (2.2, .32, .25), (.50, .24, .40), M['stainless'], bevel=.006),
@@ -180,13 +184,33 @@ kit.actuate(nip, FRAMES, (0, 0, OPEN))
 # Flying saw: the carriage clamps the profile, travels 200 mm with it while the blade plunges, then returns.
 saw = kit.empty('SawCarriage', (SAW_X0, 0, AX), group='cutter')
 # The blade disc lies in the cut plane (normal +X) beside the profile and plunges across it in -Y.
-carriage = [kit.box('Saw carriage plate', (0, 0, -.12), (.16, .30, .02), M['steel_dark']),
-            kit.box('Saw clamp', (0, 0, PROFILE_R + .01), (.05, .06, .02), M['steel'], bevel=.003),
-            kit.box('Saw motor', (.10, .16, 0), (.14, .12, .12), M['paint_accent'], bevel=.008),
-            kit.box('Saw blade guard', (.035, .16, .05), (.012, .26, .16), M['warning'], bevel=.003)]
+carriage = [kit.box('Saw carriage plate', (.03, .065, -.12), (.30, .34, .02), M['steel_dark']),
+            kit.box('Clamp seat', (-.06, 0, (-.11-PROFILE_R)/2), (.055, .058, .11-PROFILE_R), M['cast']),
+            kit.ring('Clamp guide', -.01, .01, .0095, .020, mat=M['brass'])]
+carriage[-1].rotation_euler.y = math.pi / 2
+carriage[-1].location = (-.06, 0, .097)
+for side in (-1, 1):
+    carriage.append(kit.box('Clamp bridge', (-.06, side*.043, .097), (.035, .046, .018), M['paint_accent']))
+    carriage.append(kit.box('Bridge post', (-.06, side*.06, -.011), (.04, .018, .198), M['steel']))
+    carriage.append(kit.box('Slide guide', (.096+side*.045, .11, -.098), (.02, .18, .024), M['steel']))
+    carriage.append(kit.box('Rail block', (.03, .065+side*.11, -.14), (.18, .04, .02), M['cast']))
 kit.join(carriage, 'SawCarriage_body').parent = saw
-blade = kit.empty('SawBlade', (.02, .12, 0), saw)
-blade_parts = [kit.cylinder('Saw disc', (0, 0, 0), .10, .003, 'X', M['chrome'], segments=48)]
+clamp = kit.empty('SawClamp', (-.06, 0, 0), saw)
+kit.join([kit.box('Upper jaw', (0, 0, PROFILE_R+.01), (.05, .06, .02), M['steel'], bevel=.003),
+          kit.cylinder('Clamp stem', (0, 0, .079), .009, .086, 'Z', M['chrome'])], 'SawClamp_body').parent = clamp
+# Spindle, motor and hood share a cross slide. The cut plane is the carriage origin,
+# not the front of the motor. Only the blade and spindle rotate.
+slide = kit.empty('SawSlide', (0, .13, 0), saw)
+hood = kit.ring('Saw hood', -.012, .02, .11, .12, mat=M['warning'], arc=(-.35, math.pi-.26))
+kit.join([kit.box('Saw motor', (.098, 0, 0), (.136, .10, .10), M['paint_accent'], bevel=.008),
+          kit.ring('Spindle bearing', .015, .030, .0195, .026, mat=M['steel_dark']),
+          kit.box('Slide foot', (.096, 0, -.068), (.12, .09, .036), M['cast']),
+          kit.box('Hood bracket', (.045, 0, .084), (.058, .024, .068), M['warning']), hood],
+         'SawSlide_body').parent = slide
+blade = kit.empty('SawBlade', (0, 0, 0), slide)
+blade_parts = [kit.cylinder('Saw disc', (0, 0, 0), .10, .003, 'X', M['steel'], segments=48),
+               kit.cylinder('Spindle', (.011, 0, 0), .019, .030, 'X', M['steel_dark']),
+               kit.box('Blade index', (-.0017, 0, .064), (.0004, .010, .052), M['warning'], bevel=0)]
 for k in range(24):
     tooth = kit.box('Saw tooth', (0, 0, .101), (.004, .004, .006), M['steel_dark'], bevel=0)
     tooth.rotation_euler.x = TAU * k / 24
@@ -208,13 +232,18 @@ for frame in range(FRAMES + 1):
         plunge = 0.0
     saw.location = (SAW_X0 + x, 0, AX)
     saw.keyframe_insert('location', frame=frame)
-    blade.location = (.02, .12 - .04 * plunge, 0)      # rim from y=+.02 (clear) to -.02 (through the tube)
-    blade.keyframe_insert('location', frame=frame)
+    slide.location.y = .13 - .05 * plunge
+    slide.keyframe_insert('location', frame=frame)
+    # Release above the tube on the return, closing again at the start of the next cut.
+    clamp.location.z = .028 * math.sin(math.pi * f)**2 if frame > start + travel_frames else 0
+    clamp.keyframe_insert('location', frame=frame)
     blade.rotation_euler.x = -TAU * 20 * frame / FRAMES
     blade.keyframe_insert('rotation_euler', index=0, frame=frame)
 saw['cut_frame'] = start + travel_frames // 2
-saw_base = [kit.box('Saw rail', (SAW_X0 + .1, 0, AX - .15), (.50, .30, .02), M['steel']),
-            kit.box('Saw base', (SAW_X0 + .1, 0, (AX - .16) / 2), (.40, .30, AX - .16), M['paint'], bevel=.008)]
+saw_base = [kit.box('Saw rail', (SAW_X0 + .1, .065+side*.11, AX-.16), (.50, .028, .02), M['chrome'])
+            for side in (-1, 1)]
+saw_base += [kit.box('Saw table', (SAW_X0 + .1, .065, AX-.18), (.52, .36, .02), M['steel']),
+             kit.box('Saw base', (SAW_X0 + .1, .065, (AX-.19)/2), (.40, .30, AX-.19), M['paint'], bevel=.008)]
 kit.join(saw_base, 'SawBase')
 
 # Profile: continuous from the die to the saw; cut pieces ride the run-out table and tip into the tray.
@@ -225,37 +254,43 @@ X_TIP = DIE[1] + .02
 S_CUT = profile_end - X_TIP
 S_NIP = HAUL[0] + .10 - X_TIP                       # front 100 mm inside the belts, where they can grip it
 S_END = S_CUT + CUT
-profile = (kit.thread_tubes('Profile', [[(X_TIP, 0, AX), (X_TIP + S_NIP, 0, AX)]], PROFILE_R, M['polymer'], segments=32)
-           + kit.thread_tubes('ProfileDrawn', [[(X_TIP + S_NIP, 0, AX), (profile_end, 0, AX)]], PROFILE_R, M['polymer'], s_from=S_NIP,
-                              segments=32))
+kit.thread_tubes('Profile', [[(X_TIP, 0, AX), (X_TIP + S_NIP, 0, AX)]], PROFILE_R, M['polymer'], r_in=BORE_R, segments=32)
+# During steady operation the uncut length grows from the nip to the next moving seam.
+# On wrap a whole pitch becomes CutPiece00. The first-cut lesson holds the original segment lengths.
+feed = kit.empty('ProfileFeed', (X_TIP + S_NIP, 0, AX), group='feed')
+draw_length = S_CUT - S_NIP
+for section in kit.thread_tubes('ProfileDrawn', [[(0, 0, 0), (draw_length, 0, 0)]], PROFILE_R, M['polymer'],
+                                s_from=S_NIP, r_in=BORE_R, segments=32):
+    section.parent = feed
+for frame in (0, FRAMES):
+    feed.scale.x = (SAW_X0 + CUT * frame / FRAMES - .002 - feed.location.x) / draw_length
+    feed.keyframe_insert('scale', frame=frame)
 extra = kit.thread_tubes('ProfileLead', [[(profile_end, 0, AX), (profile_end + CUT, 0, AX)]], PROFILE_R, M['polymer'],
-                         s_from=S_CUT, extra_from=S_CUT, segments=32)
-first_piece = kit.cylinder('FirstPiece', (0, 0, 0), PROFILE_R, CUT - .004, 'X', M['polymer'], segments=32)
+                         s_from=S_CUT, extra_from=S_CUT, r_in=BORE_R, segments=32)
+first_piece = kit.ring('FirstPiece', -CUT/2+.002, CUT/2-.002, BORE_R, PROFILE_R, mat=M['polymer'], segments=32)
 first_piece.location = (profile_end + CUT / 2, 0, AX)
-FIRST_PATH = [(profile_end + CUT / 2, 0, AX), (RUNOUT[1] - .25, 0, AX), (RUNOUT[1] - .25, -.30, .62)]
-runout = [kit.box('Run-out table', ((RUNOUT[0] + RUNOUT[1]) / 2, 0, AX - PROFILE_R - .02), (RUNOUT[1] - RUNOUT[0], .20, .02), M['stainless']),
+discharge = [(RUNOUT[1] - .25, 0, AX), (RUNOUT[1] - .25, -.14, AX), (RUNOUT[1] - .25, -.30, .62)]
+FIRST_PATH = [(profile_end + CUT / 2, 0, AX), *discharge]
+runout = [kit.box('Run-out table', ((RUNOUT[0] + RUNOUT[1]) / 2, 0, AX - PROFILE_R - .034), (RUNOUT[1] - RUNOUT[0], .20, .02), M['stainless']),
           kit.box('Run-out tray', (RUNOUT[1] - .4, -.32, .45), (.80, .30, .25), M['paint_dark'])]
 for x in (RUNOUT[0] + .1, RUNOUT[1] - .1):
     for y in (-.08, .08):
-        runout.append(kit.box('Run-out leg', (x, y, (AX - PROFILE_R - .03) / 2), (.04, .04, AX - PROFILE_R - .03), M['paint_dark']))
+        runout.append(kit.box('Run-out leg', (x, y, (AX - PROFILE_R - .044) / 2), (.04, .04, AX - PROFILE_R - .044), M['paint_dark']))
 for i in range(5):
-    runout.append(kit.cylinder('Run-out roller', (RUNOUT[0] + .15 + .3 * i, 0, AX - PROFILE_R - .006), .012, .16, 'Y', M['steel']))
+    runout.append(kit.cylinder('Run-out roller', (RUNOUT[0] + .15 + .3 * i, 0, AX - PROFILE_R - .012), .012, .16, 'Y', M['steel']))
 kit.join(runout, 'RunOutTable')
 # The profile moves at line speed; downstream of the cut position it is a chain of 0.5 m pieces. Each piece is
 # placed so that a piece's rear end reaches the cut position exactly when the saw cuts (mid travel).
 cut_fraction = SAW_START + .5 * travel_frames / FRAMES
 start_x = profile_end + CUT / 2 - CUT * cut_fraction
-piece_path = [Vector((start_x, 0, AX)), Vector((RUNOUT[1] - .05, 0, AX)), Vector((RUNOUT[1] - .25, -.30, .62))]
+piece_path = [Vector(p) for p in [(start_x, 0, AX), *discharge]]
 length = kit.path_length(piece_path)
-pieces = math.ceil(length / CUT) + 1
+pieces = math.ceil(length / CUT)
 for i in range(pieces):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=PROFILE_R, depth=CUT - .004, rotation=(0, math.pi / 2, 0))
-    piece = bpy.context.object
-    piece.name = 'CutPiece%02d' % i
-    piece.data.materials.append(M['polymer'])
+    piece = kit.ring('CutPiece%02d' % i, -CUT/2+.002, CUT/2-.002, BORE_R, PROFILE_R, mat=M['polymer'], segments=32)
     piece['motion_group'] = 'flow'
     for frame in range(FRAMES + 1):
-        s = (i * CUT + CUT * frame / FRAMES) % (pieces * CUT)
+        s = i * CUT + CUT * frame / FRAMES
         piece.location = kit.point_at(piece_path, min(s, length))
         piece.scale = (1, 1, 1) if s <= length else (.001, .001, .001)
         piece.keyframe_insert('location', frame=frame)
@@ -282,16 +317,11 @@ centre = [(ext['x_rear'] + RUNOUT[1]) / 2, .95, 0]
 # Start-up: screw and haul-off turns follow the steady line ratios (60 rpm at 3 m/min = 20 screw turns per metre).
 SCREW_PER_M, HAUL_PER_M = RPM['screw'] / LINE_SPEED, 1000 / (math.pi * PULLEY_D)
 STARTUP, CONTROLS = kit.startup(
-    ['실제 라인의 기동 순서입니다. 스크류가 압출물을 다이 밖으로 밀어내면 작업자가 교정조와 수조를 지나 인취까지 끌어 넣고, '
-     '인취 벨트를 닫아 제품을 물린 뒤 절단기 너머로 보내 첫 절단을 합니다. 실제 라인은 존 온도가 설정값에 도달하고 균열(soak) 시간이 '
-     '지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.',
-     'The real start-up order: the screw pushes the extrudate out of the die, the operator leads it through the calibrator '
-     'and bath into the haul-off, the belts close on it and draw it past the saw for the first cut. A real line only lets the '
-     'screw start once every zone has reached its set point and soaked (cold-start protection); the model starts after that.'],
+    ['예열과 온도 안정화가 끝난 상태에서 시작하는 모형입니다. 슬라이더를 순서대로 움직여 튜브가 인취 벨트와 플라잉 톱을 지나는 과정을 살펴보세요.',
+     'This model starts after warm-up and soaking. Move the sliders in order to follow the tube through the haul-off and flying saw.'],
     [kit.step('screw', ['압출 시작 · 스크류 회전', 'Start extruding · screw'],
-              ['스크류를 돌려 압출물을 다이에서 교정조와 냉각 수조를 지나 인취 벨트 사이까지 보내세요. 실제로는 작업자가 손으로 끌어 넣습니다.',
-               'Turn the screw to push the extrudate from the die through the calibrator and bath into the haul-off belts; '
-               'on a real line the operator leads it by hand.'],
+              ['스크류 회전 슬라이더를 움직여 다이에서 나온 튜브가 교정조와 냉각 수조를 지나 인취 벨트에 도달하는지 확인하세요.',
+               'Move the screw slider and follow the tube from the die through sizing and cooling to the haul-off belts.'],
               once=True, spin={'screw': [round(S_NIP * SCREW_PER_M, 4), 0]}, thread=[0, S_NIP]),
      kit.step('nip', ['인취 벨트 닫힘 · 가압 실린더', 'Close the belts · pressure cylinders'],
               ['압출물이 벨트 사이에 들어왔습니다. 가압 실린더로 상부 벨트를 내려 제품을 무세요.',
@@ -310,9 +340,10 @@ STARTUP, CONTROLS = kit.startup(
               needs=['haul'], once=True, move='cutter', spin={'haul': [TURNS['haul'], 0], 'screw': [TURNS['screw'], 0]},
               release={'node': 'FirstPiece', 'at': round(saw['cut_frame'] / FRAMES, 5), 'cut_s': round(S_CUT, 5),
                        'path': [kit.three(p) for p in FIRST_PATH]})],
-    ['기동 완료 · "자동 공정으로 돌아가기"를 누르면 정상 운전(3 m/min)을 재생합니다.',
-     'Start-up complete. Choose "Return to cycle" to play steady running at 3 m/min.'],
+    ['기동 완료 · "자동 공정으로 돌아가기"를 누른 뒤 "재생"을 누르면 정상 운전(3 m/min)을 재생합니다.',
+     'Start-up complete. Choose "Return to cycle" then "Play" to see steady running at 3 m/min.'],
     LOOP)
+STARTUP['held'] = {'feed': (profile_end + .002 - SAW_X0) / CUT}
 META = {
     'id': 'extrusion', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/extrusion-motion-poster.png', 'model': 'assets/equipment/extrusion-motion.glb',
@@ -322,7 +353,9 @@ META = {
     'views': [{'key': 'all', 'label': ['전체 라인', 'Whole line'], 'center': centre, 'zoom': 1},
               kit.camera_view('screw', ['스크류·배럴 단면', 'Screw & barrel cutaway'], (-.7, 0, AX), (1.2, -6.0, 5.2), 3.4),
               kit.camera_view('die', ['다이·교정조', 'Die & calibration'], (.3, 0, AX), (1.5, -6.0, 3.0), 6),
-              kit.camera_view('finish', ['인취·절단', 'Haul-off & saw'], (3.9, 0, AX - .05), (1.5, -6.0, 3.0), 4)],
+              kit.camera_view('finish', ['인취·절단', 'Haul-off & saw'], (3.9, 0, AX - .05), (1.5, -6.0, 3.0), 4),
+              kit.camera_view('saw', ['플라잉 톱·클램프', 'Flying saw & clamp'],
+                              (profile_end, .06, AX - .025), (-4.2, -5.0, 2.6), 10)],
     'heat': {'input': 'process', 'reference': 'process',
              'title': ['배럴·다이 존 온도 (입력한 설정값)', 'Barrel and die zone temperatures (entered set points)'],
              'note': kit.PROCESS_HEAT_NOTE, 'scale_labels': {'melt': ['배럴·다이', 'Barrel & die'], 'tool': ['냉각', 'Cooling']},
@@ -330,10 +363,10 @@ META = {
              + [kit.heat_band('die', 'die', ['다이', 'Die'], DIE[0] + .01, DIE[1] - .01, .078, AX, full=True)]},
     'stages': [['공급·용융', 'Feed & melt'], ['다이·교정', 'Die & calibration'], ['냉각·인취', 'Cool & haul off'],
                ['절단·배출', 'Cut & discharge']],
-    'turns': TURNS, 'cut_edges': 1,
+    'turns': TURNS, 'cuts_per_cycle': 1,
     'study': {'rpm': RPM['screw'], 'speed': LINE_SPEED, 'diameter': PULLEY_D, 'pitch': CUT * 1000},
     'teaching': {'time_scale': 1, 'rpm': {key: round(value, 3) for key, value in RPM.items()}, 'line_speed_m_min': LINE_SPEED,
-                 'cut_length_mm': CUT * 1000, 'pulley_mm': PULLEY_D,
+                 'cut_length_mm': CUT * 1000, 'saw_cycles_min': SAW_CYCLES_MIN, 'pulley_mm': PULLEY_D,
                  'loop_note': 'Real time: one cut per 10 s loop; the pulleys turn a whole number of times per loop (within 0.6 %).'},
     'spec': {'basis': 'Pack B grade C teaching values; brand-neutral; not an OEM drawing or PHA setting',
              'screw_d_mm': 45, 'l_d': 30, 'heating_zones': 4, 'shaft_height_mm': 1000, 'adapter_mm': 135,

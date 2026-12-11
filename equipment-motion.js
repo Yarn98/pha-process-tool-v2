@@ -1,7 +1,7 @@
 /* Local Blender GLB player for seven educational process lines; the stage comes from machine-viewer.js. */
 (function(){
   'use strict';
-  const VERSION='?v=36',viewer=()=>window.PHAMachineViewer;
+  const VERSION='?v=37',viewer=()=>window.PHAMachineViewer;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),saved=new Map(),cache=new Map();
   let host=null,meta=null,state=null,asset=null,engine=null,enginePending=null,onStage=()=>{};
   let locale='ko',token=0,raf=0,lastTick=0,unwatch=null,studyPanel=null,pendingPaint=0,chart=null,chartWidth=0;
@@ -25,9 +25,6 @@
   function heatRead(field){return meta.heat.input==='panel'?heatEntries()[field]??'':document.getElementById('f_'+field)?.value??'';}
   function heatRange(field){
     const reference=meta.heat.reference;
-    if(reference==='process'){
-      try{return getReco(profileOf(document.getElementById('grade')?.value),meta.id)?.[field]||null;}catch{return null;}
-    }
     if(reference?.grade){
       let value=window.PHAEvidence?.GRADES?.[reference.grade];
       for(const key of meta.heat.zones.find(zone=>zone.field===field)?.ref||[])value=value?.[key];
@@ -38,9 +35,11 @@
   }
   function refreshHeat(keepInputs=false){
     if(!host||!meta?.heat||!rigOnStage()||!asset.heat)return;
-    const zones=meta.heat.zones,rows=viewer().heatRows(zones,heatRead,heatRange),scales=viewer().heatScales(rows);
-    asset.heat.update(viewer().heatValues(zones,rows,scales));asset.heat.setVisible(state.heatOn);
     const panel=host.querySelector('.motion-heat');
+    const ranges=meta.heat.reference==='process'?viewer().heatReference(panel,meta.id,locale):null;
+    const rows=viewer().heatRows(meta.heat.zones,heatRead,ranges?field=>ranges[field]||null:heatRange);
+    const zones=meta.heat.zones,scales=viewer().heatScales(rows);
+    asset.heat.update(viewer().heatValues(zones,rows,scales));asset.heat.setVisible(state.heatOn);
     if(panel){
       panel.hidden=!state.heatOn;
       const options={rows,scales,colorOf:asset.heat.colorOf,locale,scaleLabels:meta.heat.scale_labels,editable:meta.heat.input==='panel'};
@@ -48,7 +47,7 @@
         // Typing in a panel input: refresh swatches, statuses and scales without replacing the inputs.
         const draft=document.createElement('div');draft.innerHTML='<ol class="heat-zones"></ol><div class="heat-scale"></div>';
         viewer().renderHeatPanel(draft,options);
-        panel.querySelector('.heat-scale').innerHTML=draft.querySelector('.heat-scale').innerHTML;
+        panel.querySelector('.heat-scale').replaceChildren(...draft.querySelector('.heat-scale').childNodes);
         const fresh=draft.querySelectorAll('.heat-zone');
         panel.querySelectorAll('.heat-zone').forEach((item,i)=>{
           item.className=fresh[i].className;item.firstElementChild.replaceWith(fresh[i].firstElementChild);
@@ -128,7 +127,9 @@
     const loop=group=>turns[group]===undefined?0:(turns[group]/turnsOf(group))%1;
     for(const [key,group] of asset.groups){
       const mover=steps().find(step=>step.move===key);
-      const fraction=mover?progress(mover.key):startup.follow?.[key]?loop(startup.follow[key]):loop(key);
+      // The extrusion feed grows only in steady operation. Keep its tagged sections at
+      // their authored lengths while the first-cut lesson reveals them individually.
+      const fraction=startup.held?.[key]??(mover?progress(mover.key):startup.follow?.[key]?loop(startup.follow[key]):loop(key));
       group.mixer.setTime(clamp(fraction*group.duration,0,group.duration-.00001));
     }
     const front=startupFront(),cut=startupCut();
@@ -151,7 +152,11 @@
       let second=state.time;
       if(state.mode==='study'){
         const drive=state.study;
-        second=drive?.type==='spin'&&key===drive.group?(drive.angle/360/turnsOf(key)%1)*group.duration:0;
+        const turns=drive.type==='saw'?drive.cycles:drive.angle/360;
+        // Keep the tube and its cut pieces on the saw's time base so the seam travels
+        // with the carriage. All unrelated drives, including the haul-off, stay paused.
+        const follows=drive.type==='saw'&&(key==='feed'||key==='flow');
+        second=(key===drive.group||follows)&&drive.type!=='travel'?(turns/turnsOf(drive.group)%1)*group.duration:0;
       }
       if(state.mode==='manual'||state.mode==='study'&&state.study?.type==='travel'){
         const control=meta.controls.find(c=>c.key===key);
@@ -189,27 +194,47 @@
   }
   // Orbit drags fire many change events; draw at most once per animation frame.
   function paintSoon(){if(!pendingPaint)pendingPaint=requestAnimationFrame(()=>{pendingPaint=0;paint();});}
-  // A rig with a non-uniform cycle (blow moulding) states its own stage segments and seek times; continuous
-  // lines split the loop into four equal parts.
+  // Continuous lines run all stations together. Keep the selected checkpoint while the loop plays.
+  const stations={
+    extrusion:['screw','die','finish','saw'],sheet:['screw','stack','stack','finish'],
+    castfilm:['screw','chill','chill','finish'],blownfilm:['screw','die','finish','winder'],
+    straw:['screw','head','bath','finish'],compounding:['screw','screw','finish','cutter'],
+    blowmolding:['screw','head','finish','finish']
+  };
   function stage(){
+    if(meta.startup)return state.station??0;
     const segment=meta.stage_segments?.find(([a,b])=>state.time>=a&&state.time<b);
-    return segment?segment[2]:Math.min(3,Math.floor(state.time/meta.duration*4));
+    return segment?.[2]??0;
   }
-  function stageStart(index){return meta.stage_starts?meta.stage_starts[index]:index*meta.duration/4+.25;}
+  function seekStage(index){
+    if(!meta||!host||!Number.isInteger(index)||index<0||index>=meta.stages.length)return;
+    state.station=index;
+    const view=stations[meta.id][index];
+    const cut=view==='saw'?steps().find(s=>s.release)?.release.at:null;
+    seek(cut!=null?cut*meta.duration:meta.stage_starts?.[index]??state.time);
+    if(state.ready){
+      studyPanel?.showModel();
+      resetView(view);
+    }
+  }
   function update(){
     if(!host||!state)return;
     const manual=state.mode==='manual',phase=stage();
     const layoutChanged=host.classList.contains('is-manual')!==manual;
     host.classList.toggle('is-manual',manual);
     const play=host.querySelector('[data-eq="play"]');
-    play.textContent=state.playing?t('일시정지','Pause'):t('재생','Play');play.setAttribute('aria-pressed',String(state.playing));
+    play.textContent=state.mode==='study'?t('전체 재생','Play line'):state.playing?t('일시정지','Pause'):t('재생','Play');play.setAttribute('aria-pressed',String(state.playing));
     host.querySelector('[data-eq="manual"]').textContent=manual?t('자동 공정으로 돌아가기','Return to cycle'):t('직접 조작','Manual controls');
     host.querySelector('[data-eq="manual"]').setAttribute('aria-pressed',String(manual));
     host.querySelector('.motion-manual').hidden=!manual;
     window.phaSyncMachineOverlay();state.phase=phase;
-    host.querySelector('.motion-phase').textContent=state.mode==='study'?t('계산 동작 · 선택한 기구만 표시','Calculated motion · Selected mechanism'):manual?t('직접 조작 · 모형의 상대 위치','Manual · Relative model position'):String(phase+1).padStart(2,'0')+' · '+text(meta.stages[phase]);
+    host.querySelector('.motion-phase').textContent=state.mode==='study'?
+      (state.studyPlaying?t('계산 동작 재생 중','Calculated motion playing'):t('계산 동작 정지','Calculated motion stopped')):
+      manual?t('직접 조작 · 모형의 상대 위치','Manual · Relative model position'):String(phase+1).padStart(2,'0')+' · '+text(meta.stages[phase]);
     const progress=host.querySelector('[data-eq="progress"]');progress.value=String(state.time/meta.duration*100);progress.setAttribute('aria-valuetext',text(meta.stages[phase]));
     for(const key of ['play','speed','progress'])host.querySelector('[data-eq="'+key+'"]').disabled=!state.ready||manual;
+    if(state.mode==='study')host.querySelector('[data-eq="speed"]').disabled=true;
+    if(meta.startup)progress.setAttribute('aria-valuetext',state.time.toFixed(1)+' / '+meta.duration.toFixed(1)+' s');
     for(const control of meta.controls){
       // A readout shows the step as a value (e.g. air-ring air 25 -> 60 °C) instead of %.
       const r=control.readout,input=host.querySelector('[data-eq-axis="'+control.key+'"]');
@@ -226,24 +251,36 @@
       // Why the last input was refused (if it was), then the next step's hint.
       const next=steps().find(step=>!complete(step.key)),hint=next?text(next.hint):text(meta.startup.done),message=state.notice?state.notice+' '+hint:hint;
       if(notice.textContent!==message)notice.textContent=message;
+      const nextLabel=next?`${steps().indexOf(next)+1} / ${steps().length}   ${text(next.label)}`:t('모형 기동 완료','Model start-up complete');
+      const current=host.querySelector('.motion-next');
+      if(current.textContent!==nextLabel)current.textContent=nextLabel;
       host.querySelectorAll('.motion-axis').forEach((label,i)=>label.classList.toggle('is-next',!!next&&steps()[i]?.key===next.key));
     }else notice.textContent=t('슬라이더 또는 키보드 화살표로 부품과 흐름 표시를 조절합니다.','Use sliders or keyboard arrows to move the mechanisms and flow markers.');
-    host.querySelectorAll('[data-eq-stage]').forEach(button=>button.setAttribute('aria-pressed',String(!manual&&Number(button.dataset.eqStage)===phase)));
+    host.querySelectorAll('[data-eq-stage]').forEach(button=>button.setAttribute('aria-pressed',String(state.mode==='cycle'&&Number(button.dataset.eqStage)===phase)));
     chart?.setTime(state.time);host.querySelector('.motion-cycle')?.classList.toggle('is-idle',state.mode!=='cycle');
     if(layoutChanged&&state.ready)resize();
     if(state.mode==='cycle')onStage(phase);
   }
-  function stopStudy(){if(!state)return;state.studyPlaying=false;stop();studyPanel?.clearStatus();if(state.mode==='study')paint();}
+  function stopStudy(){
+    if(state?.mode!=='study')return;
+    state.studyPlaying=false;stop();studyPanel?.clearStatus();
+    if(state.ready&&rigOnStage()){paint();update();}
+  }
   function leaveStudy(){if(state.mode==='study'){stopStudy();state.mode='cycle';}}
   function startStudy(drive){
-    stopStudy();state.playing=false;state.mode='study';state.study={...drive,angle:0,elapsed:0};state.studyPlaying=drive.type==='travel'||drive.rpm>0;
+    stop();state.playing=false;state.mode='study';state.study={...drive,angle:0,cycles:0,elapsed:0};
+    state.studyPlaying=drive.type==='travel'||drive.rpm>0||drive.cyclesPerMinute>0;
     if(drive.type==='travel')for(const control of meta.controls)state.actual[control.key]=state.target[control.key]=meta.initial?.[control.key]||0;
-    state.released=false;state.drop=0;advanceStudy(0);paint();update();schedule();
+    const view=drive.group==='roll'?(meta.id==='sheet'?'stack':'chill'):
+      drive.type==='saw'?'saw':meta.id==='compounding'&&drive.group!=='screw'?'cutter':
+      ['screw','winder'].includes(drive.group)?drive.group:'finish';
+    state.released=false;state.drop=0;advanceStudy(0);update();resetView(view);schedule();
   }
   function advanceStudy(dt){
     const drive=state.study;if(!drive||!state.studyPlaying)return;
     drive.elapsed+=dt*drive.scale;
     if(drive.type==='spin')drive.angle=PHAKinematics.degrees(drive.rpm,drive.elapsed);
+    else if(drive.type==='saw')drive.cycles=drive.cyclesPerMinute*drive.elapsed/60;
     else{
       const fraction=drive.seconds===0?0:Math.min(1,drive.elapsed/drive.seconds);
       state.actual.mold=state.target.mold=100*(1-fraction);
@@ -265,7 +302,9 @@
   }
   function resetView(key='all',side=false){
     if(!engine||!meta)return;
-    const view=meta.views.find(v=>v.key===key)||meta.views[0],center=view.center;
+    const winder=key==='winder'&&asset?.nodes.Winder;
+    const view=winder?{key,center:winder.getWorldPosition(new engine.THREE.Vector3()).toArray(),zoom:6}:
+      meta.views.find(v=>v.key===key)||meta.views[0],center=view.center;
     // A close-up may state its own camera position; otherwise the line's oblique front view.
     if(view.position&&!side)engine.camera.position.set(...view.position);
     else engine.camera.position.set(center[0]+(side?0:5),center[1]+(side?1:4),side?16:14);
@@ -327,7 +366,7 @@
     const message=host.querySelector('.motion-load');message.hidden=false;message.textContent=t('3D를 열지 못했습니다. 설비 그림과 공정 설명을 확인하세요.','3D could not load. The equipment image and process explanations remain available.');
     host.querySelectorAll('button,input,select').forEach(element=>element.disabled=true);
     state.studyPlaying=false;
-    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-stop]').forEach(el=>el.disabled=false);studyPanel?.refresh();
+    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();
   }
   function detach(){
     token++;stopStudy();stop();if(state)state.visible=false;unwatch?.();unwatch=null;
@@ -337,17 +376,17 @@
     const definition=window.PHAEquipmentModels?.[options.kind||element.dataset.equipmentModel];if(!definition)return;
     const prior=meta?.id;detach();host=element;meta=definition;locale=options.locale||'ko';onStage=options.onStage||(()=>{});const current=token;
     if(!saved.has(meta.id))saved.set(meta.id,initial(meta));state=saved.get(meta.id);state.ready=false;
+    const timeline=meta.startup?t('반복 동작 위치','Loop position'):t('공정 진행 위치','Cycle position');
     host.dataset.motionState='loading';
     host.innerHTML=`<div class="motion-load" role="status">${t('움직이는 설비 불러오는 중…','Loading the animated equipment…')}</div><img class="motion-poster" src="${meta.poster+VERSION}" width="1280" height="720" alt="${t('내부 구조와 수지 경로를 보여주는 설비 개념도','Equipment concept showing internal mechanisms and the polymer path')}"><div class="motion-viewport" hidden></div>
       <div class="motion-toolbar"><button type="button" data-eq="play" disabled>${t('재생','Play')}</button><label>${t('재생 속도','Playback speed')}<select data-eq="speed" aria-label="${t('설명 재생 속도','Illustration playback speed')}" disabled><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><button type="button" data-eq="manual" aria-pressed="false" disabled>${t('직접 조작','Manual controls')}</button><label>${t('관찰 부위','View')}<select data-eq="focus" aria-label="${t('관찰 부위','Inspection area')}" disabled>${meta.views.map(view=>'<option value="'+view.key+'">'+text(view.label)+'</option>').join('')}</select></label><button type="button" data-eq="side" disabled>${t('측면 보기','Side view')}</button><button type="button" data-eq="view" disabled>${t('시점 초기화','Reset view')}</button>${meta.heat?'<button type="button" data-eq="heat" aria-pressed="false" disabled>'+t('온도 표시','Temperatures')+'</button>':''}<span class="motion-phase"></span></div>
-      <label class="motion-progress">${t('공정 진행 위치','Cycle position')}<input type="range" data-eq="progress" min="0" max="100" step=".1" aria-label="${t('공정 진행 위치','Cycle position')}" disabled></label><p class="motion-hint">${t('드래그 회전 · 휠/두 손가락 확대 · ','Drag to rotate · Wheel/pinch to zoom · ')}${meta.amberFlow?t('호박색 고리는 흐름 방향 표시','Amber rings mark the flow direction'):t('밝은 초록 점은 흐름 방향 표시','Bright green markers show flow direction')}</p>
+      <label class="motion-progress">${timeline}<input type="range" data-eq="progress" min="0" max="100" step=".1" aria-label="${timeline}" disabled></label><p class="motion-hint">${t('드래그 회전 · 휠/두 손가락 확대 · ','Drag to rotate · Wheel/pinch to zoom · ')}${meta.amberFlow?t('호박색 고리는 흐름 방향 표시','Amber rings mark the flow direction'):t('밝은 초록 점은 흐름 방향 표시','Bright green markers show flow direction')}</p>
       ${meta.lanes?'<figure class="motion-cycle" hidden><div class="cycle-host"></div><figcaption>'+t('장비별 사이클 단계 · 가로축은 재생 시간(초) · 누르거나 끌면 그 시점으로 이동','Cycle by actuator · horizontal axis in playback seconds · press or drag to jump there')+'</figcaption></figure>':''}
       ${meta.heat?'<div class="motion-heat" hidden><div class="heat-head"><strong>'+text(meta.heat.title)+'</strong></div><ol class="heat-zones"></ol><div class="heat-scale"></div><p class="heat-note">'+text(meta.heat.note)+'</p></div>':''}
-      <div class="motion-manual" hidden><p class="motion-manual-intro">${meta.startup?text(meta.startup.intro):meta.id==='blowmolding'?t('패리슨 토출 → 금형 닫힘 → 핀 삽입 → 팽창 → 핀 복귀 → 금형 개방 순서로 조작하세요.','Extrude the parison → close the mold → insert the pin → inflate → retract the pin → open the mold.'):t('부품별로 회전·이동을 멈춰 관찰하거나 위치를 직접 바꿔보세요.','Inspect individual mechanisms at rest or adjust their positions directly.')}</p><div class="motion-axes">${meta.controls.map(control=>'<label class="motion-axis"><span>'+text(control.label)+'<output aria-live="off" data-eq-value="'+control.key+'"></output></span><input type="range" data-eq-axis="'+control.key+'" min="0" max="'+control.max+'" step="'+control.step+'" aria-label="'+text(control.label)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-eq="reset" disabled>${t('초기 위치','Reset model')}</button><small>${t('각도·%는 모형 위치입니다. 실제 RPM·속도·생산 설정값이 아닙니다.','Angles and % are model positions, not real RPM, speeds or production settings.')}</small></div></div>
+      <div class="motion-manual" hidden><p class="motion-manual-intro">${meta.startup?text(meta.startup.intro):meta.id==='blowmolding'?t('패리슨 토출 → 금형 닫힘 → 핀 삽입 → 팽창 → 핀 복귀 → 금형 개방 순서로 조작하세요.','Extrude the parison → close the mold → insert the pin → inflate → retract the pin → open the mold.'):t('부품별로 회전·이동을 멈춰 관찰하거나 위치를 직접 바꿔보세요.','Inspect individual mechanisms at rest or adjust their positions directly.')}</p>${meta.startup?'<div class="motion-next"></div>':''}<div class="motion-axes">${meta.controls.map(control=>'<label class="motion-axis"><span>'+text(control.label)+'<output aria-live="off" data-eq-value="'+control.key+'"></output></span><input type="range" data-eq-axis="'+control.key+'" min="0" max="'+control.max+'" step="'+control.step+'" aria-label="'+text(control.label)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-eq="reset" disabled>${t('초기 위치','Reset model')}</button><small>${t('각도·%는 모형 위치입니다. 실제 RPM·속도·생산 설정값이 아닙니다.','Angles and % are model positions, not real RPM, speeds or production settings.')}</small></div></div>
       ${options.stages!==false?'<div class="motion-stages">'+meta.stages.map((name,index)=>'<button type="button" data-eq-stage="'+index+'" aria-pressed="false">'+String(index+1).padStart(2,'0')+' · '+text(name)+'</button>').join('')+'</div>':''}`;
     studyPanel=window.PHAEquipmentStudy?.mount(host,{kind:meta.id,locale,start:startStudy,stop:stopStudy,pause:()=>{state.playing=false;stop();update();}});
-    host.querySelector('.motion-toolbar').addEventListener('click',leaveStudy,true);
-    host.querySelector('.motion-toolbar').addEventListener('change',leaveStudy,true);
+    if(meta.teaching?.roll_mm?.winder_now)host.querySelector('[data-eq="focus"]').add(new Option(t('권취 롤','Winding roll'),'winder'));
     try{
       await ensureEngine();const loaded=await load(definition);if(current!==token||!host?.isConnected){trimCache();return;}
       if(asset?.model)engine.scene.remove(asset.model);asset=loaded;engine.scene.add(asset.model);viewer().fitShadows(engine,asset.model);
@@ -360,12 +399,19 @@
       host.querySelectorAll('button,input,select').forEach(element=>element.disabled=false);
       studyPanel?.refresh();
       host.querySelector('[data-eq="speed"]').value=String(state.speed);host.querySelector('[data-eq="focus"]').value=state.focus;
-      host.querySelector('[data-eq="play"]').onclick=()=>{state.playing=!state.playing;update();schedule();};
+      host.querySelector('[data-eq="play"]').onclick=()=>{leaveStudy();state.playing=!state.playing;update();schedule();};
       host.querySelector('[data-eq="speed"]').onchange=event=>{state.speed=Number(event.target.value);};
       host.querySelector('[data-eq="progress"]').oninput=event=>seek(Number(event.target.value)/100*meta.duration);
       host.querySelector('[data-eq="view"]').onclick=()=>resetView();host.querySelector('[data-eq="side"]').onclick=()=>resetView('all',true);
-      host.querySelector('[data-eq="focus"]').onchange=event=>resetView(event.target.value);
-      host.querySelector('[data-eq="manual"]').onclick=()=>{state.playing=false;stop();if(state.mode==='manual'){state.mode='cycle';paint();update();}else{state.mode='manual';resetManual();host.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});}};
+      host.querySelector('[data-eq="focus"]').onchange=event=>{
+        const key=event.target.value;
+        if(meta.startup&&state.mode==='cycle'){
+          const index=stations[meta.id].indexOf(key);
+          if(index>=0&&stations[meta.id][stage()]!==key){state.station=index;update();}
+        }
+        resetView(key);
+      };
+      host.querySelector('[data-eq="manual"]').onclick=()=>{leaveStudy();state.playing=false;stop();if(state.mode==='manual'){state.mode='cycle';paint();update();}else{state.mode='manual';resetManual();host.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});}};
       host.querySelector('[data-eq="reset"]').onclick=resetManual;
       host.querySelectorAll('[data-eq-axis]').forEach(input=>input.oninput=event=>{
         const control=meta.controls.find(c=>c.key===input.dataset.eqAxis),value=Number(event.target.value);
@@ -376,7 +422,7 @@
         }
         state.target[control.key]=clamp(value,0,control.max);if(reduced.matches){manualStep(10);paint();}else schedule();update();
       });
-      host.querySelectorAll('[data-eq-stage]').forEach(button=>button.onclick=()=>seek(stageStart(Number(button.dataset.eqStage))));
+      host.querySelectorAll('[data-eq-stage]').forEach(button=>button.onclick=()=>seekStage(Number(button.dataset.eqStage)));
       const heatButton=host.querySelector('[data-eq="heat"]');
       if(heatButton)heatButton.onclick=()=>{state.heatOn=!state.heatOn;refreshHeat();};
       host.querySelector('.motion-heat')?.addEventListener('input',event=>{
@@ -407,7 +453,7 @@
   document.addEventListener('click',event=>{if(state?.heatOn&&event.target.closest?.('#modalSaveBtn'))setTimeout(()=>refreshHeat(),0);});
   window.addEventListener('pha-language-change',()=>requestAnimationFrame(syncSurface));
   reduced.addEventListener('change',event=>{if(event.matches&&state){state.playing=false;stopStudy();stop();if(state.mode==='manual'){manualStep(10);paint();}update();}});
-  window.PHAEquipmentMotion={mount,detach,syncSurface,seekStage(index){if(meta&&index>=0&&index<4)seek(stageStart(index));},getState(){return state?{...state,kind:meta.id,actual:{...state.actual},target:{...state.target}}:null;}};
+  window.PHAEquipmentMotion={mount,detach,syncSurface,seekStage,getState(){return state?{...state,kind:meta.id,actual:{...state.actual},target:{...state.target}}:null;}};
   if(['localhost','127.0.0.1'].includes(location.hostname))window.__phaEquipmentTest=()=>({
     ...window.PHAEquipmentMotion.getState(),cached:[...cache.keys()],groups:asset?Object.fromEntries([...asset.groups].map(([key,group])=>[key,{duration:group.duration,tracks:group.tracks}])):{},
     nodes:asset?Object.fromEntries(Object.entries(asset.members).map(([group,nodes])=>[group,nodes.map(node=>({name:node.name,position:node.position.toArray(),world:node.getWorldPosition(new engine.THREE.Vector3()).toArray(),rotation:node.quaternion.toArray(),scale:node.scale.toArray(),visible:node.visible,morph:node.morphTargetInfluences||null}))])):{},

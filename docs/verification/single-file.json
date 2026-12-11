@@ -1,14 +1,15 @@
 {
   "status": "passed",
   "artifact": "single-file/PHA-Process-Single.html",
-  "bytes": 70939751,
-  "sha256": "734be7d842ddc84976514616ff83b27bdc9b4b9f5f6567ad279effef8adca597",
-  "sourceHash": "1dbfaadfd6ea1ec17c9c477f8f3936ffbb1761f236d3c573baf14a9374cb6720",
+  "bytes": 71363643,
+  "sha256": "736a881def1b48df1eb9f44e776328520f29e88dbacf4fa94b4a4fc2b45cd160",
+  "sourceHash": "6819b5a3e612dd852754bf7ff8272e24e954a2e12d49ba8556a1740ce6a37bfa",
   "hashBasis": "SHA-256 of UTF-8 text normalized to LF; binary bytes unchanged. Artifact bytes and hash use LF.",
   "checks": [
     "Canonical LF and CRLF checkouts generate byte-identical HTML and manifest without changing source files",
     "Moved and renamed file:// HTML preserves source tabs, KO/EN, grades, knowledge and calculation results with the server stopped",
     "Embedded injection and compounding controls alter actual rendered geometry and manual-axis state",
+    "Offline extrusion checkpoint opens the flying saw and drives its GLB from cuts per minute",
     "Flash images, enlargement, three defect groups and mold-opening geometry remain interactive offline",
     "Vent guide retains both screw layouts, four symptom cards, bilingual explanations and moving screw/flow geometry",
     "Real log editing, reload, language changes, Chart.js graph and CSV export preserve isolated records",
@@ -20,6 +21,7 @@
   "screenshots": [
     "output\\playwright\\single-file\\injection-file.png",
     "output\\playwright\\single-file\\compounding-file.png",
+    "output\\playwright\\single-file\\extrusion-saw-file.png",
     "output\\playwright\\single-file\\flash-file.png",
     "output\\playwright\\single-file\\vent-file.png",
     "output\\playwright\\single-file\\vent-mobile-file.png",

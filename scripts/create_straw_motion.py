@@ -368,18 +368,11 @@ for key, (x0, x1), floor_z in (('vacuum_water', VAC, AX - .12), ('bath_water', B
 # starts at the top (half a turn) so the first cut falls half-way through the cutter step.
 SCREW_PER_M, HAUL_PER_M = RPM['screw'] / LINE_SPEED, 1000 / (math.pi * PULLEY_D)
 STARTUP, CONTROLS = kit.startup(
-    ['실제 라인의 기동 순서입니다. 스크류가 네 가닥의 튜브를 헤드 밖으로 밀어내면 작업자가 진공 사이징조와 냉각 수조를 지나 벨트 인취까지 '
-     '끌어 넣고, 상부 벨트를 내려 물린 뒤 커터 너머로 보내 첫 절단을 합니다. 실제 라인은 존 온도가 설정값에 도달하고 균열(soak) 시간이 '
-     '지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.',
-     'The real start-up order: the screw pushes the four tubes out of the head, the operator leads them through the vacuum '
-     'sizing tank and the cooling bath into the belt haul-off, the upper belts close on them and draw them past the cutter '
-     'for the first cut. A real line only lets the screw start once every zone has reached its set point and soaked '
-     '(cold-start protection); the model starts after that.'],
+    ['예열과 온도 안정화가 끝난 모형입니다. 네 가닥의 튜브가 진공 사이징조와 냉각 수조를 지나 인취 벨트와 회전 커터에 도달하는 과정을 따라가세요.',
+     'The model starts after warm-up and soaking. Trace four tubes through vacuum sizing and cooling to the belt haul-off and rotary cutter.'],
     [kit.step('screw', ['압출 시작 · 스크류 회전', 'Start extruding · screw'],
-              ['스크류를 돌려 네 가닥의 튜브를 헤드에서 진공 사이징조와 냉각 수조를 지나 벨트 인취 사이까지 보내세요. 실제로는 작업자가 '
-               '손으로 끌어 넣고, 맨드렐 공기가 튜브 속을 열어 둡니다.',
-               'Turn the screw to push the four tubes from the head through the vacuum sizing tank and the bath into the belt '
-               'haul-off; on a real line the operator leads them by hand while mandrel air keeps the tubes open.'],
+              ['스크류 슬라이더를 움직여 튜브 네 가닥이 인취 벨트에 도달하는지 확인하세요. 맨드렐 공기가 튜브 속을 열어 둡니다.',
+               'Move the screw slider to bring all four tubes to the belt haul-off. Mandrel air keeps the tubes open.'],
               once=True, spin={'screw': [round(S_NIP * SCREW_PER_M, 4), 0]}, thread=[0, S_NIP]),
      kit.step('nip', ['인취 벨트 닫힘 · 가압 실린더', 'Close the belts · pressure cylinders'],
               ['튜브가 벨트 사이에 들어왔습니다. 가압 실린더로 상부 벨트를 내려 네 가닥을 무세요.',
@@ -396,8 +389,8 @@ STARTUP, CONTROLS = kit.startup(
                'The tubes are on the tray. Turn the cutter once for the first cut; all four lanes are cut as the knife passes below.'],
               needs=['haul'], once=True, spin={'cutter': [1, .5], 'haul': [round(CUT * HAUL_PER_M, 4), 0], 'screw': [round(CUT * SCREW_PER_M, 4), 0]},
               release={'node': 'FirstStraws', 'at': .5, 'cut_s': round(S_CUT, 5), 'path': [kit.three(p) for p in FIRST_PATH]})],
-    ['기동 완료 · "자동 공정으로 돌아가기"를 누르면 정상 운전(12 m/min, 분당 240개)을 재생합니다.',
-     'Start-up complete. Choose "Return to cycle" to play steady running at 12 m/min, 240 straws/min.'],
+    ['기동 완료 · "자동 공정으로 돌아가기"를 누른 뒤 "재생"을 누르면 정상 운전(12 m/min, 분당 240개)을 재생합니다.',
+     'Start-up complete. Choose "Return to cycle" then "Play" to see steady running at 12 m/min, 240 straws/min.'],
     LOOP)
 META = {
     'id': 'straw', 'duration': LOOP, 'frames': [0, FRAMES],

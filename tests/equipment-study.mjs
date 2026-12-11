@@ -47,7 +47,23 @@ try{
     await panel.screenshot({path:resolve(out,kind+'-unreal.png')});
     await panel.locator('[data-study-view="model"]').click();
     assert.equal(await panel.locator('.motion-viewport canvas').isVisible(),true);
+    if(['injection','extrusion'].includes(kind)){
+      const button=panel.locator(kind==='injection'?'[data-motion="heat"]':'[data-eq="heat"]');
+      const test=await button.evaluate(button=>{
+        const original=window.getReco;
+        try{
+          window.getReco=()=>{throw new Error('Fixture lookup failure');};
+          button.click();
+          const heat=button.closest('.atlas-visual').querySelector('.motion-heat');
+          return {warning:!!heat.querySelector('.heat-reference-error'),shown:!heat.hidden,
+            comparisons:heat.querySelectorAll('.heat-zone.is-ok,.heat-zone.is-warn,.heat-zone.is-crit').length};
+        }finally{window.getReco=original;}
+      });
+      assert.deepEqual(test,{warning:true,shown:true,comparisons:0});
+      await button.click();assert.equal(await panel.locator('.heat-reference-error').count(),0);
+    }
     await panel.locator('.equipment-study summary').click();
+    assert.equal(await panel.locator('[data-study-run]').isEnabled(),true,kind+' accepts its own example');
     if(kind==='blowmolding'){
       await fields(panel,{stroke:10,velocity:20,scale:1});
       assert.match(await panel.locator('.study-result').textContent(),/0\.500 s/);
@@ -60,6 +76,10 @@ try{
       await fields(panel,{rpm:20,scale:1});
       await panel.locator('[data-study-run]').click();
       await page.waitForFunction(kind=>{const s=kind==='injection'?PHAInjectionMotion.getState():PHAEquipmentMotion.getState();return s.study?.elapsed>.15;},kind);
+      const camera=panel.locator(kind==='injection'?'[data-motion="focus"]':'[data-eq="focus"]');
+      assert.equal(await camera.inputValue(),'screw');
+      await camera.selectOption('all');
+      assert.equal((await data(page,kind)).studyPlaying,true,'Camera change keeps calculated motion active');
       await panel.locator('[data-study-stop]').click();
       const s=await data(page,kind),angle=120*s.study.elapsed;
       const q=kind==='injection'?s.nodes.ScrewSpin.quaternion:s.nodes.screw[0].rotation;
@@ -86,12 +106,18 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,kind+' mobile overflow');
     assert.equal(await page.locator('.fab').isVisible(),false,kind+' study controls are not covered by floating save');
     assert.equal(await page.locator('#mobileTabBar').isVisible(),false,kind+' bottom tabs do not cover study controls');
+    await page.setViewportSize({width:320,height:720});
+    const overflow=await panel.evaluate(el=>[...el.querySelectorAll('.study-fields label,.study-actions button,.motion-toolbar,.study-result')].filter(n=>n.offsetWidth&&n.scrollWidth>n.clientWidth+2).map(n=>n.textContent));
+    assert.deepEqual(overflow,[],kind+' narrow controls do not clip');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,kind+' at 320px');
+    await page.setViewportSize({width:390,height:844});
     await panel.locator('[data-study-view="photo"]').click();
     await imageReady(panel);
     await panel.screenshot({path:resolve(out,kind+'-mobile-en.png')});
     await panel.locator('[data-study-view="model"]').click();
     await page.setViewportSize({width:1440,height:1100});await page.locator('[data-lang-choice="ko"]').click();
   }
+  checks.push('Fractional defaults, camera changes during playback, 320px controls and temperature reference failure/recovery');
   let panel=await select(page,'straw');
   await panel.locator('[data-study-drive]').selectOption('cutter');await fields(panel,{speed:6,pitch:200,scale:1});
   assert.match(await panel.locator('.study-result').textContent(),/30\.00 rpm.*30\.00/);

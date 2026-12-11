@@ -315,15 +315,8 @@ SCREW_PER_M, CHILL_PER_M = TURNS['screw'] / TRAVEL, 1000 / (math.pi * CHILL_D)
 WIND = 3.0                                           # metres of film wound during the winding step (compressed growth)
 INDEX_M = 1.0                                        # metres of film the line runs while the turret indexes (about 6 s)
 STARTUP, CONTROLS = kit.startup(
-    ['실제 라인의 기동 순서입니다. 스크류가 용융 커튼을 평다이 밖으로 밀어내 에어 갭을 지나 도는 칠 롤 위에 떨어뜨리면, 에어 나이프를 '
-     '실린더로 밀어 넣어 커튼을 칠 롤에 밀착(pinning)시키고, 롤을 돌려 필름을 두께 측정, 트림, 댄서를 거쳐 권취기까지 보낸 뒤 장력을 걸어 '
-     '댄서를 작동 위치로 올리고 권취를 시작합니다. 롤이 차면 터릿을 돌려 라인을 멈추지 않고 롤을 교체합니다. 실제 라인은 존과 칠 롤 '
-     '온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.',
-     'The real start-up order: the screw pushes the melt curtain out of the flat die through the air gap onto the turning '
-     'chill roll; the cylinders push the air knife in to pin the curtain to the roll, the rolls draw the film through the '
-     'gauge, trim and dancer to the winder, the tension lifts the dancer to its working position, and winding starts. When '
-     'the roll is full, the turret changes it without stopping the line. A real line only lets the screw start once every '
-     'zone and the chill roll have reached their set points and soaked (cold-start protection); the model starts after that.'],
+    ['예열과 온도 안정화가 끝난 모형입니다. 칠 롤에 필름을 밀착시킨 뒤 두께 측정과 트림, 댄서, 터릿 권취 순서로 살펴보세요.',
+     'The model starts after warm-up and soaking. Follow film pinning on the chill roll, gauging, trimming, dancer travel and turret winding.'],
     [kit.step('screw', ['압출 시작 · 스크류 회전', 'Start extruding · screw'],
               ['스크류를 돌려 용융 커튼을 평다이에서 에어 갭을 지나 칠 롤 위 착지선까지 내려보내세요.',
                'Turn the screw to let the melt curtain fall from the flat die through the air gap onto the landing line of '
@@ -369,8 +362,8 @@ STARTUP, CONTROLS = kit.startup(
               needs=['winder'], locks=['winder'], once=True, move='turret',
               spin={'roll': [round(INDEX_M * CHILL_PER_M, 4), 0], 'screw': [round(INDEX_M * SCREW_PER_M, 4), 0],
                     'winder': [round(INDEX_M * 1000 / (math.pi * WOUND_D), 4), 0]})],
-    ['기동 완료 · "자동 공정으로 돌아가기"를 누르면 정상 운전(10 m/min)을 재생합니다.',
-     'Start-up complete. Choose "Return to cycle" to play steady running at 10 m/min.'],
+    ['기동 완료 · "자동 공정으로 돌아가기"를 누른 뒤 "재생"을 누르면 정상 운전(10 m/min)을 재생합니다.',
+     'Start-up complete. Choose "Return to cycle" then "Play" to see steady running at 10 m/min.'],
     LOOP, pinned={'nip': 1, 'dancer': 1, 'turret': 0})
 centre = [(ext['x_rear'] + X_WIND + .5) / 2, 1.0, 0]
 META = {

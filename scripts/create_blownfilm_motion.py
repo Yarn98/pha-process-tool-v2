@@ -477,21 +477,11 @@ AIR_SETPOINT = 60
 SCREW_PER_M, NIP_PER_M = TURNS['screw'] / TRAVEL, 1000 / (math.pi * NIP_D)
 WIND = 2.0                                           # metres of lay-flat wound during the winding step (compressed growth)
 STARTUP, CONTROLS = kit.startup(
-    ['실제 라인의 기동 순서입니다. 스크류가 튜브를 환형 다이 밖으로 밀어내면 작업자가 케이지와 접힘 프레임을 지나 닙롤까지 끌어 올리고, '
-     '닙을 닫아 튜브 위쪽을 막고, 열풍 에어링을 60 °C로 올린 뒤 다이 중앙으로 공기를 넣어 버블을 BUR 2까지 부풀리고, IBC로 버블 안쪽 '
-     '공기를 순환시키며 지름을 잡고, 닙롤로 접힌 필름을 권취기까지 보내 권취를 시작한 뒤 오실레이팅 인취를 돌립니다. 실제 라인은 존 '
-     '온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.',
-     'The real start-up order: the screw pushes the tube out of the annular die, the operator pulls it up through the cage '
-     'and collapsing frame to the nip rolls, the nip closes to seal the top of the tube, the hot air ring is brought to '
-     '60 °C, air through the die centre inflates the bubble to BUR 2, the IBC circulates the air inside the bubble and holds '
-     'its diameter, the nip rolls draw the lay-flat film to the winder, where winding starts, and the oscillating haul-off '
-     'starts reversing. A real line only lets the screw start once every zone has reached its set point and soaked '
-     '(cold-start protection); the model starts after that.'],
+    ['예열과 온도 안정화가 끝난 모형입니다. 열풍 에어링 60 °C와 BUR 2는 이 예제의 값입니다. 닙을 닫고 버블을 만든 뒤 내부 공기 순환과 권취를 살펴보세요.',
+     'The model starts after warm-up and soaking. Ring air at 60 °C and BUR 2 are example values. Follow nip closure, bubble inflation, internal air circulation and winding.'],
     [kit.step('screw', ['압출 시작 · 스크류 회전', 'Start extruding · screw'],
-              ['스크류를 돌려 튜브를 환형 다이에서 케이지와 접힘 프레임을 지나 열린 닙롤까지 올리세요. 실제로는 작업자가 튜브 끝을 묶어 위로 '
-               '끌어 올립니다.',
-               'Turn the screw to push the tube from the annular die up through the cage and collapsing frame to the open nip '
-               'rolls; on a real line the operator ties off the tube end and pulls it up.'],
+              ['스크류 슬라이더를 움직여 튜브가 환형 다이에서 케이지와 접힘 프레임을 지나 열린 닙롤까지 올라가는지 확인하세요.',
+               'Move the screw slider and trace the tube from the annular die through the cage and collapsing frame to the open nip rolls.'],
               once=True, spin={'screw': [round(S_NIP * SCREW_PER_M, 4), 0]}, thread=[0, S_NIP]),
      kit.step('nip', ['닙롤 닫힘 · 공압 실린더', 'Close the nip · pneumatic cylinders'],
               ['튜브가 닙롤 사이에 들어왔습니다. 공압 실린더로 오른쪽 닙롤을 밀어 닫으세요. 닫힌 닙이 튜브 위쪽을 막아야 버블에 공기를 넣을 수 '
@@ -560,8 +550,8 @@ STARTUP, CONTROLS = kit.startup(
                'slider runs one reversal: centre, +90°, then -90°. A real haul-off straightens the film with turning bars; the '
                'model shows it as a gentle twist of the film over a free span of about 1.1 m above the nip.'],
               needs=['winder'], move='oscillate')],
-    ['기동 완료 · "자동 공정으로 돌아가기"를 누르면 정상 운전(5 m/min)을 재생합니다.',
-     'Start-up complete. Choose "Return to cycle" to play steady running at 5 m/min.'],
+    ['기동 완료 · "자동 공정으로 돌아가기"를 누른 뒤 "재생"을 누르면 정상 운전(5 m/min)을 재생합니다.',
+     'Start-up complete. Choose "Return to cycle" then "Play" to see steady running at 5 m/min.'],
     LOOP, pinned={'nip': 1, 'oscillate': 0})
 MODEL_TOP = top_guide[1] + RG + .01                 # the lay-flat over the top guide rolls
 centre = [(ext['x_rear'] + X_W + .3) / 2, round(MODEL_TOP / 2, 3), 0]

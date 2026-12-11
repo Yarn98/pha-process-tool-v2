@@ -4,7 +4,7 @@
   'use strict';
   const viewer=()=>window.PHAMachineViewer;
   // Shares the service worker's precached asset version (sw.js ASSET_V).
-  const VERSION='?v=36',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
+  const VERSION='?v=37',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
   // Timing, strokes, part path and views come from the GLB (MachineControls.pha_machine).
   let STARTS=[0,4,6,10],DURATION=14,meta=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,14 +43,13 @@
   }
   function refreshHeat(){
     if(!runtime?.heat||!host)return;
-    const grade=document.getElementById('grade')?.value;
-    let reco={};try{reco=typeof getReco==='function'&&typeof profileOf==='function'?getReco(profileOf(grade),'injection'):{};}catch{}
+    const panel=host.querySelector('.motion-heat');if(!panel)return;
+    const reco=viewer().heatReference(panel,'injection',locale);
     const zones=heatZones(),rows=viewer().heatRows(zones,field=>document.getElementById('f_'+field)?.value??'',field=>reco[field]||null);
     for(const row of rows)row.fieldLabel=row.field.replace('barrel',t('배럴 ','Barrel ')).replace('nozzle',t('노즐','Nozzle')).replace('mold',t('금형','Mould'));
     // Melt-side zones and the mould sit ~100 °C apart, so each gets its own fixed comparison range.
     const scales=viewer().heatScales(rows);
     runtime.heat.update(viewer().heatValues(zones,rows,scales));runtime.heat.setVisible(heat.on);
-    const panel=host.querySelector('.motion-heat');if(!panel)return;
     panel.hidden=!heat.on;
     panel.querySelector('[data-heat="order"]').value=heat.order;
     viewer().renderHeatPanel(panel,{rows,scales,colorOf:runtime.heat.colorOf,locale,scaleLabels:{melt:['배럴·노즐','Barrel & nozzle'],tool:['금형','Mould']}});
@@ -129,7 +128,7 @@
     const phase=phaseAt(state.time);state.phase=phase;
     if(!host)return;
     const button=host.querySelector('[data-motion="play"]');
-    if(button){button.textContent=state.playing?t('일시정지','Pause'):t('재생','Play');button.setAttribute('aria-pressed',String(state.playing));}
+    if(button){button.textContent=state.mode==='study'?t('전체 재생','Play cycle'):state.playing?t('일시정지','Pause'):t('재생','Play');button.setAttribute('aria-pressed',String(state.playing));}
     const progress=host.querySelector('[data-motion="progress"]');
     if(progress){progress.value=String(Math.round(state.time/DURATION*1000)/10);progress.setAttribute('aria-valuetext',names[phase][locale==='en'?1:0]);}
     const status=host.querySelector('.motion-phase');
@@ -142,6 +141,7 @@
     const panel=host.querySelector('.motion-manual');if(panel)panel.hidden=!isManual;
     if(window.phaSyncMachineOverlay)window.phaSyncMachineOverlay();else document.body.classList.toggle('pha-machine-manual',isManual);
     for(const key of ['play','speed','progress']){const input=host.querySelector('[data-motion="'+key+'"]');if(input)input.disabled=!state.ready||isManual;}
+    if(state.mode==='study')host.querySelector('[data-motion="speed"]').disabled=true;
     host.querySelectorAll('[data-axis]').forEach(input=>{
       const key=input.dataset.axis;input.disabled=!state.ready||!canJog(key);input.value=String(target[key]);
       const value=manual[key].toFixed(key==='rotation'?0:1)+(key==='rotation'?'°':'%');
@@ -151,15 +151,19 @@
     const lock=host.querySelector('.motion-interlock');
     const message=manual.ejector>.01||target.ejector>.01?t('이젝터를 0%로 복귀하면 금형을 닫을 수 있습니다.','Retract the ejector to 0% before closing the mold.'):manual.mold<99.99?t('금형을 100% 열면 이젝터를 조작할 수 있습니다.','Open the mold to 100% to operate the ejector.'):t('이젝터를 100% 전진시키면 제품이 분리됩니다.','Advance the ejector to 100% to release the part.');
     if(lock&&lock.textContent!==message)lock.textContent=message;
-    if(state.mode==='study'&&status)status.textContent=t('계산 동작 · 선택한 기구만 표시','Calculated motion · Selected mechanism');
+    if(state.mode==='study'&&status)status.textContent=state.studyPlaying?t('계산 동작 재생 중','Calculated motion playing'):t('계산 동작 정지','Calculated motion stopped');
     if(state.mode==='cycle')onStage(phase);
     chart?.setTime(state.time);host.querySelector('.motion-cycle')?.classList.toggle('is-idle',state.mode!=='cycle');
   }
-  function stopStudy(){state.studyPlaying=false;cancel();studyPanel?.clearStatus();if(state.mode==='study')paint();}
+  function stopStudy(){
+    if(state.mode!=='study')return;
+    state.studyPlaying=false;cancel();studyPanel?.clearStatus();
+    if(state.ready){paint();update();}
+  }
   function leaveStudy(){if(state.mode==='study'){stopStudy();leaveManual();}}
   function startStudy(drive){
     stopStudy();state.playing=false;prepareShot();state.mode='study';state.study={...drive,elapsed:0};state.studyPlaying=drive.type==='travel'||drive.rpm>0;
-    advanceStudy(0);paint();update();schedule();
+    advanceStudy(0);update();focusView('screw');schedule();
   }
   function advanceStudy(dt){
     const drive=state.study;if(!drive||!state.studyPlaying)return;
@@ -214,7 +218,7 @@
     runtime.controls.target.set(...focus.target);
     runtime.camera.position.set(...(focus.position||focus.target.map((v,i)=>v+direction[i])));
     runtime.camera.zoom=focus.zoom;runtime.camera.updateProjectionMatrix();
-    runtime.controls.update();state.focus=kind;paint();
+    runtime.controls.update();state.focus=kind;host.querySelector('[data-motion="focus"]').value=kind;paint();
   }
   function resize(){
     if(!runtime||!host?.isConnected)return;
@@ -260,7 +264,7 @@
     const poster=host.querySelector('.motion-poster');if(poster)poster.hidden=false;
     host.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
     state.studyPlaying=false;
-    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-stop]').forEach(el=>el.disabled=false);studyPanel?.refresh();
+    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();
   }
   function detach(){
     token++;stopStudy();cancel();state.visible=false;
@@ -286,8 +290,6 @@
     host.querySelector('[data-motion="speed"]').value=String(state.speed);
     host.querySelector('[data-motion="focus"]').value=state.focus;
     studyPanel=window.PHAEquipmentStudy?.mount(host,{kind:'injection',locale,start:startStudy,stop:stopStudy,pause:()=>{state.playing=false;cancel();update();}});
-    host.querySelector('.motion-toolbar').addEventListener('click',leaveStudy,true);
-    host.querySelector('.motion-toolbar').addEventListener('change',leaveStudy,true);
     if(failed){fallback();return;}
     try{
       if(!loading)loading=create();await loading;
@@ -302,13 +304,13 @@
         chart=viewer().createCycleChart(host.querySelector('.cycle-host'),meta,{locale,stageNames:names.map(name=>name[locale==='en'?1:0]),onSeek:seek});
         host.querySelector('.motion-cycle').hidden=false;
       }
-      host.querySelector('[data-motion="play"]').onclick=()=>{state.playing=!state.playing;update();schedule();};
+      host.querySelector('[data-motion="play"]').onclick=()=>{leaveStudy();state.playing=!state.playing;update();schedule();};
       host.querySelector('[data-motion="speed"]').onchange=event=>{state.speed=Number(event.target.value);};
       host.querySelector('[data-motion="progress"]').oninput=event=>seek(Number(event.target.value)/100*DURATION);
       host.querySelector('[data-motion="front"]').onclick=()=>resetView(true);
       host.querySelector('[data-motion="view"]').onclick=()=>resetView();
       host.querySelector('[data-motion="focus"]').onchange=event=>focusView(event.target.value);
-      host.querySelector('[data-motion="manual"]').onclick=toggleManual;
+      host.querySelector('[data-motion="manual"]').onclick=()=>{leaveStudy();toggleManual();};
       host.querySelector('[data-motion="shot"]').onclick=prepareShot;
       host.querySelector('[data-motion="heat"]').onclick=()=>{heat.on=!heat.on;refreshHeat();};
       host.querySelector('[data-heat="order"]').onchange=event=>{
@@ -323,7 +325,7 @@
         if(reduced.matches){stepManual(10);manual.flow='';paint();}else schedule();
         update();
       });
-      host.querySelectorAll('[data-motion-stage]').forEach(button=>button.onclick=()=>seek(STARTS[Number(button.dataset.motionStage)]+.35));
+      host.querySelectorAll('[data-motion-stage]').forEach(button=>button.onclick=()=>seekStage(Number(button.dataset.motionStage)));
       unwatch=viewer().watch(host,{onResize:resize,onVisible:visible=>{state.visible=visible;schedule();}});
       resize();update();refreshHeat();
     }catch(error){if(current===token)fallback();}
@@ -343,7 +345,12 @@
   document.addEventListener('change',event=>{if(heat.on&&['grade','moldMode','process'].includes(event.target.id))setTimeout(refreshHeat,0);});
   document.addEventListener('click',event=>{if(heat.on&&event.target.closest?.('#modalSaveBtn'))setTimeout(refreshHeat,0);});
   reduced.addEventListener('change',event=>{if(event.matches){state.playing=false;stopStudy();cancel();if(state.mode==='manual'){stepManual(10);manual.flow='';paint();}update();}});
-  window.PHAInjectionMotion={mount,detach,syncSurface,seekStage(index){if(index>=0&&index<4)seek(STARTS[index]+.35);},getState:()=>({...state,manual:{...manual},target:{...target}})};
+  function seekStage(index){
+    if(!host||!Number.isInteger(index)||index<0||index>=4)return;
+    seek(STARTS[index]+.35);
+    if(state.ready){studyPanel?.showModel();focusView(index===0?'screw':'mold');}
+  }
+  window.PHAInjectionMotion={mount,detach,syncSurface,seekStage,getState:()=>({...state,manual:{...manual},target:{...target}})};
   if(['localhost','127.0.0.1'].includes(location.hostname))window.__phaInjectionMotionTest=()=>{
     const world=name=>{const n=runtime?.model.getObjectByName(name);return n?n.getWorldPosition(new runtime.THREE.Vector3()).toArray():null;};
     const tip=(name,length)=>{const n=runtime?.model.getObjectByName(name);return n?n.localToWorld(new runtime.THREE.Vector3(length,0,0)).toArray():null;};

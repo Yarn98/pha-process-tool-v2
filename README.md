@@ -2,7 +2,9 @@
 
 PHA 가공의 **초기 시운전 참고 조건, 계산, 현장 기록**을 제공하는 정적 웹앱입니다. 그레이드·공정에 대응하는 제조사 원문과 사용자가 저장한 범위를 구분하며, 출처가 없는 조건은 비워 둡니다. 성형품의 실측 결과를 학습해 양품 생산을 보장하는 최적화 모델은 아닙니다.
 
-검토 기준: **2026-09-06**. 프로젝트 코드와 질문을 GPT-6 Pro에 전달하고 완료 답변을 제조사 원문·코드와 대조했습니다. [전체 가공 검토와 반영 보고서](docs/ALL_PROCESSING_REVIEW_20260906.md) / [1차 리뷰 기록](docs/PROCESS_REVIEW_20260906.md).
+**2026-12-12 설비 화면 업데이트** · 공정 조건에서 번호를 누르면 해당 부위를 확대합니다. 일반 압출은 단축 튜브 라인을 따라 설명하며 플라잉 톱의 왕복 주기와 회전 커터의 RPM을 구분합니다. [PC 화면](output/playwright/equipment-study/extrusion-saw-ko.png) · [모바일 화면](output/playwright/equipment-study/extrusion-saw-mobile-en.png) · [모형과 검증 범위](docs/EQUIPMENT_REVIEW_20261212.md)
+
+이전 가공 자료 검토 기준은 **2026-09-06**입니다. 프로젝트 코드와 질문을 GPT-6 Pro에 전달하고 완료 답변을 제조사 원문·코드와 대조했습니다. [전체 가공 검토와 반영 보고서](docs/ALL_PROCESSING_REVIEW_20260906.md) / [1차 리뷰 기록](docs/PROCESS_REVIEW_20260906.md).
 
 **2026-09-13 설비 개선:** 사출·압출·시트·캐스트 필름·블로운 필름·압출 블로우 성형·컴파운딩·스트로 8종에 **Unreal 상세 이미지**와 **회전수·속도 계산에 따른 3D 동작**을 연결했습니다. 스트로는 Straw Optimizer v2의 완료된 환형 다이 이미지를 그대로 차용하고, 다른 7종은 기존 Blender 설비를 Unreal 5.8.2에서 새로 렌더링했습니다. [설비별 검토·재생성·검증](docs/UNREAL_EQUIPMENT_20260913.md).
 
@@ -14,11 +16,11 @@ PHA 가공의 **초기 시운전 참고 조건, 계산, 현장 기록**을 제�
 
 **2026-09-15 플래시 제어·탭 연결 개선:** 불량 위치·발생 시점에 따라 8개 점검 경로를 연결하고, 원문 근거·PHA 그레이드별 주의점·시험 체크리스트를 보강했습니다. 새 생성 이미지와 Blender 금형 4상태에서 충전·보압·플래시·금형 펼침을 조작합니다. Claude의 쉬운 용어·문장 검수 25건을 기술적 의미에 맞춰 반영했습니다. 이력 가져오기, 입력 보존, 분석·물성·스트로의 오래된 결과, My AI 탭 연결도 수정했습니다. [구현·검증 보고서](docs/FLASH_CONTROL_AND_TAB_REVIEW_20260915.md) / [조사 근거](docs/research/flash-control-evidence-20260915.md) / [Claude 검수와 반영](docs/research/claude-flash-readability-20260915.md).
 
-**웹 배포:** Cloudflare Pages는 `npm ci && npm run build`로 만든 `dist/`만 배포합니다. 저장소 루트와 50.63 MiB 싱글 HTML을 배포 대상으로 지정하면 Pages의 파일당 25 MiB 제한으로 실패합니다. `build.js`는 파일 크기를 검사하고 기존 `_headers`를 보존합니다. 싱글 파일은 아래 GitHub 링크로 배포합니다. Git 푸시 후에는 Cloudflare 체크와 운영 배포의 커밋도 확인하세요. [실패 원인·수정 기록](docs/PAGES_DEPLOY_FIX_20260915.md).
+**웹 배포:** Cloudflare Pages는 `npm ci && npm run build`로 만든 `dist/`만 배포합니다. 저장소 루트와 싱글 HTML을 배포 대상으로 지정하면 Pages의 파일당 25 MiB 제한으로 실패합니다. `build.js`는 파일 크기를 검사하고 기존 `_headers`를 보존합니다. 싱글 파일은 아래 GitHub 링크로 배포합니다. Git 푸시 후에는 Cloudflare 체크와 운영 배포의 커밋도 확인하세요. [실패 원인·수정 기록](docs/PAGES_DEPLOY_FIX_20260915.md).
 
 ## GitHub에서 받아 로컬로 실행
 
-**한 파일로 사용:** [PHA-Process-Single.html 다운로드](https://github.com/Yarn98/pha-process-tool-v2/raw/refs/heads/main/single-file/PHA-Process-Single.html)를 받아 원하는 폴더에 저장한 뒤 Chrome 또는 Edge로 엽니다. 저장소의 `single-file/PHA-Process-Single.html`이며 약 51 MiB입니다. 이미지·26개 3D 파일·계산·가이드를 포함하므로 옆에 별도 폴더나 서버가 필요하지 않습니다. TARS/My AI의 외부 서비스와 출처 링크는 인터넷이 필요합니다. 파일 경로·기기·브라우저가 바뀌면 저장 기록이 이어지지 않을 수 있으므로 이동 전 기록을 내보내세요. 개인 기록·API 키는 다운로드 파일에 포함되지 않습니다.
+**한 파일로 사용:** [PHA-Process-Single.html 다운로드](https://github.com/Yarn98/pha-process-tool-v2/raw/refs/heads/main/single-file/PHA-Process-Single.html)를 받아 원하는 폴더에 저장한 뒤 Chrome 또는 Edge로 엽니다. 저장소의 `single-file/PHA-Process-Single.html`이며 약 68 MiB입니다. 이미지·26개 3D 파일·계산·가이드를 포함하므로 옆에 별도 폴더나 서버가 필요하지 않습니다. TARS/My AI의 외부 서비스와 출처 링크는 인터넷이 필요합니다. 파일 경로·기기·브라우저가 바뀌면 저장 기록이 이어지지 않을 수 있으므로 이동 전 기록을 내보내세요. 개인 기록·API 키는 다운로드 파일에 포함되지 않습니다.
 
 **소스 폴더로 사용:** 아래 방법은 코드 편집 또는 로컬 HTTP 실행용입니다.
 
@@ -43,6 +45,9 @@ python -m http.server 8097 --bind 127.0.0.1
 python -m http.server 8097 --bind 127.0.0.1
 # http://127.0.0.1:8097/
 npm run test:process
+npm run check:crystal
+npm run test:crystal
+npm run test:crystal-ui
 npm run test:ui
 npm run test:tools
 npm run test:myai
@@ -59,6 +64,7 @@ npm run test:flash-guide
 node tests/tab-connections.mjs
 node tests/equipment-connections.mjs
 npm run build
+node --test tests/pages-distribution.cjs
 # 배포용 파일을 대상으로 UI 검사
 $env:PHA_TEST_ROOT='dist'; npm run test:ui
 # 소스 수정 뒤 싱글 파일 동기화 및 실제 file:// 검사
@@ -163,7 +169,7 @@ blender --background --factory-startup --python scripts/create_injection_motion.
 
 7개 라인 모두 조사 팩(Pack B)의 교육용 치수로 실제 비율에 맞춰 다시 제작했습니다(조사 노트: `output/research/pha-equipment-realism-20261017/`). 스트로는 D50 압출기 → 4열 튜브 헤드 → 진공 사이징조 → 4 m 냉각 수조 → 벨트 인취 → 회전 커터 라인입니다(12 m/min, 200 mm). 이전에 차용한 Straw Optimizer v2 원본은 출처 기록으로 `assets/equipment/sources/`에 남겼습니다.
 
-모든 설비에 **온도 표시**가 있습니다. 공정 조건 양식(압출·시트·캐스트·블로운·블로우) 또는 패널 입력칸(컴파운딩·스트로)의 설정값을 3D 존에 색으로 칠하고, 빗금은 미입력, 굵은 테두리는 참고 범위 밖입니다. 스트로는 CB0400A 자료와 비교합니다. 블로우 성형에는 장비별 **사이클 차트**가 있고, 형체·셔틀·블로우 핀 실린더 로드가 움직이는 부품에 연결됩니다. 관찰 부위마다 근접 시점이 있습니다. 압출·스트로·컴파운딩·시트·캐스트·블로운의 **직접 조작**은 실제 **기동 순서**를 따릅니다. 압출해 인취까지 넣고, 실린더로 인취·닙·갭·에어 나이프를 닫고, 이송한 뒤 첫 절단이나 권취를 합니다. 앞 단계가 끝나야 다음 단계가 열리며, 실린더 로드는 움직이는 부품에 붙어 함께 움직입니다. 블로운 필름에는 반결정성 PHA용 **열풍 에어링**(블로어·풍량 스위치·인라인 히터·단열 호스·PID·과열 차단, 사내 기준 60 °C)을 넣었습니다([조사](docs/research/pha-blown-film-hot-air-ring-20261017.md)). [전체 설비의 조작·출처·검증 기록](docs/ALL_EQUIPMENT_MOTION_20260906.md), [실제 비율 재제작](docs/REALISTIC_EQUIPMENT_HMI_20261017.md), [사출기 수준 맞춤](docs/INJECTION_LEVEL_LINES_20261017.md), [기동 순서·인터록](docs/STARTUP_SEQUENCE_LINES_20261017.md).
+모든 설비에 **온도 표시**가 있습니다. 공정 조건 양식(압출·시트·캐스트·블로운·블로우) 또는 패널 입력칸(컴파운딩·스트로)의 설정값을 3D 존에 색으로 칠하고, 빗금은 미입력, 굵은 테두리는 참고 범위 밖입니다. 스트로는 CB0400A 자료와 비교합니다. 블로우 성형에는 장비별 **사이클 차트**가 있고, 형체·셔틀·블로우 핀 실린더 로드가 움직이는 부품에 연결됩니다. 관찰 부위마다 근접 시점이 있습니다. 압출·스트로·컴파운딩·시트·캐스트·블로운의 **직접 조작**은 예열 후 기동 순서를 연습하는 모형입니다. 압출해 인취까지 넣고, 실린더로 인취·닙·갭·에어 나이프를 닫고, 이송한 뒤 첫 절단이나 권취를 합니다. 앞 단계가 끝나야 다음 단계가 열리며, 실린더 로드는 움직이는 부품에 붙어 함께 움직입니다. 블로운 필름에는 반결정성 PHA용 **열풍 에어링**(블로어·풍량 스위치·인라인 히터·단열 호스·PID·과열 차단, 사내 기준 60 °C)을 넣었습니다([조사](docs/research/pha-blown-film-hot-air-ring-20261017.md)). [전체 설비의 조작·출처·검증 기록](docs/ALL_EQUIPMENT_MOTION_20260906.md), [실제 비율 재제작](docs/REALISTIC_EQUIPMENT_HMI_20261017.md), [사출기 수준 맞춤](docs/INJECTION_LEVEL_LINES_20261017.md), [기동 순서·인터록](docs/STARTUP_SEQUENCE_LINES_20261017.md).
 
 ```powershell
 # 설비별 실제 비율 모델 (compounding, extrusion, sheet, castfilm, blownfilm, blowmolding, straw); 각 스크립트가 equipment-models.js도 갱신
@@ -172,13 +178,17 @@ blender --background --factory-startup --python-exit-code 1 --python scripts/cre
 blender --background --factory-startup --python-exit-code 1 --python tests/blender-line-models.py
 ```
 
+**속도 계산과 3D 동작 확인**에서 관찰할 기구를 선택하고 선속도·직경 또는 절단 길이를 입력합니다. **계산 동작 보기**를 누르면 해당 기구가 확대됩니다. 시점을 바꿔도 계산 동작은 유지됩니다. **전체 재생**으로 정상 운전 예시를 볼 수 있습니다. **예제 복원**은 현재 계산기의 표시 항목에만 적용됩니다.
+
+일반 압출의 플라잉 톱은 한 번 왕복할 때 튜브를 한 번 절단합니다. 예를 들어 3 m/min에서 500 mm씩 절단하면 분당 6회, 1회당 10초입니다. 컴파운딩의 8날 로터와 스트로의 1날 커터는 날 수를 반영한 RPM을 표시합니다. 선속도는 m/min, 길이와 직경은 mm를 사용합니다.
+
 회전각은 1°, 상대 위치는 0.1% 단위로 조작합니다. 자동 재생의 롤·스크류·커터 회전수는 각 설비의 교육용 선속도와 직경에서 n = 1000 v/(π d) 등으로 정한 비율을 따릅니다(루프마다 정수 회전, 오차 0.6% 이내). 이 값은 모형의 동작이며 생산 RPM·토출량·온도·BUR 권장값이 아닙니다. 수지 표시는 이동 방향을 설명하며, 필름 두께·열전달·체적 보존을 계산하지 않습니다.
 
 ## 저장·오프라인
 
 이력·배치·템플릿·물성은 브라우저 로컬 저장소에, 일부 사진은 IndexedDB와 별도 localStorage 갤러리에 저장합니다. 기기 간 자동 동기화되지 않습니다. JSON/CSV로 백업하세요. 업데이트를 위해 웹사이트 데이터를 지우면 현장 기록도 삭제될 수 있습니다.
 
-서비스워커는 HTML network-first, 버전 자산 precache를 사용합니다. v=36 / pha-cache-v36-cb0400a-proxy. 첫 정상 로드와 캐시 준비 후 로컬 자료·8개 기존 설비·16개 결함 모형 및 새 두 벤트 모형의 3D 조작·계산을 사용할 수 있습니다. 외부 TARS API와 CDN Chart.js는 오프라인에서 제한됩니다. file://보다 로컬 HTTP 실행을 권장합니다.
+서비스워커는 HTML network-first, 버전 자산 precache를 사용합니다. v=37 / pha-cache-v37-equipment-study. 첫 정상 로드와 캐시 준비 후 로컬 자료·8개 기존 설비·16개 결함 모형 및 새 두 벤트 모형의 3D 조작·계산을 사용할 수 있습니다. 외부 TARS API와 CDN Chart.js는 오프라인에서 제한됩니다. file://보다 로컬 HTTP 실행을 권장합니다.
 
 기존 체크리스트·시험 로그는 유지합니다. 의미가 바뀐 컴파운딩 체크 두 항목은 새 키를 사용하며, 이전 완료 표시는 과거 기록으로 남깁니다.
 

@@ -318,9 +318,40 @@ for kind in ('extrusion', 'compounding', 'sheet', 'castfilm', 'blownfilm', 'blow
         frame(cut+1)
         step = saw.matrix_world.translation.x-x0
         close(step, teaching['line_speed_m_min']/60/24, 1e-6)
-        assert meta['cut_edges'] == 1 and turns['cutter'] == 1
+        assert meta['cuts_per_cycle'] == 1 and turns['cutter'] == 1
+        close(teaching['saw_cycles_min'], 60/meta['duration'])
         close(meta['duration'], teaching['cut_length_mm']/1000/(teaching['line_speed_m_min']/60), 1e-9)
         checks.append(kind+': flying saw moves with the profile at line speed while cutting; one 500 mm cut per loop')
+        # Compare actual mesh ends with the blade plane. A correct carriage velocity alone missed
+        # a 20 mm spindle offset and an unchanging upstream end as each cut piece moved away.
+        tail = max(objects['ProfileFeed'].children, key=lambda o: o['thread_s'][1])
+        pitch = teaching['cut_length_mm']/1000
+        for f in range(bpy.context.scene.frame_end+1):
+            frame(f)
+            rear = bounds('CutPiece00')[0][0]
+            tip = bounds(tail.name)[1][0]
+            close(rear-tip, .004, 1e-5)
+            close(rear+.5*pitch-.002, objects['CutPiece00'].matrix_world.translation.x)
+            blade = objects['SawBlade'].matrix_world.translation
+            if f <= 2*cut:
+                close(blade.x, (rear+tip)/2, 1e-5)
+            if f % 12 == 0:
+                assert not meshes_overlap('SawBlade_body', 'SawCarriage_body'), f
+                assert not meshes_overlap('SawBlade_body', 'SawSlide_body'), f
+                assert not meshes_overlap('SawBlade_body', 'SawClamp_body'), f
+            if f in (0, 2*cut):
+                assert bounds('SawBlade_body')[0][1] > .016
+            if f == cut:
+                assert bounds('SawBlade_body')[0][1] < -.016
+                close(blade.x, objects['FirstPiece'].location.x-pitch/2)
+                assert bounds('SawClamp_body')[0][2] <= 1.01601
+        frame(bpy.context.scene.frame_end//2+cut)
+        assert bounds('SawClamp_body')[0][2] > 1.036
+        for name in (tail.name, 'FirstPiece', 'CutPiece00'):
+            radii = [math.hypot(p.y, p.z-1) for p in vertices(name)]
+            assert 0 < min(radii) < max(radii)-.001
+            close(max(radii), .016)
+        checks.append(kind+': hollow tube, 4 mm seam follows the feed through all 241 frames, blade centered during travel, clamp releases on return')
 
     elif kind == 'compounding':
         turns = meta['turns']

@@ -1,6 +1,6 @@
 /* Targeted connection regressions beyond the existing full motion suites. */
 import {createServer} from 'node:http';
-import {readFile,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve,relative,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -33,7 +33,85 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('https://tars-api.sorisem98.workers.dev/api/grades',r=>r.fulfill({json:[]}));
   await page.goto(origin,{waitUntil:'networkidle'});await page.fill('#passwordGateInput',gate[1]);await page.click('#passwordGateSubmit');
-  const drives={extrusion:['haul','cutter'],compounding:['haul','cutter'],sheet:['roll','winder'],castfilm:['winder'],blownfilm:['haul','winder']};
+  await check('Tube extrusion checkpoints, cut plane and flying-saw cycle stay aligned',async()=>{
+    const panel=await select(page,'extrusion'),machine=()=>snapshot(page,'extrusion');
+    const step=page.locator('.atlas-step[data-step="3"]');
+    assert.match(await step.textContent(),/절단·배출/);
+    await step.click();
+    const atCut=await machine();
+    assert.equal(atCut.focus,'saw');assert.equal(atCut.phase,3);
+    assert.ok(Math.abs(atCut.time-2)<.001);
+    assert.match(await page.locator('.atlas-explanation').innerText(),/플라잉 톱/);
+    assert.doesNotMatch(await page.locator('#processAtlas').innerText(),/펠릿 절단/);
+    const sawX=s=>s.nodes.cutter.find(n=>n.name==='SawCarriage').world[0];
+    const tubeEnd=s=>s.nodes.feed[0].world[0]+.8*s.nodes.feed[0].scale[0];
+    const rear=s=>s.nodes.flow.find(n=>n.name==='CutPiece00').world[0]-.248;
+    assert.ok(Math.abs(sawX(atCut)-4.1)<1e-5);
+    assert.ok(Math.abs(tubeEnd(atCut)+.002-sawX(atCut))<1e-5);
+    assert.ok(Math.abs(rear(atCut)-.002-sawX(atCut))<1e-5);
+    await panel.locator('[data-study-drive]').selectOption('cutter');
+    assert.match(await panel.locator('.study-result').innerText(),/6\.00 회\/분.*10\.00 초\/회/);
+    assert.doesNotMatch(await panel.locator('.study-result').innerText(),/rpm|°/);
+    const viewer=page.locator('.atlas-visual');
+    await viewer.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await mkdir(resolve('output/playwright/equipment-study'),{recursive:true});
+    await viewer.screenshot({path:resolve('output/playwright/equipment-study/extrusion-saw-ko.png'),animations:'disabled'});
+    await fields(panel,{speed:6,pitch:50,scale:1});
+    await panel.locator('[data-study-run]').click();
+    const a=await machine();
+    await page.waitForFunction(t=>PHAEquipmentMotion.getState().study.elapsed>t+.15,a.study.elapsed);
+    await panel.locator('[data-eq="focus"]').selectOption('finish');
+    const b=await machine();
+    assert.equal(b.mode,'study');assert.equal(b.studyPlaying,true);
+    assert.equal(b.study.cyclesPerMinute,120);assert.equal(b.study.seconds,.5);
+    assert.ok(Math.abs(b.study.cycles-2*b.study.elapsed)<1e-6);
+    assert.ok(Math.abs(rear(b)-tubeEnd(b)-.004)<1e-5);
+    for(const [group,nodes] of Object.entries(a.nodes)){
+      if(['cutter','flow','feed'].includes(group))continue;
+      assert.deepEqual(b.nodes[group],nodes,group+' must stay paused during saw study');
+    }
+    await fields(panel,{speed:0});await panel.locator('[data-study-run]').click();
+    const zero=await machine();
+    assert.equal(zero.studyPlaying,false);assert.equal(zero.study.cycles,0);
+    assert.ok(Math.abs(sawX(zero)-4)<1e-5);
+    await fields(panel,{speed:1000,pitch:.1});
+    assert.match(await panel.locator('.study-result').innerText(),/0\.00000600 초\/회/);
+    await fields(panel,{pitch:0});
+    assert.equal(await panel.locator('[data-study-input="pitch"]').getAttribute('aria-invalid'),'true');
+    assert.equal(await panel.locator('[data-study-run]').isDisabled(),true);
+    await panel.locator('[data-study-reset]').click();
+    assert.equal(await panel.locator('[data-study-input="pitch"]').inputValue(),'500');
+    assert.equal(await panel.locator('[data-study-input="speed"]').inputValue(),'3');
+    await page.evaluate(()=>setLanguage('en'));
+    const translated=await select(page,'extrusion');
+    assert.match(await translated.locator('.study-result').innerText(),/6\.00 cuts\/min.*10\.00 s\/cut/);
+    assert.match(await translated.locator('[data-study-field="pitch"]').innerText(),/Tube cut length/);
+    await page.setViewportSize({width:390,height:844});
+    await step.click();
+    await translated.locator('[data-study-input="pitch"]').focus();
+    await translated.locator('[data-study-input="pitch"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForFunction(()=>{
+      const host=document.querySelector('#processEquipmentMotion'),model=host.querySelector('.motion-viewport').getBoundingClientRect(),
+        bar=host.querySelector('.study-viewbar').getBoundingClientRect(),input=host.querySelector('[data-study-input="pitch"]').getBoundingClientRect();
+      return bar.top>=0&&Math.abs(bar.bottom-model.top)<2&&model.bottom<input.top&&input.bottom<innerHeight;
+    });
+    await page.screenshot({path:resolve('output/playwright/equipment-study/extrusion-saw-mobile-en.png'),animations:'disabled'});
+    await page.setViewportSize({width:1440,height:1100});
+    await page.evaluate(()=>setLanguage('ko'));
+    return {cutSeconds:atCut.time,cutPositionM:sawX(atCut),cutsPerMinute:b.study.cyclesPerMinute,zeroStopped:true};
+  });
+  await check('Roll and winder input drafts are independent, including a cleared diameter',async()=>{
+    for(const [kind,key,diameter,wound] of [['castfilm','roll',400,200],['blownfilm','haul',100,150],['sheet','roll',250,250]]){
+      const panel=await select(page,kind),drive=panel.locator('[data-study-drive]'),field=panel.locator('[data-study-input="diameter"]');
+      assert.equal(await panel.locator('[data-study-run]').isEnabled(),true,kind+' fractional screw RPM');
+      await drive.selectOption(key);assert.equal(await field.inputValue(),String(diameter));
+      await field.fill('');await drive.selectOption('winder');assert.equal(await field.inputValue(),String(wound));
+      await field.fill('222');await drive.selectOption(key);assert.equal(await field.inputValue(),'');
+      await panel.locator('[data-study-reset]').click();assert.equal(await field.inputValue(),String(diameter));
+      await drive.selectOption('winder');assert.equal(await field.inputValue(),'222');
+    }
+  });
+  const drives={extrusion:['haul'],compounding:['haul','cutter'],sheet:['roll','winder'],castfilm:['winder'],blownfilm:['haul','winder']};
   await check('Previously untested roll, haul and winder selections affect real GLB nodes only',async()=>{
     const cases=[];
     for(const [kind,mechanisms] of Object.entries(drives)){
@@ -121,10 +199,15 @@ try{
   checks.push({name:'No uncaught browser errors',status:errors.length?'failed':'passed',errors});
 }finally{
   await browser.close();server.close();
-  const files=['equipment-study.js','equipment-motion.js','injection-motion.js','troubleshooting-visuals.js','straw-guide.js'],hashes={};
-  for(const file of files)hashes[file]=createHash('sha256').update(await readFile(resolve(root,file))).digest('hex');
+  const files=['equipment-study.js','equipment-kinematics.js','equipment-motion.js','equipment-models.js','machine-viewer.js','process-atlas.js','process-atlas.css','assets/equipment/extrusion-motion.glb','injection-motion.js','troubleshooting-visuals.js','straw-guide.js'],hashes={};
+  for(const file of files){
+    const raw=await readFile(resolve(root,file));
+    const canonical=file.endsWith('.glb')?raw:raw.toString('utf8').replace(/\r\n?/g,'\n');
+    hashes[file]=createHash('sha256').update(canonical).digest('hex');
+  }
   const report={status:checks.some(c=>c.status==='failed')?'failed':'passed',root:relative(resolve('.'),root)||'.',checks,source_sha256:hashes,
-    scope:'Supplementary local-browser connection audit. Existing signed-screw/full-equipment suites were not rerun. No process solver acceptance or production claim. Browser storage is isolated.'};
+    hash_basis:'UTF-8 text normalized to LF, binary GLB bytes unchanged.',
+    scope:'Supplementary browser checks for teaching geometry, equipment controls and tab connections. Isolated browser storage. No process solver acceptance or production claim.'};
   await writeFile(resolve('docs/verification/equipment-connections.json'),JSON.stringify(report,null,2)+'\n');
   if(report.status==='failed')process.exitCode=1;
   console.log('EQUIPMENT_CONNECTIONS',report.status,checks.length);

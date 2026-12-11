@@ -1,14 +1,16 @@
 """Read native authored geometry, verify representative solid/void semantics.
 
-This validates teaching geometry and saved edit views, not PHA process physics.
+This validates teaching geometry, not PHA process physics. Leave authored .blend
+files intact during checks. Append -- --save-view to explicitly bake editor views.
 """
 from pathlib import Path
-import json,math
+import json,math,sys
 import bpy,bmesh
 from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1]
 spec=json.loads((ROOT/'data/troubleshooting_visuals.json').read_text(encoding='utf-8'))
 records=[]
+save_view='--' in sys.argv and '--save-view' in sys.argv[sys.argv.index('--')+1:]
 def body(state):return next(obj for obj in bpy.data.objects[state].children if obj.type=='MESH' and obj.get('sectionable'))
 def cast(obj,origin,direction):
     found,point,normal,index=obj.ray_cast(Vector(origin),Vector(direction));return point if found else None
@@ -61,7 +63,8 @@ for entry in spec['entries']:
                 area.spaces.active.region_3d.view_rotation=bpy.context.scene.camera.rotation_euler.to_quaternion()
                 area.spaces.active.region_3d.view_distance=max((high-low).length,4)
                 area.spaces.active.region_3d.view_perspective='ORTHO'
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art/troubleshooting'/(entry['family']+'.blend')))
+    if save_view:
+        bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art/troubleshooting'/(entry['family']+'.blend')))
     records.append(record)
     print('NATIVE_TROUBLE_GEOMETRY_OK',entry['family'],flush=True)
 (ROOT/'docs/verification/troubleshooting-geometry.json').write_text(json.dumps({'status':'passed','blender':bpy.app.version_string,'families':records,'process_solver_validation':False},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

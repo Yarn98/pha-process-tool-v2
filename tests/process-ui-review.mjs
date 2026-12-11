@@ -54,6 +54,17 @@ try {
      }
    }
  }checks.push('24 desktop/mobile x KO/EN x process views: images, stage interactions, no page overflow');
+ for(const width of [320,390]){
+   await page.setViewportSize({width,height:844});
+   const dock=await page.evaluate(()=>{
+     const save=document.querySelector('.fab').getBoundingClientRect(),bar=document.querySelector('#mobileTabBar').getBoundingClientRect();
+     const items=[...document.querySelectorAll('#mobileTabBar .mtb-item')].map(el=>el.getBoundingClientRect());
+     return {inside:save.top>=bar.top&&save.bottom<=bar.bottom,clear:items.every(item=>item.right<=save.left&&item.width>=44),
+       reachable:document.elementFromPoint(save.left+save.width/2,save.top+save.height/2)?.matches('.fab')};
+   });
+   assert.deepEqual(dock,{inside:true,clear:true,reachable:true},'quick save has a dedicated slot at '+width);
+ }
+ checks.push('Quick save and all five mobile tabs have separate targets at 320 and 390 px');
  await page.setViewportSize({width:1440,height:1050});await page.locator('[data-lang-choice="ko"]').click();await page.selectOption('#process','injection');await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:resolve(out,'process-desktop-ko.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:resolve(out,'process-mobile-ko.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:1050});await page.evaluate(()=>switchTab('calc'));

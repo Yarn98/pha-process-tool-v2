@@ -62,7 +62,8 @@
     root.traverse(node=>{if(node.isMesh){node.castShadow=!node.material.transparent;node.receiveShadow=true;}});
     const raw=root.getObjectByName('MachineControls')?.userData.pha_machine;
     if(!raw)return null;
-    try{return JSON.parse(raw);}catch{return null;}
+    // A malformed authored rig should reach the player's fallback with its parse error.
+    return JSON.parse(raw);
   }
   // Fit the shadow frustum (and optional ground) to whatever model is on stage.
   function fitShadows(stage,root){
@@ -161,7 +162,12 @@
   }
   // Compile shaders off the main thread where the driver allows it, before the first frame.
   async function warm(stage,root){
-    try{await stage.renderer.compileAsync(root,stage.camera,stage.scene);}catch{}
+    if(!stage.renderer.compileAsync)return;
+    try{await stage.renderer.compileAsync(root,stage.camera,stage.scene);}
+    catch(error){
+      // The ordinary first render still compiles shaders on drivers without async support.
+      console.warn('3D shader warm-up unavailable. Compiling on first render.',error?.name);
+    }
   }
   /* Sequential, colour-vision-safe temperature scale (inferno family, light -> dark): lightness alone
      orders the values, so the map stays readable without hue discrimination. */
@@ -238,6 +244,26 @@
       colorOf:t=>'#'+heatColor(THREE,t).getHexString(),
       dispose(){items.forEach(item=>{item.mesh.removeFromParent();item.mesh.geometry.dispose();item.mesh.material.dispose();item.edges.geometry.dispose();item.edges.material.dispose();});hatch.dispose();}
     };
+  }
+  // A failed lookup must clear the old comparison without hiding entered temperatures.
+  function heatReference(panel,process,locale){
+    const notice=panel?.querySelector('.heat-reference-error');
+    try{
+      const grade=document.getElementById('grade')?.value;
+      const ranges=grade?getReco(profileOf(grade),process):{};
+      notice?.remove();
+      return ranges||{};
+    }catch(error){
+      if(panel&&!notice){
+        const warning=document.createElement('p');
+        warning.className='heat-reference-error';warning.setAttribute('role','status');
+        warning.textContent=locale==='en'?'Reference ranges unavailable. Showing entered set points only.':
+          '참고 범위를 불러오지 못해 입력한 설정값만 표시합니다.';
+        panel.prepend(warning);
+        console.warn('Equipment temperature reference unavailable',process,error?.name);
+      }
+      return {};
+    }
   }
   /* Heat-map rows shared by every player. One row per input field, in zone order. read(field) returns the
      raw entry ('' = not entered); range(field) returns the reference [lo, hi] or null. Zones carry a group:
@@ -355,5 +381,5 @@
     }
     return {render,setTime,dispose(){container.textContent='';svg=null;heads=[];bars=[];stages=[];}};
   }
-  window.PHAMachineViewer={createStage,prepareModel,fitShadows,groupClips,frameOrtho,watch,disposeModel,createGovernor,warm,createHeatOverlay,heatGradient,heatRows,heatScales,heatValues,renderHeatPanel,createCycleChart};
+  window.PHAMachineViewer={createStage,prepareModel,fitShadows,groupClips,frameOrtho,watch,disposeModel,createGovernor,warm,createHeatOverlay,heatGradient,heatReference,heatRows,heatScales,heatValues,renderHeatPanel,createCycleChart};
 })();

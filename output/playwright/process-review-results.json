@@ -5,6 +5,7 @@
     "known grades, compound identity, unknown API material and no Tm-derived setpoints",
     "mold modes and language switch preserve entered values and units",
     "24 desktop/mobile x KO/EN x process views: images, stage interactions, no page overflow",
+    "Quick save and all five mobile tabs have separate targets at 320 and 390 px",
     "UI and My AI calculation parity; correct residence units; invalid cooling rejection",
     "My AI explicit units override UI defaults; invalid supplied values are rejected",
     "Flash subtabs do not deactivate Compounding tabs",

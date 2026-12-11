@@ -335,11 +335,11 @@
       "hidden_start_up_pieces": 6,
       "held_shape_keys": 0
     },
-    "source_sha256": "621dea223326c1e6104a314322cf7f1fced73b41a0daa30e5907e5308fe54dac",
+    "source_sha256": "cfd9194dfbbdce964cd7516ddf3609406ae9053fbc4f9027bfb2666866c01351",
     "fbx": "output/unreal/fbx/extrusion.fbx",
-    "fbx_sha256": "eb11b6732d2e52af48bd0be6ee46c52ecaf93b8423dfd6028cb833e0c917eb84",
-    "objects": 154,
-    "vertices": 21780,
+    "fbx_sha256": "8aed82c880266c1ed58277f98b68a8651eaa92b30fde9f663d7c2030d78e6d97",
+    "objects": 155,
+    "vertices": 25552,
     "materials": {
       "Paint / anthracite base": {
         "color": [
@@ -539,6 +539,16 @@
         ],
         "metallic": 0.0,
         "roughness": 0.75,
+        "alpha": 1.0
+      },
+      "Cast iron / painted grey": {
+        "color": [
+          0.19462,
+          0.21223,
+          0.21586
+        ],
+        "metallic": 0.2,
+        "roughness": 0.62,
         "alpha": 1.0
       },
       "Polymer / sage green": {

@@ -9,7 +9,7 @@
     "390px and 320px touch controls, both languages and four tabs fit without horizontal overflow",
     "Unavailable WebGL or GLB retains each new layout poster and the source-linked guide",
     "KB fingerprint and guide review mismatches separately fail closed without main guide actions",
-    "v36 service-worker offline reload covers both layouts and KO/EN guide while preserving local records"
+    "v37 service-worker offline reload covers both layouts and KO/EN guide while preserving local records"
   ],
   "screenshots": [
     "output\\playwright\\vent-guide\\source\\guide-ko.png",
@@ -114,12 +114,12 @@
       },
       "title": {
         "left": 23,
-        "right": 228.8125,
+        "right": 219.703125,
         "top": 68.703125,
         "bottom": 96.25
       },
       "close": {
-        "left": 301.625,
+        "left": 303.546875,
         "right": 367,
         "top": 44.3125,
         "bottom": 88.3125
@@ -138,12 +138,12 @@
       },
       "title": {
         "left": 23,
-        "right": 218.359375,
+        "right": 217.546875,
         "top": 68.703125,
         "bottom": 123.796875
       },
       "close": {
-        "left": 234.359375,
+        "left": 233.546875,
         "right": 297,
         "top": 44.3125,
         "bottom": 88.3125

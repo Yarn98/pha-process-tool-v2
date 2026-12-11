@@ -598,20 +598,11 @@ SCREW_PER_M, HAUL_PER_M, ROTOR_PER_M = RPM['screw'] / LINE_SPEED, 1000 / (math.p
 # are not whole loops of the playback clips, so every step visibly turns its drives.
 SIDE_RUN, ROTOR_RUN, RUN = .3, .2, .6
 STARTUP, CONTROLS = kit.startup(
-    ['실제 라인의 기동 순서입니다. 주 스크류가 스트랜드를 다이 밖으로 밀어내면 작업자가 냉각 수조와 에어 나이프를 지나 펠릿타이저 입구까지 '
-     '끌어 넣고, 커터 로터를 먼저 돌린 뒤 상부 피드 롤을 내려 스트랜드를 물리고 이송해 첫 펠릿을 만듭니다. 사이드 피더는 주 스크류가 '
-     '도는 동안에만 기동합니다. 실제 라인은 블록 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), '
-     '모형은 그 이후부터 보여줍니다.',
-     'The real start-up order: the main screws push the strands out of the die and the operator leads them through the '
-     'water bath and air knife to the pelletiser inlet; the cutter rotor is started first, then the upper feed roll is '
-     'lowered onto the strands and they are fed in for the first pellets. The side feeder only starts while the main '
-     'screws turn. A real line only lets the screws start once every block has reached its set point and soaked '
-     '(cold-start protection); the model starts after that.'],
+    ['예열과 온도 안정화가 끝난 모형입니다. 주 스크류와 사이드 피더를 거쳐 스트랜드가 나온 뒤 커터, 피드 롤, 펠릿 순서로 살펴보세요.',
+     'The model starts after warm-up and soaking. Follow the main screws and side feeder, then inspect the cutter, feed rolls and first pellets.'],
     [kit.step('screw', ['압출 시작 · 주 스크류', 'Start extruding · main screws'],
-              ['주 스크류를 돌려 스트랜드 6가닥을 다이에서 냉각 수조와 에어 나이프를 지나 피드 롤 사이까지 보내세요. 실제로는 작업자가 '
-               '손으로 수조의 가이드 롤 아래로 끌어 넣습니다.',
-               'Turn the main screws to push the six strands from the die through the water bath and air knife to the feed '
-               'rolls; on a real line the operator leads them under the bath guide rolls by hand.'],
+              ['주 스크류 슬라이더를 움직여 스트랜드 6가닥이 수조의 가이드 롤 아래와 에어 나이프를 지나 피드 롤에 도달하는지 확인하세요.',
+               'Move the main screw slider and follow the six strands under the bath guide rolls and past the air knife to the feed rolls.'],
               once=True, spin={'screw': [round(S_NIP * SCREW_PER_M, 4), 0]}, thread=[0, S_NIP]),
      kit.step('side', ['사이드 피더 기동', 'Start the side feeder'],
               ['스트랜드가 나오고 있습니다. 사이드 피더를 돌려 B5로 부원료를 넣으세요. 사이드 피더는 주 스크류가 도는 동안에만 기동합니다.',
@@ -635,8 +626,8 @@ STARTUP, CONTROLS = kit.startup(
               needs=['nip'], locks=['nip'], once=True, thread=[S_NIP, S_END],
               spin={'haul': [round(RUN * HAUL_PER_M, 4), 0], 'cutter': [round(RUN * ROTOR_PER_M, 4), 0], 'screw': [round(RUN * SCREW_PER_M, 4), 0]},
               release={'node': 'FirstPellets', 'at': .1, 'path': [kit.three(p) for p in FIRST_PATH]})],
-    ['기동 완료 · "자동 공정으로 돌아가기"를 누르면 정상 운전(0.1배 교육 속도)을 재생합니다.',
-     'Start-up complete. Choose "Return to cycle" to play steady running at the 0.1x teaching speed.'],
+    ['기동 완료 · "자동 공정으로 돌아가기"를 누른 뒤 "재생"을 누르면 정상 운전(0.1배 교육 속도)을 재생합니다.',
+     'Start-up complete. Choose "Return to cycle" then "Play" to see steady running at the 0.1x teaching speed.'],
     LOOP)
 META = {
     'id': 'compounding', 'duration': LOOP, 'frames': [0, FRAMES],

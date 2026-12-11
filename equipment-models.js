@@ -82,8 +82,8 @@ window.PHAEquipmentModels = {
     ],
     "startup": {
       "intro": [
-        "실제 라인의 기동 순서입니다. 스크류가 압출물을 다이 밖으로 밀어내면 작업자가 교정조와 수조를 지나 인취까지 끌어 넣고, 인취 벨트를 닫아 제품을 물린 뒤 절단기 너머로 보내 첫 절단을 합니다. 실제 라인은 존 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.",
-        "The real start-up order: the screw pushes the extrudate out of the die, the operator leads it through the calibrator and bath into the haul-off, the belts close on it and draw it past the saw for the first cut. A real line only lets the screw start once every zone has reached its set point and soaked (cold-start protection); the model starts after that."
+        "예열과 온도 안정화가 끝난 상태에서 시작하는 모형입니다. 슬라이더를 순서대로 움직여 튜브가 인취 벨트와 플라잉 톱을 지나는 과정을 살펴보세요.",
+        "This model starts after warm-up and soaking. Move the sliders in order to follow the tube through the haul-off and flying saw."
       ],
       "steps": [
         {
@@ -93,8 +93,8 @@ window.PHAEquipmentModels = {
             "Start extruding · screw"
           ],
           "hint": [
-            "스크류를 돌려 압출물을 다이에서 교정조와 냉각 수조를 지나 인취 벨트 사이까지 보내세요. 실제로는 작업자가 손으로 끌어 넣습니다.",
-            "Turn the screw to push the extrudate from the die through the calibrator and bath into the haul-off belts; on a real line the operator leads it by hand."
+            "스크류 회전 슬라이더를 움직여 다이에서 나온 튜브가 교정조와 냉각 수조를 지나 인취 벨트에 도달하는지 확인하세요.",
+            "Move the screw slider and follow the tube from the die through sizing and cooling to the haul-off belts."
           ],
           "needs": [],
           "locks": [],
@@ -202,6 +202,11 @@ window.PHAEquipmentModels = {
               ],
               [
                 5.7,
+                1.0,
+                0.14
+              ],
+              [
+                5.7,
                 0.62,
                 0.3
               ]
@@ -210,8 +215,8 @@ window.PHAEquipmentModels = {
         }
       ],
       "done": [
-        "기동 완료 · \"자동 공정으로 돌아가기\"를 누르면 정상 운전(3 m/min)을 재생합니다.",
-        "Start-up complete. Choose \"Return to cycle\" to play steady running at 3 m/min."
+        "기동 완료 · \"자동 공정으로 돌아가기\"를 누른 뒤 \"재생\"을 누르면 정상 운전(3 m/min)을 재생합니다.",
+        "Start-up complete. Choose \"Return to cycle\" then \"Play\" to see steady running at 3 m/min."
       ],
       "pinned": {
         "nip": 1
@@ -221,6 +226,9 @@ window.PHAEquipmentModels = {
       ],
       "follow": {
         "resin": "screw"
+      },
+      "held": {
+        "feed": 0.20399999999999885
       }
     },
     "views": [
@@ -289,6 +297,24 @@ window.PHAEquipmentModels = {
           5.4,
           3.95,
           6.0
+        ]
+      },
+      {
+        "key": "saw",
+        "label": [
+          "플라잉 톱·클램프",
+          "Flying saw & clamp"
+        ],
+        "center": [
+          4.1,
+          0.975,
+          -0.06
+        ],
+        "zoom": 10,
+        "position": [
+          -0.1,
+          3.575,
+          4.94
         ]
       }
     ],
@@ -440,7 +466,7 @@ window.PHAEquipmentModels = {
       "haul": 2,
       "cutter": 1
     },
-    "cut_edges": 1,
+    "cuts_per_cycle": 1,
     "study": {
       "rpm": 60.0,
       "speed": 3.0,
@@ -451,11 +477,11 @@ window.PHAEquipmentModels = {
       "time_scale": 1,
       "rpm": {
         "screw": 60.0,
-        "haul": 11.937,
-        "cutter": 6.0
+        "haul": 11.937
       },
       "line_speed_m_min": 3.0,
       "cut_length_mm": 500.0,
+      "saw_cycles_min": 6.0,
       "pulley_mm": 80.0,
       "loop_note": "Real time: one cut per 10 s loop; the pulleys turn a whole number of times per loop (within 0.6 %)."
     },
@@ -480,6 +506,7 @@ window.PHAEquipmentModels = {
     "blender": "5.2.1 LTS",
     "groups": [
       "cutter",
+      "feed",
       "flow",
       "haul",
       "nip",
@@ -583,8 +610,8 @@ window.PHAEquipmentModels = {
     ],
     "startup": {
       "intro": [
-        "실제 라인의 기동 순서입니다. 주 스크류가 스트랜드를 다이 밖으로 밀어내면 작업자가 냉각 수조와 에어 나이프를 지나 펠릿타이저 입구까지 끌어 넣고, 커터 로터를 먼저 돌린 뒤 상부 피드 롤을 내려 스트랜드를 물리고 이송해 첫 펠릿을 만듭니다. 사이드 피더는 주 스크류가 도는 동안에만 기동합니다. 실제 라인은 블록 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.",
-        "The real start-up order: the main screws push the strands out of the die and the operator leads them through the water bath and air knife to the pelletiser inlet; the cutter rotor is started first, then the upper feed roll is lowered onto the strands and they are fed in for the first pellets. The side feeder only starts while the main screws turn. A real line only lets the screws start once every block has reached its set point and soaked (cold-start protection); the model starts after that."
+        "예열과 온도 안정화가 끝난 모형입니다. 주 스크류와 사이드 피더를 거쳐 스트랜드가 나온 뒤 커터, 피드 롤, 펠릿 순서로 살펴보세요.",
+        "The model starts after warm-up and soaking. Follow the main screws and side feeder, then inspect the cutter, feed rolls and first pellets."
       ],
       "steps": [
         {
@@ -594,8 +621,8 @@ window.PHAEquipmentModels = {
             "Start extruding · main screws"
           ],
           "hint": [
-            "주 스크류를 돌려 스트랜드 6가닥을 다이에서 냉각 수조와 에어 나이프를 지나 피드 롤 사이까지 보내세요. 실제로는 작업자가 손으로 수조의 가이드 롤 아래로 끌어 넣습니다.",
-            "Turn the main screws to push the six strands from the die through the water bath and air knife to the feed rolls; on a real line the operator leads them under the bath guide rolls by hand."
+            "주 스크류 슬라이더를 움직여 스트랜드 6가닥이 수조의 가이드 롤 아래와 에어 나이프를 지나 피드 롤에 도달하는지 확인하세요.",
+            "Move the main screw slider and follow the six strands under the bath guide rolls and past the air knife to the feed rolls."
           ],
           "needs": [],
           "locks": [],
@@ -755,8 +782,8 @@ window.PHAEquipmentModels = {
         }
       ],
       "done": [
-        "기동 완료 · \"자동 공정으로 돌아가기\"를 누르면 정상 운전(0.1배 교육 속도)을 재생합니다.",
-        "Start-up complete. Choose \"Return to cycle\" to play steady running at the 0.1x teaching speed."
+        "기동 완료 · \"자동 공정으로 돌아가기\"를 누른 뒤 \"재생\"을 누르면 정상 운전(0.1배 교육 속도)을 재생합니다.",
+        "Start-up complete. Choose \"Return to cycle\" then \"Play\" to see steady running at the 0.1x teaching speed."
       ],
       "pinned": {
         "nip": 1
@@ -1363,8 +1390,8 @@ window.PHAEquipmentModels = {
     ],
     "startup": {
       "intro": [
-        "실제 라인의 기동 순서입니다. 롤 갭을 연 상태에서 스크류가 용융 시트를 평다이 밖으로 밀어내 상단과 중단 롤 사이로 넣고, 유압 실린더로 상단 롤을 내려 갭을 닫고, 갭 조정기로 하단 롤을 올려 중단·하단 롤 갭을 맞춘 뒤 롤 스택을 돌려 시트를 S자로 감아 롤러 테이블, 트림, 인취를 거쳐 권취기까지 보내고 권취를 시작합니다. 실제 라인은 존과 롤 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.",
-        "The real start-up order: with the roll gaps open, the screw pushes the melt sheet out of the flat die between the top and middle rolls; the hydraulic cylinders lower the top roll to close the gap, the gap adjusters raise the bottom roll to set the middle-bottom gap, the stack draws the sheet through its S-wrap over the roller table, trim and haul-off to the winder, and winding starts. A real line only lets the screw start once every zone and roll has reached its set point and soaked (cold-start protection); the model starts after that."
+        "예열과 온도 안정화가 끝난 모형입니다. 롤 간격을 조절한 뒤 시트가 세 롤 사이를 S자로 지나 권취기에 도달하는 과정을 따라가세요.",
+        "The model starts after warm-up and soaking. Adjust the gaps and follow the S-shaped web path through the three rolls to the winder."
       ],
       "steps": [
         {
@@ -1500,8 +1527,8 @@ window.PHAEquipmentModels = {
         }
       ],
       "done": [
-        "기동 완료 · \"자동 공정으로 돌아가기\"를 누르면 정상 운전(3 m/min)을 재생합니다.",
-        "Start-up complete. Choose \"Return to cycle\" to play steady running at 3 m/min."
+        "기동 완료 · \"자동 공정으로 돌아가기\"를 누른 뒤 \"재생\"을 누르면 정상 운전(3 m/min)을 재생합니다.",
+        "Start-up complete. Choose \"Return to cycle\" then \"Play\" to see steady running at 3 m/min."
       ],
       "pinned": {
         "nip": 1,
@@ -1979,8 +2006,8 @@ window.PHAEquipmentModels = {
     ],
     "startup": {
       "intro": [
-        "실제 라인의 기동 순서입니다. 스크류가 용융 커튼을 평다이 밖으로 밀어내 에어 갭을 지나 도는 칠 롤 위에 떨어뜨리면, 에어 나이프를 실린더로 밀어 넣어 커튼을 칠 롤에 밀착(pinning)시키고, 롤을 돌려 필름을 두께 측정, 트림, 댄서를 거쳐 권취기까지 보낸 뒤 장력을 걸어 댄서를 작동 위치로 올리고 권취를 시작합니다. 롤이 차면 터릿을 돌려 라인을 멈추지 않고 롤을 교체합니다. 실제 라인은 존과 칠 롤 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.",
-        "The real start-up order: the screw pushes the melt curtain out of the flat die through the air gap onto the turning chill roll; the cylinders push the air knife in to pin the curtain to the roll, the rolls draw the film through the gauge, trim and dancer to the winder, the tension lifts the dancer to its working position, and winding starts. When the roll is full, the turret changes it without stopping the line. A real line only lets the screw start once every zone and the chill roll have reached their set points and soaked (cold-start protection); the model starts after that."
+        "예열과 온도 안정화가 끝난 모형입니다. 칠 롤에 필름을 밀착시킨 뒤 두께 측정과 트림, 댄서, 터릿 권취 순서로 살펴보세요.",
+        "The model starts after warm-up and soaking. Follow film pinning on the chill roll, gauging, trimming, dancer travel and turret winding."
       ],
       "steps": [
         {
@@ -2151,8 +2178,8 @@ window.PHAEquipmentModels = {
         }
       ],
       "done": [
-        "기동 완료 · \"자동 공정으로 돌아가기\"를 누르면 정상 운전(10 m/min)을 재생합니다.",
-        "Start-up complete. Choose \"Return to cycle\" to play steady running at 10 m/min."
+        "기동 완료 · \"자동 공정으로 돌아가기\"를 누른 뒤 \"재생\"을 누르면 정상 운전(10 m/min)을 재생합니다.",
+        "Start-up complete. Choose \"Return to cycle\" then \"Play\" to see steady running at 10 m/min."
       ],
       "pinned": {
         "nip": 1,
@@ -2608,8 +2635,8 @@ window.PHAEquipmentModels = {
     ],
     "startup": {
       "intro": [
-        "실제 라인의 기동 순서입니다. 스크류가 튜브를 환형 다이 밖으로 밀어내면 작업자가 케이지와 접힘 프레임을 지나 닙롤까지 끌어 올리고, 닙을 닫아 튜브 위쪽을 막고, 열풍 에어링을 60 °C로 올린 뒤 다이 중앙으로 공기를 넣어 버블을 BUR 2까지 부풀리고, IBC로 버블 안쪽 공기를 순환시키며 지름을 잡고, 닙롤로 접힌 필름을 권취기까지 보내 권취를 시작한 뒤 오실레이팅 인취를 돌립니다. 실제 라인은 존 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.",
-        "The real start-up order: the screw pushes the tube out of the annular die, the operator pulls it up through the cage and collapsing frame to the nip rolls, the nip closes to seal the top of the tube, the hot air ring is brought to 60 °C, air through the die centre inflates the bubble to BUR 2, the IBC circulates the air inside the bubble and holds its diameter, the nip rolls draw the lay-flat film to the winder, where winding starts, and the oscillating haul-off starts reversing. A real line only lets the screw start once every zone has reached its set point and soaked (cold-start protection); the model starts after that."
+        "예열과 온도 안정화가 끝난 모형입니다. 열풍 에어링 60 °C와 BUR 2는 이 예제의 값입니다. 닙을 닫고 버블을 만든 뒤 내부 공기 순환과 권취를 살펴보세요.",
+        "The model starts after warm-up and soaking. Ring air at 60 °C and BUR 2 are example values. Follow nip closure, bubble inflation, internal air circulation and winding."
       ],
       "steps": [
         {
@@ -2619,8 +2646,8 @@ window.PHAEquipmentModels = {
             "Start extruding · screw"
           ],
           "hint": [
-            "스크류를 돌려 튜브를 환형 다이에서 케이지와 접힘 프레임을 지나 열린 닙롤까지 올리세요. 실제로는 작업자가 튜브 끝을 묶어 위로 끌어 올립니다.",
-            "Turn the screw to push the tube from the annular die up through the cage and collapsing frame to the open nip rolls; on a real line the operator ties off the tube end and pulls it up."
+            "스크류 슬라이더를 움직여 튜브가 환형 다이에서 케이지와 접힘 프레임을 지나 열린 닙롤까지 올라가는지 확인하세요.",
+            "Move the screw slider and trace the tube from the annular die through the cage and collapsing frame to the open nip rolls."
           ],
           "needs": [],
           "locks": [],
@@ -2815,8 +2842,8 @@ window.PHAEquipmentModels = {
         }
       ],
       "done": [
-        "기동 완료 · \"자동 공정으로 돌아가기\"를 누르면 정상 운전(5 m/min)을 재생합니다.",
-        "Start-up complete. Choose \"Return to cycle\" to play steady running at 5 m/min."
+        "기동 완료 · \"자동 공정으로 돌아가기\"를 누른 뒤 \"재생\"을 누르면 정상 운전(5 m/min)을 재생합니다.",
+        "Start-up complete. Choose \"Return to cycle\" then \"Play\" to see steady running at 5 m/min."
       ],
       "pinned": {
         "nip": 1,
@@ -3898,8 +3925,8 @@ window.PHAEquipmentModels = {
     ],
     "startup": {
       "intro": [
-        "실제 라인의 기동 순서입니다. 스크류가 네 가닥의 튜브를 헤드 밖으로 밀어내면 작업자가 진공 사이징조와 냉각 수조를 지나 벨트 인취까지 끌어 넣고, 상부 벨트를 내려 물린 뒤 커터 너머로 보내 첫 절단을 합니다. 실제 라인은 존 온도가 설정값에 도달하고 균열(soak) 시간이 지나야 스크류가 기동되며(cold-start 보호), 모형은 그 이후부터 보여줍니다.",
-        "The real start-up order: the screw pushes the four tubes out of the head, the operator leads them through the vacuum sizing tank and the cooling bath into the belt haul-off, the upper belts close on them and draw them past the cutter for the first cut. A real line only lets the screw start once every zone has reached its set point and soaked (cold-start protection); the model starts after that."
+        "예열과 온도 안정화가 끝난 모형입니다. 네 가닥의 튜브가 진공 사이징조와 냉각 수조를 지나 인취 벨트와 회전 커터에 도달하는 과정을 따라가세요.",
+        "The model starts after warm-up and soaking. Trace four tubes through vacuum sizing and cooling to the belt haul-off and rotary cutter."
       ],
       "steps": [
         {
@@ -3909,8 +3936,8 @@ window.PHAEquipmentModels = {
             "Start extruding · screw"
           ],
           "hint": [
-            "스크류를 돌려 네 가닥의 튜브를 헤드에서 진공 사이징조와 냉각 수조를 지나 벨트 인취 사이까지 보내세요. 실제로는 작업자가 손으로 끌어 넣고, 맨드렐 공기가 튜브 속을 열어 둡니다.",
-            "Turn the screw to push the four tubes from the head through the vacuum sizing tank and the bath into the belt haul-off; on a real line the operator leads them by hand while mandrel air keeps the tubes open."
+            "스크류 슬라이더를 움직여 튜브 네 가닥이 인취 벨트에 도달하는지 확인하세요. 맨드렐 공기가 튜브 속을 열어 둡니다.",
+            "Move the screw slider to bring all four tubes to the belt haul-off. Mandrel air keeps the tubes open."
           ],
           "needs": [],
           "locks": [],
@@ -4029,8 +4056,8 @@ window.PHAEquipmentModels = {
         }
       ],
       "done": [
-        "기동 완료 · \"자동 공정으로 돌아가기\"를 누르면 정상 운전(12 m/min, 분당 240개)을 재생합니다.",
-        "Start-up complete. Choose \"Return to cycle\" to play steady running at 12 m/min, 240 straws/min."
+        "기동 완료 · \"자동 공정으로 돌아가기\"를 누른 뒤 \"재생\"을 누르면 정상 운전(12 m/min, 분당 240개)을 재생합니다.",
+        "Start-up complete. Choose \"Return to cycle\" then \"Play\" to see steady running at 12 m/min, 240 straws/min."
       ],
       "pinned": {
         "nip": 1

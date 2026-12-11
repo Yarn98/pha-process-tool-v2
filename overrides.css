@@ -559,6 +559,19 @@ tr:hover { background: var(--paper-2) !important; }
   line-height: 1.2;
 }
 .mtb-item.active .mtb-n { border-bottom: 2px solid var(--accent); }
+/* Reserve a slot for quick save so it cannot cover a checkpoint or a field. */
+@media (max-width: 768px) {
+  .mobile-tab-bar { padding-right: 56px; }
+  .mobile-tab-bar .mtb-item { flex: 1; min-width: 44px; padding-inline: 1px; }
+  body .fab, body.force-mobile .fab {
+    width: 44px;
+    height: 44px;
+    right: 6px;
+    bottom: calc(max(4px, env(safe-area-inset-bottom)) + 2px);
+    z-index: 1001;
+    box-shadow: none !important;
+  }
+}
 .more-popover {
   background: var(--paper) !important;
   border: var(--hair) solid var(--rule-strong) !important;
