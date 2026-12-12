@@ -1,0 +1,142 @@
+{
+  "status": "passed",
+  "browser": "147.0.7727.15",
+  "views": [
+    {
+      "lang": "ko",
+      "width": 1440,
+      "first": 451,
+      "bottom": 489,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "ko",
+      "width": 1280,
+      "first": 451,
+      "bottom": 489,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "ko",
+      "width": 1024,
+      "first": 449,
+      "bottom": 487,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "ko",
+      "width": 900,
+      "first": 493,
+      "bottom": 531,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "ko",
+      "width": 768,
+      "first": 495,
+      "bottom": 539,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "ko",
+      "width": 390,
+      "first": 491,
+      "bottom": 535,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "ko",
+      "width": 320,
+      "first": 539,
+      "bottom": 583,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "first": 451,
+      "bottom": 489,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 1280,
+      "first": 451,
+      "bottom": 489,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 1024,
+      "first": 449,
+      "bottom": 487,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 900,
+      "first": 493,
+      "bottom": 531,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 768,
+      "first": 473,
+      "bottom": 517,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "first": 491,
+      "bottom": 535,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    },
+    {
+      "lang": "en",
+      "width": 320,
+      "first": 532,
+      "bottom": 576,
+      "controls": true,
+      "overflow": [],
+      "visible": "f_barrel1"
+    }
+  ],
+  "checks": [
+    "First setpoint and section controls visible in both languages across 14 viewports",
+    "Enter and Shift+Enter, source-only filter, next blank and review jumps keep typed values",
+    "Quick find respects the lock, Korean and English keywords, no matches, keyboard navigation and focus recovery",
+    "Mobile section links avoid sticky controls, open crystallization, and keep range editor actions in reach",
+    "Quick save belongs only to Process, history searches grades/processes/literal notes without changing saved data",
+    "Calculator Enter, clear stale output, jump between tools, reset symptom filters, and navigate AI without a provider call",
+    "Grade change clears the filter and numeric draft while language changes preserve values and translate states",
+    "Blank forms skip saving. A quota failure keeps all records and a zero draft, then one successful retry appends it"
+  ]
+}

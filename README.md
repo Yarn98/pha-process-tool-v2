@@ -2,6 +2,8 @@
 
 PHA 가공의 **초기 시운전 참고 조건, 계산, 현장 기록**을 제공하는 정적 웹앱입니다. 그레이드·공정에 대응하는 제조사 원문과 사용자가 저장한 범위를 구분하며, 출처가 없는 조건은 비워 둡니다. 성형품의 실측 결과를 학습해 양품 생산을 보장하는 최적화 모델은 아닙니다.
 
+**2026-12-12 공정 작업 화면** · PC에서는 입력표와 설비 3D를 나란히 보고, 모바일에서는 첫 화면에서 바로 입력합니다. [PC](output/playwright/workspace/desktop-ko.png) · [모바일](output/playwright/workspace/mobile-ko.png) · [빠른 찾기](output/playwright/workspace/find-ko.png) · [화면별 검사 기록](output/playwright/workspace/report.json)
+
 **2026-12-12 설비 화면 업데이트** · 공정 조건에서 번호를 누르면 해당 부위를 확대합니다. 일반 압출은 단축 튜브 라인을 따라 설명하며 플라잉 톱의 왕복 주기와 회전 커터의 RPM을 구분합니다. [PC 화면](output/playwright/equipment-study/extrusion-saw-ko.png) · [모바일 화면](output/playwright/equipment-study/extrusion-saw-mobile-en.png) · [모형과 검증 범위](docs/EQUIPMENT_REVIEW_20261212.md)
 
 이전 가공 자료 검토 기준은 **2026-09-06**입니다. 프로젝트 코드와 질문을 GPT-6 Pro에 전달하고 완료 답변을 제조사 원문·코드와 대조했습니다. [전체 가공 검토와 반영 보고서](docs/ALL_PROCESSING_REVIEW_20260906.md) / [1차 리뷰 기록](docs/PROCESS_REVIEW_20260906.md).
@@ -49,6 +51,7 @@ npm run check:crystal
 npm run test:crystal
 npm run test:crystal-ui
 npm run test:ui
+npm run test:workspace
 npm run test:tools
 npm run test:myai
 npm run test:motion
@@ -75,6 +78,12 @@ npm run test:single
 계산 검사는 Node.js, 브라우저 검사는 기존 Playwright/Chromium을 사용합니다. 검사는 독립 브라우저·임시 서버에서 실행하며 사용자 브라우저 기록·API 키를 사용하지 않습니다. build.js는 정적 파일을 dist/에 모읍니다. Blender 편집 원본은 배포에서 제외합니다. 타입 검사기와 ESLint는 구성되어 있지 않으며 JavaScript 문법·계산·브라우저 검사를 사용합니다. `test:single`은 소스 해시가 다른 오래된 싱글 파일을 거부합니다. 텍스트는 LF로 정규화하고 바이너리는 그대로 보존합니다.
 
 ## 화면 사용
+
+- **빠른 찾기**를 누르거나 `Ctrl+K` 또는 `⌘K`를 사용하세요. 메뉴, 계산기와 현재 공정의 입력 항목을 한국어·영어로 찾습니다. 화살표로 이동하고 Enter로 선택합니다. Esc로 닫습니다.
+- **조건 입력**에서 Enter와 Shift+Enter로 앞뒤 칸을 이동합니다. **참고 범위만**을 선택하면 근거가 있는 행만 보이고, 숨겨진 입력값도 유지됩니다. **확인 필요**는 참고 범위 밖의 값과 잘못 입력된 숫자로 이동합니다. 이 비교로 제품 품질을 판정할 수 없습니다.
+- 상단 바로가기로 설비 3D, 근거, 결과, 결정화와 메모를 엽니다. 공정 값이나 메모를 입력하고 **저장 및 분석**을 누르면 이 브라우저의 이력에 추가됩니다. 그레이드나 공정을 바꾸기 전에 필요한 값을 저장하세요.
+- **이력 관리**에서 그레이드·공정·메모로 검색합니다. 일치하는 기록 중 최근 200건까지 표시합니다. **전체 내보내기**는 검색에 관계없이 전체 이력을 저장합니다.
+- **계산기**에서는 입력을 바꾸면 이전 결과가 사라집니다. Enter 또는 계산 버튼으로 새 결과를 확인하세요.
 
 | 화면 | 기능 | 해석 |
 |---|---|---|

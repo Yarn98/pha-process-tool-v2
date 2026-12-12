@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-11T23:18:52.385Z",
+  "reviewed": "2026-12-12T04:32:00.132Z",
   "scope": [
     "proc",
     "hist",
@@ -19,7 +19,7 @@
   "testOnlyInstrumentation": "Expose unchanged myaiExecTool in the existing localhost-only test hook; no production file altered.",
   "chartVersion": "4.4.0",
   "sourceSha256": {
-    "index.html": "92dfb1d15da93ebf31bd5e635836352ecfb73d0f22da693c390c590f9ad41ae9",
+    "index.html": "0119c2dce303ed7d7ac7840ccbbf6807af877081dd135d559dfaa4a79f408235",
     "custom.js": "5168214ac7e1e9943265dd0f4b107dc6c00c51c97af4c743f4dc2c647d7e5be3"
   },
   "baseline": {
@@ -682,7 +682,7 @@
       "status": "passed",
       "observations": {
         "saved": {
-          "ts": "2026-12-11T23:17:29.842Z",
+          "ts": "2026-12-12T04:30:18.844Z",
           "proc": "extrusion",
           "grade": "CA1180P",
           "params": {
@@ -1074,35 +1074,35 @@
           "결과": [
             {
               "id": "kpi_res_out",
-              "text": "결과: -"
+              "text": "결과 대기"
             },
             {
               "id": "cool_out",
-              "text": "결과: -"
+              "text": "결과 대기"
             },
             {
               "id": "bf_out",
-              "text": "결과: -"
+              "text": "결과 대기"
             },
             {
-              "id": "result_0",
-              "text": "① 체류시간 (Residence Time) 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산결과: -"
+              "id": "residence",
+              "text": "체류시간 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산결과 대기"
             },
             {
               "id": "result_1",
               "text": "※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정."
             },
             {
-              "id": "result_2",
-              "text": "② 사출품 냉각시간 예측 두께 t (mm) 열확산율 α (mm²/s) 초기 수지온도 · Initial polymer temperature (°C) 금형온도 Tmold (°C) 탈형 기준온도 T_eject (°C) 모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)] 계산결과: -"
+              "id": "cooling",
+              "text": "사출품 냉각시간 예측 두께 t (mm) 열확산율 α (mm²/s) 초기 수지온도 · Initial polymer temperature (°C) 금형온도 Tmold (°C) 탈형 기준온도 T_eject (°C) 모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)] 계산결과 대기"
             },
             {
               "id": "result_3",
               "text": "모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)]"
             },
             {
-              "id": "result_4",
-              "text": "③ 블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산결과: -"
+              "id": "film",
+              "text": "블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산결과 대기"
             },
             {
               "id": "result_5",
@@ -1229,35 +1229,35 @@
             "결과": [
               {
                 "id": "kpi_res_out",
-                "text": "결과: -"
+                "text": "결과 대기"
               },
               {
                 "id": "cool_out",
-                "text": "결과: -"
+                "text": "결과 대기"
               },
               {
                 "id": "bf_out",
-                "text": "결과: -"
+                "text": "결과 대기"
               },
               {
-                "id": "result_0",
-                "text": "① 체류시간 (Residence Time) 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산 결과: -"
+                "id": "residence",
+                "text": "체류시간 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산 결과 대기"
               },
               {
                 "id": "result_1",
                 "text": "※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정."
               },
               {
-                "id": "result_2",
-                "text": "② 사출품 냉각시간 예측 두께 t (mm) 열확산율 α (mm²/s) 초기 수지온도 · Initial polymer temperature (°C) 금형온도 Tmold (°C) 탈형 기준온도 T_eject (°C) 모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)] 계산 결과: -"
+                "id": "cooling",
+                "text": "사출품 냉각시간 예측 두께 t (mm) 열확산율 α (mm²/s) 초기 수지온도 · Initial polymer temperature (°C) 금형온도 Tmold (°C) 탈형 기준온도 T_eject (°C) 모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)] 계산 결과 대기"
               },
               {
                 "id": "result_3",
                 "text": "모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)]"
               },
               {
-                "id": "result_4",
-                "text": "③ 블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산 결과: -"
+                "id": "film",
+                "text": "블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산 결과 대기"
               },
               {
                 "id": "result_5",
@@ -1392,35 +1392,35 @@
           "결과": [
             {
               "id": "kpi_res_out",
-              "text": "결과: -"
+              "text": "결과 대기"
             },
             {
               "id": "cool_out",
-              "text": "결과: -"
+              "text": "결과 대기"
             },
             {
               "id": "bf_out",
-              "text": "결과: -"
+              "text": "결과 대기"
             },
             {
-              "id": "result_0",
-              "text": "① 체류시간 (Residence Time) 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산결과: -"
+              "id": "residence",
+              "text": "체류시간 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산결과 대기"
             },
             {
               "id": "result_1",
               "text": "※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정."
             },
             {
-              "id": "result_2",
-              "text": "② 사출품 냉각시간 예측 두께 t (mm) 열확산율 α (mm²/s) 초기 수지온도 · Initial polymer temperature (°C) 금형온도 Tmold (°C) 탈형 기준온도 T_eject (°C) 모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)] 계산결과: -"
+              "id": "cooling",
+              "text": "사출품 냉각시간 예측 두께 t (mm) 열확산율 α (mm²/s) 초기 수지온도 · Initial polymer temperature (°C) 금형온도 Tmold (°C) 탈형 기준온도 T_eject (°C) 모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)] 계산결과 대기"
             },
             {
               "id": "result_3",
               "text": "모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)]"
             },
             {
-              "id": "result_4",
-              "text": "③ 블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산결과: -"
+              "id": "film",
+              "text": "블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산결과 대기"
             },
             {
               "id": "result_5",

@@ -24,49 +24,49 @@
           "kind": "extrusion",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.5333999999999978
+          "elapsed": 0.3832459999999956
         },
         {
           "kind": "compounding",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.25010000000000215
+          "elapsed": 0.19996800000000076
         },
         {
           "kind": "compounding",
           "drive": "cutter",
           "rpm": 15,
-          "elapsed": 0.3666340000000018
+          "elapsed": 0.283300000000003
         },
         {
           "kind": "sheet",
           "drive": "roll",
           "rpm": 9.54929658551372,
-          "elapsed": 0.350033999999996
+          "elapsed": 0.2998720000000031
         },
         {
           "kind": "sheet",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.3501000000000022
+          "elapsed": 0.33329999999999566
         },
         {
           "kind": "castfilm",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.2666339999999982
+          "elapsed": 0.19993399999999384
         },
         {
           "kind": "blownfilm",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.30009999999999853
+          "elapsed": 0.2333680000000022
         },
         {
           "kind": "blownfilm",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.1999340000000011
+          "elapsed": 0.3167000000000044
         }
       ]
     },
@@ -140,16 +140,16 @@
     }
   ],
   "source_sha256": {
-    "equipment-study.js": "b814f80f3156cdcf65d521454093e17f72ee2bc6cb9f2031a7899bbf37705254",
+    "equipment-study.js": "79a2e9cde333d06523caab235f2e8222efea06e225a2b0c01b8702ffd58ae9d0",
     "equipment-kinematics.js": "23d450bdd83093a43abf2a19a623700a74f7e609d4b4012afd7c67ff38e0bc53",
-    "equipment-motion.js": "4ecaeb0eae16419614987157dcacf89666389c351d87711a8e4f1a8fa039c7f8",
+    "equipment-motion.js": "92a822d2262338e029eaf596692f5d4c8492ae38ec91c37de69f1216c35a8b3a",
     "equipment-models.js": "2037550615b6ed365a8db75f0691c0ac27e1322d2b16243b91f4229917a2bb5b",
     "machine-viewer.js": "5dc8616fcdccd9fd17b35653affa3a12e687ff1f5d74f477d2e56cb5de746aeb",
     "process-atlas.js": "29c0f5651b56050bc749ecc1322b6a3bdcc3942ff8602f1a0af8681291801710",
     "process-atlas.css": "1e4a419b10321c9356a24e6237d80748df8a7137d2907c3b94c0b8c3838a208f",
     "assets/equipment/extrusion-motion.glb": "1b0a55e178325eaea4ee78b112d49d8216c0e336d533a016c15d33de216469ab",
-    "injection-motion.js": "565bc8cc1192e19c5d93af111f608cb2ad5fcb46c1853560b45ac8e7c932ba83",
-    "troubleshooting-visuals.js": "d33ccdcc132f1fc221b10351ac869663d1bfd3b588d08c953c08335711cf8714",
+    "injection-motion.js": "dc0b583ba35fae2d6a5ce544b552fe128382b1305f919a88164d602b44a9a13e",
+    "troubleshooting-visuals.js": "836540f5cab9174d8ba53015b173528147e797233b250670790819be3d4e5031",
     "straw-guide.js": "ec89136b9060ab88d8266965278cf42189fe3ec49adff9b2e11c077870152b00"
   },
   "hash_basis": "UTF-8 text normalized to LF, binary GLB bytes unchanged.",

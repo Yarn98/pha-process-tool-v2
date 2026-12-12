@@ -1,9 +1,9 @@
 {
   "status": "passed",
   "artifact": "single-file/PHA-Process-Single.html",
-  "bytes": 71363643,
-  "sha256": "736a881def1b48df1eb9f44e776328520f29e88dbacf4fa94b4a4fc2b45cd160",
-  "sourceHash": "6819b5a3e612dd852754bf7ff8272e24e954a2e12d49ba8556a1740ce6a37bfa",
+  "bytes": 71414721,
+  "sha256": "44799b41e7cf7551ad105a76d177bb498df206e30ef77e16829125162952051f",
+  "sourceHash": "48d3dd7749dde3942ea4493940ae331b73fc10b1e5aa0ad917b1769b07688374",
   "hashBasis": "SHA-256 of UTF-8 text normalized to LF; binary bytes unchanged. Artifact bytes and hash use LF.",
   "checks": [
     "Canonical LF and CRLF checkouts generate byte-identical HTML and manifest without changing source files",

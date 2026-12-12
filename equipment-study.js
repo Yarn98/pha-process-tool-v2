@@ -39,7 +39,7 @@
     bar.innerHTML=`<div role="group" aria-label="${t('설비 보기 방식','Equipment view')}"><button type="button" data-study-view="model">${t('3D 조작','Interactive 3D')}</button><button type="button" data-study-view="photo">${t('Unreal 상세 이미지','Unreal detail')}</button></div><span>${t('설비 구조 살펴보기','Equipment inspection')}</span>`;
     host.prepend(bar);
     const figure=document.createElement('figure');figure.className='study-photo';figure.hidden=true;
-    figure.innerHTML=`<img src="assets/equipment/unreal/${kind}.webp?v=37" width="1600" height="900" decoding="async" alt="${descriptions[kind][en?1:0]}"><figcaption><span>${descriptions[kind][en?1:0]}</span><small>${t('Blender 형상 · Unreal 조명/재질 · 설명용 설비','Blender geometry · Unreal lighting/materials · Illustrative equipment')}</small></figcaption>`;
+    figure.innerHTML=`<img src="assets/equipment/unreal/${kind}.webp?v=38" width="1600" height="900" decoding="async" alt="${descriptions[kind][en?1:0]}"><figcaption><span>${descriptions[kind][en?1:0]}</span><small>${t('Blender 형상 · Unreal 조명/재질 · 설명용 설비','Blender geometry · Unreal lighting/materials · Illustrative equipment')}</small></figcaption>`;
     bar.after(figure);
     const panel=document.createElement('details');panel.className='equipment-study';panel.open=state.open;
     const fields=[

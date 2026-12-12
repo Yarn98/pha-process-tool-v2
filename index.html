@@ -301,21 +301,22 @@
     .log-header{flex-direction:column;align-items:stretch}
   }
 </style>
-<link rel="stylesheet" href="./tokens.css?v=37">
-<link rel="stylesheet" href="./overrides.css?v=37">
+<link rel="stylesheet" href="./tokens.css?v=38">
+<link rel="stylesheet" href="./overrides.css?v=38">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5D3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=37" defer></script>
+<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=38" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.185.1/build/three.module.js"}}</script>
-<script src="process-evidence.js?v=37"></script>
-<link rel="stylesheet" href="process-atlas.css?v=37">
-<link rel="stylesheet" href="crystallization-panel.css?v=37">
-<link rel="stylesheet" href="troubleshooting-visuals.css?v=37">
-<link rel="stylesheet" href="vent-guide.css?v=37">
-<link rel="stylesheet" href="flash-guide.css?v=37">
+<script src="process-evidence.js?v=38"></script>
+<link rel="stylesheet" href="process-atlas.css?v=38">
+<link rel="stylesheet" href="crystallization-panel.css?v=38">
+<link rel="stylesheet" href="troubleshooting-visuals.css?v=38">
+<link rel="stylesheet" href="vent-guide.css?v=38">
+<link rel="stylesheet" href="flash-guide.css?v=38">
+<link rel="stylesheet" href="workspace.css?v=38">
 </head>
 <body class="app-locked">
 <a class="skip-link" href="#mainContent">본문 바로가기 / Skip to content</a>
@@ -328,7 +329,7 @@
       <button id="passwordGateSubmit" class="btn primary" type="button">열기</button>
     </div>
     <div id="passwordGateError" class="password-gate-error" aria-live="polite"></div>
-    <div class="password-gate-note">현재 설정 비밀번호는 운영 요청값 기준으로 고정됩니다.</div>
+    <div class="password-gate-note">PHA Process Tool · TARS Biopolymer Studio</div>
   </div>
 </div>
 <!-- ══════════════ TARS SHARED MASTHEAD ══════════════ -->
@@ -336,10 +337,9 @@
   <div class="tars-masthead-inner">
     <a class="tars-wordmark" href="https://tarspolymer.com/">
       <span class="tars-wordmark-mark" aria-hidden="true"></span>
-      <span class="tars-wordmark-text">TARS Biopolymer Studio</span>
-      <span class="tars-wordmark-sub">EST. 2024</span>
+      <span class="tars-wordmark-text">TARS<span> Biopolymer Studio</span></span>
     </a>
-    <div class="tars-folio">Vol. <strong>MMXXVI</strong> · <strong>PHA PROCESS</strong> · <strong>SEONGNAM / SEOUL</strong></div>
+    <h1 data-i18n="title">PHA 공정 조건·기록</h1>
     <div class="tars-masthead-tools">
       <nav class="tars-apps" aria-label="TARS applications">
         <a href="https://tarspolymer.com/" data-n="01">Studio</a>
@@ -347,6 +347,10 @@
         <a href="https://straw.tarspolymer.com/" data-n="03">Straw</a>
         <a href="https://p34hb.tarspolymer.com/" data-n="04">4HB</a>
       </nav>
+      <button type="button" id="findOpen" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+        <span data-icon="search" aria-hidden="true"></span><span data-ui="find">빠른 찾기</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="view-toggle"><button id="btnDesktop" class="active" onclick="setView('desktop')">PC</button><button id="btnMobile" onclick="setView('mobile')">Mobile</button></div>
       <div class="tars-lang-toggle" role="group" aria-label="Language / 언어">
         <button type="button" class="tars-lang-btn active" data-lang-choice="ko">KO</button>
         <button type="button" class="tars-lang-btn" data-lang-choice="en">EN</button>
@@ -356,18 +360,8 @@
 </header>
 
 <div class="container">
-  <div class="header app-head">
-    <div class="app-head-label">
-      <span class="caps app-head-kicker"><span data-i18n-static="en">Instrument № 02 · Process Set-points &amp; Records</span></span>
-      <h1><span data-i18n="title">PHA Process Optimizer</span></h1>
-    </div>
-    <div class="header-controls">
-      <div class="view-toggle"><button id="btnDesktop" class="active" onclick="setView('desktop')">PC</button><button id="btnMobile" onclick="setView('mobile')">Mobile</button></div>
-    </div>
-  </div>
-
-  <div class="main" id="mainContent">
-    <div class="tabs">
+  <main class="main" id="mainContent">
+    <nav class="tabs" aria-label="메뉴">
       <button class="tab active" data-tab="proc" data-i18n="tab_proc">공정 조건</button>
       <button class="tab" data-tab="ts" data-i18n="tab_ts">트러블슈팅</button>
       <button class="tab" data-tab="hist" data-i18n="tab_hist">이력 관리</button>
@@ -379,17 +373,17 @@
       <button class="tab" data-tab="compounding" data-i18n="tab_comp">컴파운딩 가이드</button>
       <button class="tab" data-tab="straw" data-i18n="tab_straw">스트로 가이드</button>
       <button class="tab" data-tab="myai" data-i18n="tab_myai">My AI</button>
-    </div>
+    </nav>
 
     <!-- Process Conditions -->
     <section id="proc" class="tabpage active">
-      <div class="grid">
+      <div id="selection" class="grid">
         <div class="group">
-          <label data-i18n="series">샘플 시리즈</label>
+          <label for="grade" data-ui="grade">재료 · 그레이드</label>
           <select id="grade" onchange="rebuildForm()"></select>
         </div>
         <div class="group">
-          <label data-i18n="process">가공 유형</label>
+          <label for="process" data-i18n="process">가공 유형</label>
           <select id="process" onchange="rebuildForm()">
             <option value="sheet">시트 압출 (Sheet)</option>
             <option value="extrusion">프로파일/일반 압출 (Extrusion)</option>
@@ -399,32 +393,69 @@
             <option value="castfilm">캐스트 필름 (Cast Film)</option>
           </select>
         </div>
+        <div id="moldModeWrap" class="group" hidden>
+          <label for="moldMode" data-ui="moldMode">CA1180P 금형 모드</label>
+          <select id="moldMode" onchange="rebuildForm(true)" aria-describedby="moldNotice">
+            <option value="general" data-ui="moldGeneral">일반용 (40 °C)</option>
+            <option value="high_hdt" data-ui="moldHigh">고내열 시험 (110–120 °C)</option>
+          </select>
+        </div>
+        <div id="moldNotice" data-ui="moldNotice">고온 운전 가능한 금형·온조기인지 확인하세요. 내열 성능은 별도 시험이 필요합니다.</div>
       </div>
-
-      <div id="moldModeWrap" class="group" hidden><label for="moldMode">CA1180P 금형 모드 · Mold mode</label><select id="moldMode" onchange="rebuildForm(true)"><option value="general">일반용 · General (40 °C)</option><option value="high_hdt">고내열 시험 · High-heat trial (110–120 °C)</option></select><div class="hint">고온 운전 가능한 금형·온조기인지 확인하세요. 내열 성능은 별도 시험이 필요합니다. / Verify mold and controller capability; confirm heat performance separately.</div></div>
-      <div id="processAtlas"></div>
-      <div class="row"><div class="group"><button class="btn secondary" onclick="openRecoEditor()">현재 재료의 참고 범위 편집 · Edit this grade</button><div class="hint">수정값은 이 재료·공정에만 저장됩니다. / Overrides apply only to this grade and process.</div></div></div>
-
-      <div id="dynamicFields" class="grid"></div>
+      <nav id="workNav" aria-label="공정 바로가기">
+        <button type="button" data-jump="selection" data-icon="up" data-ui="setup">재료 선택</button>
+        <button type="button" data-jump="entry" data-icon="input" data-ui="entry">조건 입력</button>
+        <button type="button" data-jump="processAtlas" data-icon="cube" data-ui="model">설비 3D</button>
+        <button type="button" data-jump="basis" data-icon="book" data-ui="basis">자료 근거</button>
+        <button type="button" data-jump="hmiPanel" data-icon="chart" data-ui="results">입력 결과</button>
+        <button type="button" data-jump="xtalPanel" data-icon="crystal" data-ui="crystal">결정화</button>
+        <button type="button" data-jump="notes" data-icon="note" data-ui="notes">메모</button>
+        <button type="button" class="work-save" onclick="saveEntry()" data-icon="save" data-i18n="save">저장 및 분석</button>
+      </nav>
+      <div class="work-grid">
+        <section id="entry" aria-labelledby="entryTitle">
+          <div class="work-heading">
+            <h2 id="entryTitle" data-ui="entry">조건 입력</h2>
+            <span id="entryCount" role="status"></span>
+            <button type="button" id="editRanges" onclick="openRecoEditor()" data-ui="edit">참고 범위 편집</button>
+          </div>
+          <div class="entry-actions">
+            <button type="button" id="referenceOnly" aria-pressed="false" aria-controls="dynamicFields"></button>
+            <button type="button" id="nextOutside" hidden></button>
+            <button type="button" id="nextEmpty" data-ui="next">다음 빈칸</button>
+          </div>
+          <div class="entry-labels" aria-hidden="true">
+            <span data-ui="field">항목</span><span data-ui="value">입력값</span><span data-ui="reference">참고 범위 · 출처</span>
+          </div>
+          <div id="dynamicFields"></div>
+          <div class="entry-foot">
+            <span data-ui="rangeNote">수정값은 이 재료·공정에만 저장됩니다.</span>
+            <button type="button" onclick="resetForm()" data-i18n="reset">초기화</button>
+          </div>
+          <div id="guideLinks"></div>
+        </section>
+        <div id="processAtlas"></div>
+      </div>
       <div id="hmiPanel" class="hmi-panel" hidden></div>
 
-      <div class="group">
-        <label data-i18n="notes">특이사항 메모</label>
+      <div class="group" id="recordNotes">
+        <label for="notes" data-i18n="notes">특이사항 메모</label>
         <textarea id="notes" placeholder=""></textarea>
         <div class="hint" id="tsHint"></div>
       </div>
 
-      <div class="row">
+      <div class="row record-actions">
         <input id="importCSV" type="file" accept=".csv" style="display:none" />
         <input id="importJSON" type="file" accept=".json,application/json" style="display:none" />
         <button class="btn primary" onclick="saveEntry()" data-i18n="save">저장 및 분석</button>
         <button class="btn secondary" onclick="exportHistory()" data-i18n="export">데이터 내보내기</button>
-        <button class="btn secondary" onclick="triggerImport('csv')">CSV 가져오기</button>
-        <button class="btn secondary" onclick="triggerImport('json')">JSON 가져오기</button>
-        <button class="btn secondary" onclick="resetForm()" data-i18n="reset">초기화</button>
+        <button class="btn secondary" onclick="triggerImport('csv')" data-ui="csv">CSV 가져오기</button>
+        <button class="btn secondary" onclick="triggerImport('json')" data-ui="json">JSON 가져오기</button>
       </div>
 
-      <div class="tablewrap" style="margin-top:18px">
+      <details id="allValues">
+        <summary data-ui="allValues">전체 입력값과 참고 범위 비교</summary>
+        <div class="tablewrap">
         <table>
           <thead><tr>
             <th data-i18n="param">파라미터</th><th data-i18n="current">현재값</th>
@@ -432,24 +463,37 @@
           </tr></thead>
           <tbody id="paramTable"></tbody>
         </table>
-      </div>
+        </div>
+      </details>
     </section>
 
     <!-- Troubleshooting -->
     <section id="ts" class="tabpage">
-      <div id="defectVisual"></div>
-      <div id="tsGlossaryMount"></div>
       <div class="row" id="tsFilters">
         <div class="group"><label id="tsProcessLabel" for="tsProcessFilter">공정</label><select id="tsProcessFilter" onchange="renderTS()"></select></div>
         <div class="group"><label id="tsSearchLabel" for="tsSearch">증상 검색</label><input id="tsSearch" type="search" oninput="renderTS()"></div>
       </div>
-      <p id="tsResultCount" class="muted" aria-live="polite"></p>
+      <div class="ts-search-state">
+        <p id="tsResultCount" class="muted" aria-live="polite"></p>
+        <button type="button" class="btn secondary" id="tsClear" hidden>필터 지우기</button>
+      </div>
+      <div id="defectVisual"></div>
+      <div id="tsGlossaryMount"></div>
       <div id="tsTree" class="ts-tree-panel" hidden></div>
       <div id="tsContainer"></div>
     </section>
 
     <!-- History -->
     <section id="hist" class="tabpage">
+      <div class="history-tools">
+        <h2 data-i18n="tab_hist">이력 관리</h2>
+        <input type="search" id="historyQuery" aria-controls="histBody" autocomplete="off">
+        <span id="historyCount" role="status"></span>
+        <button type="button" class="btn secondary" onclick="exportHistory()" data-ui="exportAll">전체 내보내기</button>
+      </div>
+      <div id="historyEmpty" class="empty-work" hidden>
+        <p id="historyPrompt"></p><button type="button" id="historyAction" class="btn primary"></button>
+      </div>
       <div class="tablewrap hist-table-wrap">
         <table>
           <thead><tr>
@@ -464,7 +508,9 @@
     <!-- Analysis -->
     <section id="ana" class="tabpage">
       <div style="margin:24px 0"><h3><span data-i18n="ana_head">데이터 분석</span></h3></div>
-      <div class="card" id="anaCard"><div id="anaText" class="hint">분석 데이터 로딩 중...</div></div>
+      <div class="card" id="anaCard"><div id="anaText" class="hint">분석 데이터 로딩 중...</div>
+        <button id="anaStart" type="button" class="btn primary" onclick="switchTab('proc')" data-ui="start" hidden>공정 조건 열기</button>
+      </div>
       <div id="anaChartContainer" class="chart-container" style="display:none;margin-top:16px;text-align:left">
         <div class="chart-controls">
           <h4 id="anaChartTitle" style="color:var(--ink);margin:0;flex:1">파라미터 트렌드</h4>
@@ -480,9 +526,14 @@
 
     <!-- Calculators -->
     <section id="calc" class="tabpage">
-      <h3 style="margin:8px 0">공정 KPI 계산기</h3>
-      <div class="card">
-        <h4>① 체류시간 (Residence Time)</h4>
+      <h2 data-ui="calcTitle">공정 KPI 계산기</h2>
+      <nav id="calcNav" aria-label="계산기 바로가기">
+        <button type="button" data-jump="residence" data-ui="residence">체류시간</button>
+        <button type="button" data-jump="cooling" data-ui="cooling">냉각시간</button>
+        <button type="button" data-jump="film" data-ui="film">필름 두께</button>
+      </nav>
+      <div class="card" id="residence">
+        <h4 data-ui="residence">체류시간</h4>
         <div class="row">
           <div class="group"><label>재료 밀도 (용융, kg/m³)</label><input id="kpi_rho" type="number" placeholder="900~1250"></div>
           <div class="group"><label>홀드업 용적 (L)</label><input id="kpi_holdVol" type="number" placeholder="예: 2.5"></div>
@@ -493,8 +544,8 @@
         <div class="row"><div class="group"><button class="btn primary" onclick="calcResidence()">계산</button></div><div class="group"><div id="kpi_res_out" class="muted">결과: -</div></div></div>
       </div>
 
-      <div class="card">
-        <h4>② 사출품 냉각시간 예측</h4>
+      <div class="card" id="cooling">
+        <h4 data-ui="coolingTitle">사출품 냉각시간 예측</h4>
         <div class="row">
           <div class="group"><label>두께 t (mm)</label><input id="cool_t" type="number" placeholder="예: 2.0"></div>
           <div class="group"><label>열확산율 α (mm²/s)</label><input id="cool_alpha" type="number" placeholder="예: 0.12"></div>
@@ -506,8 +557,8 @@
         <div class="row"><div class="group"><button class="btn primary" onclick="calcCooling()">계산</button></div><div class="group"><div id="cool_out" class="muted">결과: -</div></div></div>
       </div>
 
-      <div class="card">
-        <h4>③ 블로운 필름 두께</h4>
+      <div class="card" id="film">
+        <h4 data-ui="filmTitle">블로운 필름 두께</h4>
         <div class="row">
           <div class="group"><label>토출량 Q (kg/h)</label><input id="bf_Q" type="number" placeholder="예: 20"></div>
           <div class="group"><label>최종 필름 밀도 ρ (kg/m³) · Final film density</label><input id="bf_rho" type="number" placeholder="예: 950"></div>
@@ -665,6 +716,10 @@
 
       <h3 data-i18n="myai.title">My AI</h3>
       <p class="hint" data-i18n="myai.intro">OpenAI-compatible LLM tool calling for this PHA process app. Settings and chat stay in this browser.</p>
+      <div class="ai-jumps">
+        <button class="btn secondary" type="button" data-ai-target="myaiChat" data-ui="chat">대화</button>
+        <button class="btn secondary" type="button" data-ai-target="myaiSettingsPanel" data-ui="settings">연결 설정</button>
+      </div>
       <div class="myai-grid">
         <div class="myai-panel" id="myaiSettingsPanel">
           <div class="myai-field">
@@ -830,7 +885,7 @@
           </details>
         </div>
 
-        <div class="myai-panel myai-chat">
+        <div class="myai-panel myai-chat" id="myaiChat">
           <div class="myai-msgs" id="myaiMsgs" role="log" aria-live="polite"></div>
           <div class="myai-quick">
             <button type="button" class="myai-btn" data-myai-quick="현재 탭 입력값과 결과를 읽고 표로 요약해줘." data-i18n="myai.quickTab">Current tab</button>
@@ -847,7 +902,7 @@
         </div>
       </div>
     </section>
-  </div>
+  </main>
 </div>
 
 <!-- ══════════════ TARS SHARED FOOTER ══════════════ -->
@@ -879,10 +934,20 @@
   </div>
 </footer>
 
-<button class="fab" title="저장 및 분석 / Quick Save" aria-label="저장 및 분석" onclick="saveEntry()">⤓</button>
+<button class="fab" type="button" aria-label="저장 및 분석" onclick="saveEntry()" data-ui="saveShort">저장</button>
+<div id="saveMessage" role="status" hidden></div>
+<dialog id="quickFind" aria-labelledby="findTitle">
+  <div class="find-head">
+    <h2 id="findTitle" data-ui="find">빠른 찾기</h2>
+    <button type="button" data-ui="close" id="findClose">닫기</button>
+  </div>
+  <input id="findQuery" type="search" autocomplete="off" autofocus aria-controls="findResults">
+  <p id="findStatus" role="status"></p>
+  <div id="findResults"></div>
+</dialog>
 
 <!-- Simple modal for reco editor -->
-<div id="modal" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9999">
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9999">
   <div style="background:var(--paper);max-width:720px;width:92%;border:1px solid var(--rule-strong);border-radius:2px;padding:16px">
     <div class="row" style="justify-content:space-between;align-items:center">
       <h3 id="modalTitle">권장 가이드 수정</h3>
@@ -946,7 +1011,7 @@ const I18N = {
   },
   en:{title:"PHA <em>Process</em> Tool",tab_proc:"Process Conditions",tab_ts:"Troubleshooting",tab_hist:"History",tab_ana:"Data Analysis",tab_calc:"Calculators",tab_props:"Materials DB",tab_photos:"Photos",tab_flash:"Flash Control",tab_comp:"Compounding Guide",tab_straw:"Straw Guide",tab_myai:"My AI",
       series:"Sample Series",process:"Process Type",notes:"Process Notes",save:"Save & Analyze",export:"Export Data",reset:"Reset",
-      param:"Parameter",current:"Current",range:"Recommended",status:"Status",ok:"Normal",warn:"Warning",crit:"Critical",when:"Date/Time",h_grade:"Sample",h_proc:"Process",h_key:"Main Parameters",h_result:"Result",h_note:"Memo",
+      param:"Parameter",current:"Current",range:"Reference",status:"Status",ok:"Normal",warn:"Warning",crit:"Critical",when:"Date/Time",h_grade:"Sample",h_proc:"Process",h_key:"Main Parameters",h_result:"Result",h_note:"Memo",
       ana_head:"Data Analysis",saved:"Saved successfully.",last:"Last Update",resetQ:"Reset all inputs?",
       photos_head:"Photo Manager",photo_upload:"Upload Photos",
       tab_ts_m:"Troubleshooting",tab_ana_m:"Analysis",tab_props_m:"Materials",tab_photos_m:"Photos",tab_comp_m:"Compounding",tab_straw_m:"Straw",tab_myai_m:"My AI",
@@ -1492,13 +1557,15 @@ function setView(v){
   document.querySelector('.container').style.maxWidth=(v==='mobile'?'100%':'1400px');
   $('btnDesktop').classList.toggle('active',v==='desktop');
   $('btnMobile').classList.toggle('active',v==='mobile');
+  $('btnMobile').setAttribute('aria-pressed',String(v==='mobile'));
+  $('btnDesktop').setAttribute('aria-pressed',String(v==='desktop'));
   localStorage.setItem('pha_view_pref',v);
 }
 function flashLocale(){return LANG==='ko'?'ko-KR':'en-US';}
 function i18nApply(){document.documentElement.lang=LANG; allSel('[data-i18n]').forEach(el=>{const k=el.dataset.i18n; const v=_t(k); if(typeof v==='string') el.innerHTML=v;});
   $('notes').placeholder=(LANG==='ko'?'가공 중 특이사항/개선 아이디어 기록':'Record anomalies or ideas');
   if(flashContentReady) renderFlashContent();
-  $('tsHint').textContent=(LANG==='ko'?I18N.ko.last:I18N.en.last)+': '+new Date().toLocaleString(LANG==='ko'?'ko-KR':'en-US'); renderTS(); renderHistory(); refreshParamTable(); renderMat()}
+  renderTS(); renderHistory(); refreshParamTable(); renderMat()}
 function renderTS(){
   const cont = $('tsContainer');
   const glossaryMount = $('tsGlossaryMount');
@@ -1509,7 +1576,12 @@ function renderTS(){
   if(filter){filter.innerHTML='<option value="all">'+(LANG==='ko'?'전체 공정':'All processes')+'</option>'+[...new Set(data.map(x=>x.process))].map(p=>'<option value="'+phaEscapeHtml(p)+'">'+phaEscapeHtml(tsProcLabel(p,LANG))+'</option>').join('');filter.value=chosen;}
   $('tsProcessLabel').textContent=LANG==='ko'?'공정':'Process';$('tsSearchLabel').textContent=LANG==='ko'?'증상·점검 내용 검색':'Search symptoms / checks';
   const visible=data.filter(d=>(chosen==='all'||d.process===chosen)&&(!term||JSON.stringify(d).toLowerCase().includes(term)));
-  $('tsResultCount').textContent=LANG==='ko'?visible.length+'개 점검 항목 · 원인 확인 → 조건부 조치 → 제품 재검사':visible.length+' checks · diagnose → conditional action → recheck parts';
+  $('tsSearch').placeholder=LANG==='ko'?'예) 기포, 플래시, 과부하':'e.g. bubbles, flash, overload';
+  $('tsClear').hidden=chosen==='all'&&!term;
+  $('tsClear').textContent=LANG==='ko'?'필터 지우기':'Clear filters';
+  $('tsResultCount').textContent=!visible.length
+    ? (LANG==='ko'?'검색 결과가 없습니다. 다른 증상이나 공정을 선택해 보세요.':'No matches. Try a different symptom or process.')
+    : LANG==='ko'?visible.length+'개 점검 항목 · 원인 확인 → 조건부 조치 → 제품 재검사':visible.length+' checks · diagnose → conditional action → recheck parts';
   if (glossaryMount) {
     glossaryMount.innerHTML = '';
     if (typeof window.renderPhaGlossary === 'function') window.renderPhaGlossary(glossaryMount, LANG);
@@ -1600,9 +1672,26 @@ function rebuildForm(keepValues=false){
   const wrap=$('dynamicFields'); wrap.innerHTML='';
   for(const fld of schema){
     const id='f_'+fld.id, label = (LANG==='en'?fld.en:fld.ko) + (fld.unit?` (${fld.unit})`:''); const div=document.createElement('div'); div.className='group';
-    const rangeText=rec[fld.id]?`${LANG==='ko'?'참고':'Reference'}: ${fmtR(rec[fld.id][0])}–${fmtR(rec[fld.id][1])}${fld.unit?' '+fld.unit:''}`:'';
-    const source=typeof phaReferenceTag==='function'?phaReferenceTag(fld.id,grade,proc):'';
-    div.innerHTML=`<label for="${id}">${label}</label><input id="${id}" type="number" step="any" inputmode="decimal" placeholder="${rec[fld.id]?fmtR(rec[fld.id][0])+'-'+fmtR(rec[fld.id][1]):''}">${rangeText?'<span class="range-hint">'+rangeText+'</span>':''}<span class="field-source">${source}</span>`;
+    const range=rec[fld.id];
+    const rangeText=range ? fmtR(range[0])+'–'+fmtR(range[1])+(fld.unit?' '+fld.unit:'') : '';
+    div.dataset.reference=String(!!range);
+    const caption=document.createElement('label');
+    caption.htmlFor=id;
+    caption.textContent=label;
+    const input=document.createElement('input');
+    input.id=id;
+    input.type='number';
+    input.step='any';
+    input.inputMode='decimal';input.placeholder='';
+    input.setAttribute('aria-describedby',id+'_reference '+id+'_source '+id+'_state');
+    div.append(caption,input);
+    const detail=(suffix,cls,text)=>{
+      const span=document.createElement('span');
+      span.id=id+suffix;span.className=cls;span.textContent=text;div.append(span);
+    };
+    detail('_reference','range-hint',rangeText);
+    detail('_source','field-source',typeof phaReferenceTag==='function'?phaReferenceTag(fld.id,grade,proc):'');
+    detail('_state','field-status','');
     wrap.appendChild(div);
   }
   Object.entries(entered).forEach(([id,value])=>{if($(id))$(id).value=value;});
@@ -1616,11 +1705,28 @@ function statusOf(v,r){return PHAEvidence.status(v,r);}
 function refreshParamTable(){
   const proc=$('process').value, grade=$('grade').value, profile=profileOf(grade), schema=SCHEMAS[proc], rec=getReco(profile,proc);
   const tb=$('paramTable'); tb.innerHTML='';
-  schema.forEach(f=>{const val=$('f_'+f.id)?.value||''; const range=rec[f.id]||['-','-']; const s=statusOf(val,range);
-    const cls=s==='ok'?'ok':(s==='crit'?'crit':(s==='empty'?'empty':'warn'));
-    const sText=(LANG==='ko'?(s==='ok'?'범위 안':s==='empty'?'미입력':s==='unknown'?'근거 미확인':'범위 밖'):(s==='ok'?'Within reference':s==='empty'?'Not entered':s==='unknown'?'Unverified':'Outside reference'));
-    const tr=document.createElement('tr'); tr.innerHTML=`<td>${LANG==='en'?f.en:f.ko}${f.unit?' ('+f.unit+')':''}</td><td>${val||'-'}</td><td>${fmtR(range[0])}-${fmtR(range[1])}</td><td><span class="badge ${cls}">${sText}</span></td>`; tb.appendChild(tr);
-  });
+  const states=[];
+  const labels=LANG==='ko'
+    ? {ok:'범위 안',empty:'미입력',unknown:'근거 미확인',warn:'범위 밖',invalid:'숫자 확인'}
+    : {ok:'In range',empty:'Not entered',unknown:'Unverified',warn:'Out of range',invalid:'Check number'};
+  for(const f of schema){
+    const input=$('f_'+f.id);
+    if(!input)continue;
+    const val=input.value, range=rec[f.id];
+    const state=input.validity.badInput?'invalid':statusOf(val,range);
+    input.parentElement.dataset.state=state;
+    input.setAttribute('aria-invalid',String(state==='invalid'));
+    $(input.id+'_state').textContent=state==='empty'||state==='unknown'?'':labels[state];
+    const row=tb.insertRow();
+    const values=[(LANG==='en'?f.en:f.ko)+(f.unit?' ('+f.unit+')':''),val||'–',range?fmtR(range[0])+'–'+fmtR(range[1]):'–'];
+    for(const value of values) row.insertCell().textContent=value;
+    const tag=document.createElement('span');
+    tag.className='badge '+(state==='invalid'?'crit':state);
+    tag.textContent=labels[state];
+    row.insertCell().append(tag);
+    states.push(state);
+  }
+  window.PHAWorkspace?.refresh(states);
 }
 
 /* ========= Save/History/Import/Export ========= */
@@ -1630,11 +1736,31 @@ function historyCellText(value){return value==null?'-':typeof value==='object'?J
 function historyDateText(value){return (typeof value==='string'||typeof value==='number')&&Number.isFinite(new Date(value).getTime())?new Date(value).toLocaleString(LANG==='ko'?'ko-KR':'en-US'):'-';}
 function collectEntry(){const proc=$('process').value, grade=$('grade').value, schema=SCHEMAS[proc]; const data={ts:new Date().toISOString(),proc,grade,params:{},notes:$('notes').value};
   schema.forEach(f=> data.params[f.id]=$('f_'+f.id)?.value||''); return data;}
-function saveEntry(){const data=collectEntry(); const hist=readHistoryForDisplay();if(!hist){alert(historyRecoveryText());return;}hist.push(data); localStorage.setItem('pha_hist',JSON.stringify(hist)); alert(I18N[LANG].saved); renderHistory(); analyze();}
+function saveEntry(){
+  const bad=$('dynamicFields').querySelector('input:invalid');
+  if(bad){window.PHAWorkspace?.revealField(bad);bad.reportValidity();return;}
+  const hist=readHistoryForDisplay();
+  if(!hist){alert(historyRecoveryText());return;}
+  const entry=collectEntry();
+  if(!entry.notes.trim()&&!Object.values(entry.params).some(value=>value!=='')){
+    window.PHAWorkspace?.notify(LANG==='ko'?'공정 값이나 메모를 입력한 뒤 저장하세요.':'Enter a value or note before saving.');
+    return;
+  }
+  hist.push(entry);
+  try{localStorage.setItem('pha_hist',JSON.stringify(hist));}
+  catch(error){
+    alert(LANG==='ko'?'저장하지 못했습니다. 브라우저 저장 공간과 권한을 확인하세요. 입력값은 화면에 남아 있습니다.':'Could not save. Check browser storage and permissions. Your entries are still here.');
+    return;
+  }
+  $('historyQuery').value='';
+  renderHistory();analyze();
+  window.PHAWorkspace?.notify(I18N[LANG].saved+' '+entry.grade+' · '+historyDateText(entry.ts));
+}
 function exportHistory(){const hist=readHistoryForDisplay(); const blob=new Blob([hist?JSON.stringify(hist,null,2):localStorage.getItem('pha_hist')||''],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`pha_history_${new Date().toISOString().slice(0,10)}.json`; a.click();}
 function renderHistory(){const saved=readHistoryForDisplay();const tb=$('histBody');tb.innerHTML='';
-  if(!saved){const row=tb.insertRow(),cell=row.insertCell();cell.colSpan=6;cell.textContent=historyRecoveryText();return;}
-  saved.slice(-200).reverse().forEach(row=>{const r=row&&typeof row==='object'?row:{}; const k=Object.entries(r.params&&typeof r.params==='object'?r.params:{}).filter(([,v])=>v!==''&&v!=null).slice(0,4).map(([key,v])=>key+':'+historyCellText(v)).join(', ');
+  if(!saved){$('tsHint').textContent='';$('historyEmpty').hidden=true;$('historyCount').textContent='';tb.closest('.tablewrap').hidden=false;const row=tb.insertRow(),cell=row.insertCell();cell.colSpan=6;cell.textContent=historyRecoveryText();return;}
+  const rows=window.PHAWorkspace?.matchingHistory(saved)??saved;
+  rows.slice(-200).reverse().forEach(row=>{const r=row&&typeof row==='object'?row:{}; const k=Object.entries(r.params&&typeof r.params==='object'?r.params:{}).filter(([,v])=>v!==''&&v!=null).slice(0,4).map(([key,v])=>key+':'+historyCellText(v)).join(', ');
     const tr=document.createElement('tr');
     const cells=[historyDateText(r.ts),r.grade??'-',r.proc??'-',k,'',r.notes??'-'];
     cells.forEach(value=>{const td=document.createElement('td');td.textContent=historyCellText(value);tr.appendChild(td);});
@@ -1710,9 +1836,18 @@ function openRecoEditor(){const proc=$('process').value, grade=$('grade').value,
   modalRestoreFns = null;
   setModalChrome(recoModalCopy());
   const body=$('modalBody'); body.innerHTML=''; schema.forEach(f=>{const r=rec[f.id]||['','']; const div=document.createElement('div'); div.className='group';
-    div.innerHTML=`<label>${LANG==='en'?f.en:f.ko}${f.unit?' ('+f.unit+')':''}</label><div class="row"><input id="ov_${f.id}_min" type="number" placeholder="min" value="${r[0]}"><input id="ov_${f.id}_max" type="number" placeholder="max" value="${r[1]}"></div>`; body.appendChild(div);});
-  $('modal').style.display='flex';}
-function closeModal(){if(typeof modalRestoreFns==='function') modalRestoreFns(); $('modal').style.display='none'; setModalChrome(recoModalCopy())}
+    const label=(LANG==='en'?f.en:f.ko)+(f.unit?' ('+f.unit+')':'');
+    const caption=document.createElement('label');caption.htmlFor='ov_'+f.id+'_min';caption.textContent=label;
+    const pair=document.createElement('div');pair.className='row';
+    ['min','max'].forEach((limit,i)=>{
+      const input=document.createElement('input');
+      input.id='ov_'+f.id+'_'+limit;input.type='number';input.step='any';input.placeholder=limit;input.value=r[i];
+      input.setAttribute('aria-label',label+' '+(LANG==='en'?limit:['최소','최대'][i]));pair.append(input);
+    });
+    div.append(caption,pair);body.appendChild(div);});
+  $('modal').style.display='flex';
+  $('modalCloseBtn').focus();}
+function closeModal(){if(typeof modalRestoreFns==='function') modalRestoreFns(); $('modal').style.display='none'; setModalChrome(recoModalCopy());if($('proc').classList.contains('active'))$('editRanges').focus({preventScroll:true});}
 function saveRecoOverrides(){const proc=$('process').value, schema=SCHEMAS[proc]; const key=PHAEvidence.overrideKey($('grade').value,proc,$('moldMode')?.value);
   const next={}; for(const f of schema){const a=$('ov_'+f.id+'_min').value,b=$('ov_'+f.id+'_max').value;if(a===''&&b==='')continue;const min=Number(a),max=Number(b);if(a===''||b===''||!Number.isFinite(min)||!Number.isFinite(max)||min>max){alert(LANG==='ko'?'최솟값 ≤ 최댓값으로 입력하세요.':'Enter finite values with minimum ≤ maximum.');return;}next[f.id]=[min,max];}
   const ov=JSON.parse(localStorage.getItem('reco_overrides')||'{}');ov[key]=next;localStorage.setItem('reco_overrides',JSON.stringify(ov)); closeModal(); rebuildForm(true);}
@@ -1900,9 +2035,11 @@ function analyze(){
   const last=hist[n-1]||{};
   const t=(n? (LANG==='ko'?'최근 저장: ':'Last: ')+historyDateText(last.ts)+' · '+historyCellText(last.grade)+' · '+historyCellText(last.proc)+` (${n}${LANG==='ko'?'건':' entries'})` : (LANG==='ko'?'데이터가 없습니다.':'No data yet.'));
   $('anaText').textContent=saved?t:historyRecoveryText();
+  $('anaStart').hidden=!saved||n>0;
   const container=$('anaChartContainer');
   if(!container)return;
   container.style.display=n?'block':'none';
+  $('anaParamSelect').setAttribute('aria-label',LANG==='ko'?'추세를 볼 항목':'Trend parameter');
   $('anaChartTitle').textContent=LANG==='ko'?'파라미터 트렌드':'Parameter trend';
   $('anaChartCaption').textContent=LANG==='ko'?'저장된 이력 데이터에서 선택한 파라미터의 트렌드를 표시합니다.':'Shows the selected parameter from saved history.';
   const paramKeys=new Map();hist.forEach(h=>{if(h?.params)Object.entries(h.params).forEach(([key,value])=>{if(analysisNumber(value)!==null)paramKeys.set(key,(paramKeys.get(key)||0)+1);});});
@@ -2117,10 +2254,11 @@ function clearFlashInputs(type) {
       }
     }catch(e){console.warn(e);}
   }
-  function applyCA1180P(){ ensureCA1180PMat(); rebuildForm(); }
+  function applyCA1180P(){ ensureCA1180PMat(); rebuildForm(true); }
   // A grade or process picked before 'load' (slow first load) must survive the start-up defaults.
   let pickedBeforeLoad=false;
   ['grade','process'].forEach(id=>$(id)?.addEventListener('change',()=>{pickedBeforeLoad=true;},{once:true}));
+  $('dynamicFields').addEventListener('input',()=>{pickedBeforeLoad=true;},{once:true});
   window.addEventListener('load', ()=>{
     if(!pickedBeforeLoad){
       const g=$('grade'); if(g){ g.value='CA1180P'; }
@@ -3343,6 +3481,7 @@ function switchTab(tabId){
   const pop=$('morePopover'); if(pop) pop.classList.add('hidden');
   $('moreBtn')?.setAttribute('aria-expanded','false');
   /* trigger chart init if switching to ana tab */
+  window.PHAWorkspace?.navigate(tabId);
   if(tabId==='ana') analyze();
   if(tabId==='myai' && typeof initMyAI==='function') initMyAI();
   window.PHAInjectionMotion?.syncSurface();
@@ -4706,37 +4845,38 @@ window.addEventListener('load', () => {
 <!-- See custom.js for implementation -->
 
   <!-- Phase 4a shared batch-session contract -->
-<script src="anomaly-codes.js?v=37"></script>
-<script src="tars-batch-schema.js?v=37"></script>
-<script src="glossary.js?v=37"></script>
+<script src="anomaly-codes.js?v=38"></script>
+<script src="tars-batch-schema.js?v=38"></script>
+<script src="glossary.js?v=38"></script>
   <!-- Load external script containing material/troubleshooting/photo logic -->
-  <script src="troubleshooting-data.js?v=37"></script>
-  <script src="troubleshooting-visuals-data.js?v=37"></script>
-  <script src="vent-guide-data.js?v=37"></script>
-  <script src="vent-guide.js?v=37"></script>
-  <script src="flash-guide-data.js?v=37"></script>
-  <script src="flash-guide.js?v=37"></script>
-  <script src="troubleshooting-visuals.js?v=37"></script>
-  <script src="custom.js?v=37"></script>
-  <script src="troubleshooting-tree.js?v=37"></script>
-  <script src="grade-compare.js?v=37"></script>
+  <script src="troubleshooting-data.js?v=38"></script>
+  <script src="troubleshooting-visuals-data.js?v=38"></script>
+  <script src="vent-guide-data.js?v=38"></script>
+  <script src="vent-guide.js?v=38"></script>
+  <script src="flash-guide-data.js?v=38"></script>
+  <script src="flash-guide.js?v=38"></script>
+  <script src="troubleshooting-visuals.js?v=38"></script>
+  <script src="custom.js?v=38"></script>
+  <script src="troubleshooting-tree.js?v=38"></script>
+  <script src="grade-compare.js?v=38"></script>
   <!-- Compounding & Straw guide modules -->
-  <script src="compounding-guide.js?v=37"></script>
-  <script src="straw-guide.js?v=37"></script>
-  <script src="pha-integration.js?v=37"></script>
-  <script src="equipment-kinematics.js?v=37"></script>
-  <script src="equipment-study.js?v=37"></script>
-  <script src="equipment-models.js?v=37"></script>
-<script src="machine-viewer.js?v=37"></script>
-<script src="equipment-motion.js?v=37"></script>
-<script src="injection-motion.js?v=37"></script>
-  <script src="process-atlas.js?v=37"></script>
-  <script src="hmi-panel.js?v=37"></script>
-  <script src="crystallization-data.js?v=37"></script>
-  <script src="crystallization-engine.js?v=37"></script>
-  <script src="crystallization-process.js?v=37"></script>
-  <script src="crystallization-doe.js?v=37"></script>
-  <script src="crystallization-panel.js?v=37"></script>
+  <script src="compounding-guide.js?v=38"></script>
+  <script src="straw-guide.js?v=38"></script>
+  <script src="pha-integration.js?v=38"></script>
+  <script src="equipment-kinematics.js?v=38"></script>
+  <script src="equipment-study.js?v=38"></script>
+  <script src="equipment-models.js?v=38"></script>
+<script src="machine-viewer.js?v=38"></script>
+<script src="equipment-motion.js?v=38"></script>
+<script src="injection-motion.js?v=38"></script>
+  <script src="process-atlas.js?v=38"></script>
+  <script src="hmi-panel.js?v=38"></script>
+  <script src="crystallization-data.js?v=38"></script>
+  <script src="crystallization-engine.js?v=38"></script>
+  <script src="crystallization-process.js?v=38"></script>
+  <script src="crystallization-doe.js?v=38"></script>
+  <script src="crystallization-panel.js?v=38"></script>
+  <script src="workspace.js?v=38"></script>
   <script>
     // Initialize guide tabs and integration after all scripts loaded
     window.addEventListener('load', function(){

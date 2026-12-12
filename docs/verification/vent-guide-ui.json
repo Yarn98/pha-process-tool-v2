@@ -9,7 +9,7 @@
     "390px and 320px touch controls, both languages and four tabs fit without horizontal overflow",
     "Unavailable WebGL or GLB retains each new layout poster and the source-linked guide",
     "KB fingerprint and guide review mismatches separately fail closed without main guide actions",
-    "v37 service-worker offline reload covers both layouts and KO/EN guide while preserving local records"
+    "v38 service-worker offline reload covers both layouts and KO/EN guide while preserving local records"
   ],
   "screenshots": [
     "output\\playwright\\vent-guide\\source\\guide-ko.png",
@@ -42,7 +42,7 @@
       },
       "title": {
         "left": 187,
-        "right": 425.109375,
+        "right": 419.125,
         "top": 91.390625,
         "bottom": 124.734375
       },
@@ -61,20 +61,20 @@
       "dialog": {
         "left": 160,
         "right": 1280,
-        "top": 145.421875,
-        "bottom": 954.578125
+        "top": 145.859375,
+        "bottom": 954.125
       },
       "title": {
         "left": 187,
-        "right": 403.9375,
-        "top": 192.8125,
-        "bottom": 226.15625
+        "right": 398.421875,
+        "top": 193.25,
+        "bottom": 226.59375
       },
       "close": {
         "left": 1183.3125,
         "right": 1253,
-        "top": 168.421875,
-        "bottom": 212.421875
+        "top": 168.859375,
+        "bottom": 212.859375
       }
     },
     {
@@ -90,7 +90,7 @@
       },
       "title": {
         "left": 187,
-        "right": 425.109375,
+        "right": 419.125,
         "top": 91.390625,
         "bottom": 124.734375
       },
@@ -114,7 +114,7 @@
       },
       "title": {
         "left": 23,
-        "right": 219.703125,
+        "right": 214.75,
         "top": 68.703125,
         "bottom": 96.25
       },
@@ -138,9 +138,9 @@
       },
       "title": {
         "left": 23,
-        "right": 217.546875,
+        "right": 214.75,
         "top": 68.703125,
-        "bottom": 123.796875
+        "bottom": 96.25
       },
       "close": {
         "left": 233.546875,
@@ -162,7 +162,7 @@
       },
       "title": {
         "left": 107,
-        "right": 345.109375,
+        "right": 339.125,
         "top": 87.390625,
         "bottom": 120.734375
       },
@@ -186,7 +186,7 @@
       },
       "title": {
         "left": 107,
-        "right": 345.109375,
+        "right": 339.125,
         "top": 87.390625,
         "bottom": 120.734375
       },
@@ -210,7 +210,7 @@
       },
       "title": {
         "left": 107,
-        "right": 345.109375,
+        "right": 339.125,
         "top": 421.71875,
         "bottom": 455.0625
       },
@@ -234,7 +234,7 @@
       },
       "title": {
         "left": 107,
-        "right": 345.109375,
+        "right": 339.125,
         "top": 421.71875,
         "bottom": 455.0625
       },
@@ -258,7 +258,7 @@
       },
       "title": {
         "left": 107,
-        "right": 345.109375,
+        "right": 339.125,
         "top": 87.390625,
         "bottom": 120.734375
       },
