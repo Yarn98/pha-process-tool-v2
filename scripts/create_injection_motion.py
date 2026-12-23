@@ -143,17 +143,25 @@ def group(obj, name):
 # ---------------------------------------------------------------- machine base
 X_BASE = (-2.65, 2.25)
 base = []
+
+
+def chute_opening(part):
+    """Cut the part-drop opening into one solid: after joining, the open label and louvre faces break the boolean."""
+    return kit.boolean_cut(part, (.45, -.43, .42), (.62, .2, .26), M['paint_dark'])
+
+
 base.append(span('Base injection side', (X_BASE[0], -.50, .08), (-.30, .50, BED - .02), M['paint_dark'], bevel=.01))
 base.append(span('Base top plate', (X_BASE[0] - .01, -.51, BED - .02), (-.30, .51, BED), M['paint'], bevel=.006))
 for side in (-1, 1):
     y0, y1 = sorted((side * BEAM_Y[0], side * BEAM_Y[1]))
-    base.append(span('Clamp base beam', (-.30, y0, .08), (X_BASE[1], y1, BED - .015), M['paint_dark'], bevel=.01))
+    beam = span('Clamp base beam', (-.30, y0, .08), (X_BASE[1], y1, BED - .015), M['paint_dark'], bevel=.01)
+    base.append(chute_opening(beam) if side < 0 else beam)
     base.append(span('Beam cap', (-.30, y0 - .005, BED - .015), (X_BASE[1], y1 + .005, BED), M['paint'], bevel=.004))
     base.append(span('Platen linear rail', (.25, side * RAIL_Y - .018, BED), (1.30, side * RAIL_Y + .018, BED + .025),
                      M['steel'], bevel=.003))
     base.append(span('Injection guide bar', (X_BASE[0] + .05, side * .22 - .02, BED), (-.40, side * .22 + .02, BED + .03),
                      M['chrome'], bevel=.006))
-base.append(span('Clamp base pan', (-.30, -BEAM_Y[1], .08), (X_BASE[1], BEAM_Y[1], .36), M['paint_dark'], bevel=.008))
+base.append(chute_opening(span('Clamp base pan', (-.30, -BEAM_Y[1] + .01, .08), (X_BASE[1], BEAM_Y[1] - .01, .36), M['paint_dark'], bevel=.008)))
 base.append(span('Clamp base end wall', (X_BASE[1] - .08, -BEAM_Y[0], .08), (X_BASE[1], BEAM_Y[0], BED - .06), M['paint_dark']))
 for x0, x1 in ((-2.50, -1.90), (-1.80, -1.20), (-1.10, -.50)):
     base.append(kit.louvre_panel('Hydraulic unit louvre', x0, x1, .16, BED - .10, -.503, M))
@@ -175,8 +183,7 @@ base.append(chute)
 for side in (-1, 1):
     base.append(box('Chute side', (.45 + side * .28, -.17, .51), (.012, .78, .12), M['stainless'], bevel=0))
     base[-1].rotation_euler.x = math.radians(20)
-base_obj = join(base, 'Machine base')
-kit.boolean_cut(base_obj, (.45, -.43, .42), (.62, .2, .26), M['paint_dark'])
+join(base, 'Machine base')
 tote = [span('Parts tote floor', (.15, -1.02, .02), (.75, -.62, .04), M['hose_blue'], bevel=.003)]
 for lo, hi in (((.15, -1.02, .02), (.75, -1.005, .30)), ((.15, -.635, .02), (.75, -.62, .30)),
                ((.15, -1.02, .02), (.165, -.62, .30)), ((.735, -1.02, .02), (.75, -.62, .30))):

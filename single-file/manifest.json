@@ -1,9 +1,9 @@
 {
   "format": 1,
   "artifact": "single-file/PHA-Process-Single.html",
-  "bytes": 90437072,
-  "sha256": "4db4cb18ee32c089eeefc7b0e6d3408c6d7012aba69d51cf1770b3c2b514626e",
-  "source_sha256": "cb86f0f8109481c29f81d73ed080bb69800d935060baffa2cd78cddea7a43f7f",
+  "bytes": 90488568,
+  "sha256": "155aeeb437daadf2b32a155681d939398bc565de97e1fa50e09b7171a364f369",
+  "source_sha256": "f7f864474d3b9014b64657bda061a078373045ac6f16fb40fa350044c7e66d02",
   "hash_basis": "SHA-256 of UTF-8 text normalized to LF; binary bytes unchanged. Artifact bytes and hash use LF.",
   "embedded_assets": 171,
   "embedded_glbs": 26,
@@ -134,15 +134,15 @@
       "path": "assets/equipment/injection-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 1063443,
-      "sha256": "5d5bfbd656eb3f3e22abe6757b77236509da849724964383ac823d5cb6f36313"
+      "bytes": 1064929,
+      "sha256": "bde9fe4d5b8497e5dc3ae02649f535014c66fc18848163c1427e406502d257cc"
     },
     {
       "path": "assets/equipment/injection-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 2374652,
-      "sha256": "8c3bae810154ea020f0e83c0426af24147b4783ca1ce3e05b0d57b70e57d996b"
+      "bytes": 2410864,
+      "sha256": "0c2e6bca94742ef7ed3e185b1e5b77690ad39791e3c1bf81f14c093a1b60c806"
     },
     {
       "path": "assets/equipment/injection.png",
@@ -190,8 +190,8 @@
       "path": "assets/equipment/render/injection.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 91052,
-      "sha256": "9299ec13ad7b5cd56e4e9ca55c1c6d926973fac2cbe4b74ceb876247438d9dc5"
+      "bytes": 92768,
+      "sha256": "eb47acaa1ba16393f0df89626002fbdd0123cc17557b31db7bdbab766585ab1f"
     },
     {
       "path": "assets/equipment/render/sheet.webp",
@@ -281,15 +281,15 @@
       "path": "assets/equipment/studio/hall-backdrop.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 290068,
-      "sha256": "b7afdf2b7c6c111cee0f29bf2a05c73ab54eaa894fb7f694b90c4640dbe41d24"
+      "bytes": 289288,
+      "sha256": "4f21dec9acba6cc15904beae37d54961d6b647de63621d41fbac84ca3a378065"
     },
     {
       "path": "assets/equipment/studio/hall-light.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 52948,
-      "sha256": "e72319f1a3183b0b98290a3c9a33d5fccee87216bd558d34d51d8c3c852d00fe"
+      "bytes": 52934,
+      "sha256": "6a57ffb02e85d557b260358e1d43d744ba402e37ba4d75a9847c87ca8a400947"
     },
     {
       "path": "assets/equipment/studio/hmi-still.webp",
@@ -303,7 +303,7 @@
       "role": "embedded-asset",
       "encoding": "utf8-lf",
       "bytes": 1562,
-      "sha256": "ae033ded74c64eaf675a5987219e976924b1f8291620a6fdf055c5e02c65e23f"
+      "sha256": "3b2236646602a6dae9b20237e82f5d4464cd5c424a88db7fbbbd081ed62066cc"
     },
     {
       "path": "assets/equipment/studio/surface-brushed.webp",
@@ -1213,14 +1213,14 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 41481,
-      "sha256": "76b8b31c4a44473a8d34b1114589288b4aa201c754cffb2e323fd6236be8eed2"
+      "sha256": "a93f9e271f985f4e585afce752c00980e8ba093a7c12139b3f91be08d561bc5e"
     },
     {
       "path": "equipment-study.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 14293,
-      "sha256": "dcb5e82615234f5e08332aabfd7e9d36472237bdcf250bb84a8cdbad86d63391"
+      "sha256": "59922e3a48bec150cdca7f6f1b0b538fcfe91cfc4492710abcd23b88d0e72795"
     },
     {
       "path": "equipment-trouble-data.js",
@@ -1241,7 +1241,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 16710,
-      "sha256": "c96acb3b80d9474e2cb09cf55865e188ab5ddb7fcdcd5a627e56813eccc71720"
+      "sha256": "c7a2479f20bdec5367a60a13610721f55968098d5fb2a312663943289fe2493e"
     },
     {
       "path": "flash-guide-data.js",
@@ -1262,14 +1262,14 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 26424,
-      "sha256": "60e628f741b9001a765c69b86da4616fa17fb4256c33f702db660e47ac37cac8"
+      "sha256": "ec70dda1aecdcd63b878696a922534bf3cf46ca1d247219fdf215cd43d3a9ff8"
     },
     {
       "path": "flash-mold-viewer.js",
       "role": "module",
       "encoding": "utf8-lf",
       "bytes": 3913,
-      "sha256": "2add6b9dfbdaa6a0fe4dd1e309afc6c21549b686033048fd39e00ad470102b93"
+      "sha256": "e065544c6b58d69732fe91effc89ffdd3babb42d887b37d752c392b63ab3665a"
     },
     {
       "path": "glossary.js",
@@ -1311,21 +1311,21 @@
       "role": "entry",
       "encoding": "utf8-lf",
       "bytes": 334783,
-      "sha256": "460393c6d18674bd42f03db994f78d6b34fc450270af14c990294f14170eba56"
+      "sha256": "252fe462bf58a6f94c9596d7a03ef5c5df2378aceaaca604c2f831a7dacbd738"
     },
     {
       "path": "injection-motion.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 32753,
-      "sha256": "bb8366d57d860e24ccc5cf35116f6d8970e129ef634a69fa02658214a4921145"
+      "sha256": "ecd75e9eb9eff718414b959f42541ddd483cacbc7b092b1b3d9d9322829e6d2a"
     },
     {
       "path": "machine-surfaces.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 29082,
-      "sha256": "a7373eac2d8d07353338a0316c817b3e93962b2ccd3f28bb798c586a77672de6"
+      "sha256": "97d5cad406edbdd64bace825d255d70f1a75d1e04a8a92ff9449314609a30fcc"
     },
     {
       "path": "machine-viewer.js",
@@ -1451,7 +1451,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 25655,
-      "sha256": "9d56a7047b7674e5f953a904658bd2dc4fc11440b2bb15eacc82ed35a545a9ef"
+      "sha256": "4b8ba5537a25fd953b45abbe54fa283e7b74047d5614d683249b1079e4a7cc64"
     },
     {
       "path": "vendor/chart-4.4.0/LICENSE",
@@ -1549,7 +1549,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 6811,
-      "sha256": "500f7ee9046e574f49fb536bcd3b0e74b568b670b46e14a0c8f41e5081571e0a"
+      "sha256": "a44e9b75eca12d6e1e3fcfb5d3e69f53baf9ae943e555c8c319c14ee5adba95c"
     },
     {
       "path": "workspace.css",

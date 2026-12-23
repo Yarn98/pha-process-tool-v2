@@ -91,5 +91,21 @@ assert 0.002 < loc('CheckRing') < .005, loc('CheckRing')
 pose(carriage_retraction=100)
 close(loc('Carriage'), -strokes['carriage'])
 pose()
+
+# Clamp base: the operator-side beam stands closed down to the floor, open only where the parts chute comes out.
+base = bpy.data.objects['Machine base']
+to_base = base.matrix_world.inverted()
+
+
+def front_of_base(x, z):
+    hit, point, _, _ = base.ray_cast(to_base @ Vector((x, -2, z)), to_base.to_3x3() @ Vector((0, 1, 0)))
+    return (base.matrix_world @ point).y if hit else None
+
+
+for x in (-.1, .05, .83, 1.50, 2.20):
+    y = front_of_base(x, .20)
+    assert y is not None and abs(y + .43) < .012, ('clamp base open at the front', x, y)
+opening = front_of_base(.20, .50)
+assert opening is None or opening > -.40, ('parts chute opening closed', opening)
 print('BLENDER_RIG_CHECKS_PASSED: drivers, strokes, ejector interlock, five-point toggle closure, '
-      'crosshead monotonicity, straight lock, screw length, check ring, carriage')
+      'crosshead monotonicity, straight lock, screw length, check ring, carriage, closed clamp base')

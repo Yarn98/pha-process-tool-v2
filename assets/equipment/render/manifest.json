@@ -2,9 +2,9 @@
  {
   "kind": "injection",
   "source": "assets/equipment/injection-motion.blend",
-  "source_sha256": "00b3d914a21ab5b0bc74018b81b640e996aab297d02aa704532e50f7097a4382",
+  "source_sha256": "0b7bab61a539e37fb9353f088ad7c491cb7e7ebe8c4dd284dbf120a24b083db3",
   "webp": "assets/equipment/render/injection.webp",
-  "webp_sha256": "9299ec13ad7b5cd56e4e9ca55c1c6d926973fac2cbe4b74ceb876247438d9dc5",
+  "webp_sha256": "eb47acaa1ba16393f0df89626002fbdd0123cc17557b31db7bdbab766585ab1f",
   "width": 1600,
   "height": 900
  },

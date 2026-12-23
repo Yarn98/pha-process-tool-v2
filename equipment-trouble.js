@@ -49,7 +49,7 @@
     function photo(item,kb){
       const path=item.image===undefined?kb?.related_images?.[0]:item.image;if(!path)return '';
       const note=/-example\./.test(path)?t('생성 이미지 · 실측 시편 아님','Generated illustration · not a measured sample'):t('개념 모형 · 크기와 색을 강조함','Teaching model · size and colour emphasised');
-      return `<figure class="trouble-photo"><img src="${escape(path)}?v=39" alt="${escape(text(item.title))}" width="960" height="640" loading="lazy" decoding="async"><figcaption>${note}</figcaption></figure>`;
+      return `<figure class="trouble-photo"><img src="${escape(path)}?v=40" alt="${escape(text(item.title))}" width="960" height="640" loading="lazy" decoding="async"><figcaption>${note}</figcaption></figure>`;
     }
     function leverRow(lever){
       const value=state.levers[lever.key]||0,doing=lever.fix==='do';
