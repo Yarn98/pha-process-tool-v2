@@ -1,7 +1,7 @@
 """Package verified Unreal images with their provenance.
 
 Only the kinds in output/unreal/render-manifest.json are re-packed; records of the other kinds in
-assets/equipment/unreal/manifest.json are kept unchanged, so one machine can be re-rendered alone.
+output/unreal/web-stills/manifest.json are kept unchanged, so one machine can be re-rendered alone.
 """
 import hashlib
 import json
@@ -10,7 +10,7 @@ from PIL import Image, ImageStat, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'output/unreal'
-DEST = ROOT / 'assets/equipment/unreal'
+DEST = ROOT / 'output/unreal/web-stills'
 ORDER = ['injection', 'extrusion', 'sheet', 'castfilm', 'blownfilm', 'blowmolding', 'compounding', 'straw']
 DEST.mkdir(parents=True, exist_ok=True)
 rendered = json.loads((OUT / 'render-manifest.json').read_text(encoding='utf-8'))

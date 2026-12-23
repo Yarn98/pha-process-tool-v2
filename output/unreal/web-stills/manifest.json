@@ -14,7 +14,7 @@
     "png": "output/unreal/injection-unreal.png",
     "png_sha256": "5c63e648cc7eb9a1533dfa8748f840425aa3421c6fcb7aa041ce64214cf2ed6c",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/injection.webp",
+    "webp": "output/unreal/web-stills/injection.webp",
     "webp_bytes": 58922,
     "webp_sha256": "f2df7a00fa878633adcfe93da323141ec16e411d5cbc4c6eb06e1bf9462c641e"
   },
@@ -41,7 +41,7 @@
     "png": "output/unreal/extrusion-unreal.png",
     "png_sha256": "49a3e1a0dcfa258848753765eea0f857d4d0aaed2e580e6e1892679e59350413",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/extrusion.webp",
+    "webp": "output/unreal/web-stills/extrusion.webp",
     "webp_bytes": 43404,
     "webp_sha256": "76db98a2d8cc365d6feaf17f9d92a31c18a0f93d4889b19beb9340a5e91b59b7"
   },
@@ -69,7 +69,7 @@
     "png": "output/unreal/sheet-unreal.png",
     "png_sha256": "eb9c0362966075a1bee6cf063339cd724e1e78021235ac2f6754b087e284942a",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/sheet.webp",
+    "webp": "output/unreal/web-stills/sheet.webp",
     "webp_bytes": 52208,
     "webp_sha256": "119264f71d7fde9a0c7028273208af237a9dbdc6ba9c9e75a396378abe7b4990"
   },
@@ -98,7 +98,7 @@
     "png": "output/unreal/castfilm-unreal.png",
     "png_sha256": "68f362ee45ccc20e3ebef7d5e7c324c5ff9fc0421047bc061798360501494b29",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/castfilm.webp",
+    "webp": "output/unreal/web-stills/castfilm.webp",
     "webp_bytes": 48600,
     "webp_sha256": "e4d5ea094e13ba6a80df9793849b54cce1f4a04bf892ae75e10419d3f6dfa0ae"
   },
@@ -126,7 +126,7 @@
     "png": "output/unreal/blownfilm-unreal.png",
     "png_sha256": "f5d1b30a9e7d770807412a8abc6cb5bba590f6ed6e20d315213bf15c23a74610",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/blownfilm.webp",
+    "webp": "output/unreal/web-stills/blownfilm.webp",
     "webp_bytes": 42504,
     "webp_sha256": "0168d991c09f91661e2aba769eef9bf9dccc1e312061382e9c688d8ec9374905"
   },
@@ -145,7 +145,7 @@
     "png": "output/unreal/blowmolding-unreal.png",
     "png_sha256": "e242a646564b5d2eb39705fe43035ae246718ecf59544fcad1f0d9c157d6bbc0",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/blowmolding.webp",
+    "webp": "output/unreal/web-stills/blowmolding.webp",
     "webp_bytes": 41868,
     "webp_sha256": "b230267bdc59f93b4b5092a4056358e7dbfbcf69b6e5cf59b287fee518f45758"
   },
@@ -172,7 +172,7 @@
     "png": "output/unreal/compounding-unreal.png",
     "png_sha256": "9f0ce54d5d987778e9c3ad350f1c9b47664f98f6d6b871dfb3f96327cc94a9a0",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/compounding.webp",
+    "webp": "output/unreal/web-stills/compounding.webp",
     "webp_bytes": 47584,
     "webp_sha256": "ffdd946f30753a052612afd48cd9903dc33ebec89a3826f0c2abcd9d17881911"
   },
@@ -199,7 +199,7 @@
     "png": "output/unreal/straw-unreal.png",
     "png_sha256": "1c25a8c53f83276dca7d32277b6096cb38f4128f952bd32b3a4e2e6c1140c8bc",
     "scope": "Illustrative equipment; no measured dimensions or CFD",
-    "webp": "assets/equipment/unreal/straw.webp",
+    "webp": "output/unreal/web-stills/straw.webp",
     "webp_bytes": 41982,
     "webp_sha256": "0456bb94ee396a78ea3b17b18786a0075b8227325a631ec46564e9f1e445adc7"
   }
