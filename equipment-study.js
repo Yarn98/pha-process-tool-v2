@@ -36,10 +36,10 @@
     // A winding roll and the upstream roll have separate diameters, including blank drafts.
     const fieldKey=key=>key==='diameter'&&state.drive==='winder'?'windingDiameter':key;
     const bar=document.createElement('div');bar.className='study-viewbar';
-    bar.innerHTML=`<div role="group" aria-label="${t('설비 보기 방식','Equipment view')}"><button type="button" data-study-view="model">${t('3D 조작','Interactive 3D')}</button><button type="button" data-study-view="photo">${t('Unreal 상세 이미지','Unreal detail')}</button></div><span>${t('설비 구조 살펴보기','Equipment inspection')}</span>`;
+    bar.innerHTML=`<div role="group" aria-label="${t('설비 보기 방식','Equipment view')}"><button type="button" data-study-view="model">${t('3D 조작','Interactive 3D')}</button><button type="button" data-study-view="photo">${t('실사 렌더 이미지','Photoreal render')}</button></div><span>${t('설비 구조 살펴보기','Equipment inspection')}</span>`;
     host.prepend(bar);
     const figure=document.createElement('figure');figure.className='study-photo';figure.hidden=true;
-    figure.innerHTML=`<img src="assets/equipment/unreal/${kind}.webp?v=38" width="1600" height="900" decoding="async" alt="${descriptions[kind][en?1:0]}"><figcaption><span>${descriptions[kind][en?1:0]}</span><small>${t('Blender 형상 · Unreal 조명/재질 · 설명용 설비','Blender geometry · Unreal lighting/materials · Illustrative equipment')}</small></figcaption>`;
+    figure.innerHTML=`<img src="assets/equipment/render/${kind}.webp?v=39" width="1600" height="900" decoding="async" alt="${descriptions[kind][en?1:0]}"><figcaption><span>${descriptions[kind][en?1:0]}</span><small>${t('3D와 같은 Blender 모델의 경로 추적 렌더 · 설명용 설비','Path-traced from the same Blender model as the 3D view · Illustrative equipment')}</small></figcaption>`;
     bar.after(figure);
     const panel=document.createElement('details');panel.className='equipment-study';panel.open=state.open;
     const fields=[

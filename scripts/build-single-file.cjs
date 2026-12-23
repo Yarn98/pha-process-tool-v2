@@ -59,7 +59,7 @@ function build() {
   for (const filename of fs.readdirSync(path.join(ROOT, 'vendor/three-0.185.1/build'))) if (filename.endsWith('.js')) modules.add('vendor/three-0.185.1/build/' + filename);
   const threeAddons = ['loaders/GLTFLoader.js', 'controls/OrbitControls.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js'];
   threeAddons.forEach(file => modules.add('vendor/three-0.185.1/examples/jsm/' + file));
-  walk('assets', file => /\.(?:glb|png|webp|jpe?g|svg|ico)$/i.test(file));
+  walk('assets', file => /\.(?:glb|png|webp|jpe?g|svg|ico)$/i.test(file) || /^assets\/equipment\/studio\/.+\.json$/.test(file));
   walk('icons', file => /\.(?:png|svg|ico)$/i.test(file));
   walk('data', file => file.endsWith('.json'));
   for (const file of ['vendor/three-0.185.1/LICENSE', 'vendor/chart-4.4.0/LICENSE']) assets[file] = { mime: 'text/plain', base64: read(file, 'license').toString('base64') };

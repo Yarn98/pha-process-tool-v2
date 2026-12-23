@@ -44,7 +44,7 @@ try{
     assert.equal(await panel.locator('.motion-viewport').isVisible(),false);
     const held=(await data(page,kind)).frames;
     await page.waitForTimeout(120);assert.equal((await data(page,kind)).frames,held,'Photo pauses WebGL '+kind);
-    await panel.screenshot({path:resolve(out,kind+'-unreal.png')});
+    await panel.screenshot({path:resolve(out,kind+'-render.png')});
     await panel.locator('[data-study-view="model"]').click();
     assert.equal(await panel.locator('.motion-viewport canvas').isVisible(),true);
     if(['injection','extrusion'].includes(kind)){
@@ -99,7 +99,7 @@ try{
       await fields(panel,{rpm:''});assert.equal(await panel.locator('[data-study-run]').isDisabled(),true);
       await fields(panel,{rpm:30});
     }
-    checks.push(kind+': 1600×900 Unreal image, pause/resume and physical-unit motion on real GLB nodes');
+    checks.push(kind+': 1600×900 rendered image, pause/resume and physical-unit motion on real GLB nodes');
     await page.locator('[data-lang-choice="en"]').click();panel=await select(page,kind);
     assert.equal(await panel.locator('.equipment-study').evaluate(el=>el.open),true);
     await page.setViewportSize({width:390,height:844});
@@ -159,18 +159,18 @@ try{
   // Wait for 'load': the app applies its start-up defaults then, and acting earlier raced them.
   await context.setOffline(true);await page.reload({waitUntil:'load'});await login(page);
   for(const kind of kinds){panel=await select(page,kind);await panel.locator('[data-study-view="photo"]').click();await imageReady(panel);}
-  checks.push('All eight Unreal images and models remain available after offline reload');
+  checks.push('All eight rendered images and models remain available after offline reload');
   await context.close();
   const fallbackContext=await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'}),fallbackPage=await open(fallbackContext);
   await fallbackPage.route('**/*-motion.glb*',route=>route.abort());
   panel=await select(fallbackPage,'sheet',false);await panel.locator('[data-study-view="photo"]').click();await imageReady(panel);
   await panel.locator('.equipment-study summary').click();assert.equal(await panel.locator('[data-study-run]').isDisabled(),true);
-  checks.push('Failed GLB keeps the Unreal image and calculator usable while disabling motion');
+  checks.push('Failed GLB keeps the rendered image and calculator usable while disabling motion');
   panel=await select(fallbackPage,'injection');
   await panel.locator('.motion-viewport canvas').evaluate(canvas=>canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
   assert.equal(await panel.getAttribute('data-motion-state'),'fallback');
   await panel.locator('[data-study-view="photo"]').click();await imageReady(panel);
-  checks.push('WebGL context loss leaves the Unreal detail button available');
+  checks.push('WebGL context loss leaves the rendered image button available');
   assert.deepEqual(errors,[]);
   await fallbackContext.close();
   await writeFile(resolve(out,'report.json'),JSON.stringify({ok:true,checks},null,2)+'\n');

@@ -2,11 +2,11 @@
    The activate handler deletes any cache whose name !== CACHE, so bumping the
    version string is how we force a full refresh of cached assets. Keep a short
    trailing token describing the change so the log is auditable. */
-const CACHE = 'pha-cache-v38-workspace';
+const CACHE = 'pha-cache-v39-equipment';
 /* Keep the ?v= token in sync with the asset links in index.html.
    netlify.toml serves css/js with a 1-year immutable cache, so the
    query token is what actually invalidates browser HTTP caches. */
-const ASSET_V = '?v=38';
+const ASSET_V = '?v=39';
 importScripts('./troubleshooting-visuals-sw.js' + ASSET_V);
 const PRECACHE_URLS = [
   './',
@@ -59,13 +59,18 @@ const PRECACHE_URLS = [
   './crystallization-panel.css' + ASSET_V,
   './troubleshooting-tree.js' + ASSET_V,
   './grade-compare.js' + ASSET_V,
+  './machine-surfaces.js' + ASSET_V,
   './machine-viewer.js' + ASSET_V,
   './injection-motion.js' + ASSET_V,
   './equipment-models.js' + ASSET_V,
+  './equipment-trouble-data.js' + ASSET_V,
+  './equipment-trouble-fx.js' + ASSET_V,
+  './equipment-trouble.js' + ASSET_V,
   './equipment-motion.js' + ASSET_V,
   './equipment-kinematics.js' + ASSET_V,
   './equipment-study.js' + ASSET_V,
-  ...['injection','extrusion','sheet','castfilm','blownfilm','blowmolding','compounding','straw'].map(kind=>'./assets/equipment/unreal/'+kind+'.webp'+ASSET_V),
+  ...['injection','extrusion','sheet','castfilm','blownfilm','blowmolding','compounding','straw'].map(kind=>'./assets/equipment/render/'+kind+'.webp'+ASSET_V),
+  ...['studio.json','hall-light.webp','hall-backdrop.webp','surface-grime.webp','surface-paint.webp','surface-ground.webp','surface-brushed.webp','surface-cast.webp','surface-rubber.webp','floor-color.webp','floor-detail.webp','decals.webp'].map(file=>'./assets/equipment/studio/'+file+ASSET_V),
   ...['extrusion','compounding','sheet','castfilm','blownfilm','blowmolding','straw'].flatMap(kind=>[
     './assets/equipment/'+kind+'-motion.glb'+ASSET_V,
     './assets/equipment/'+kind+'-motion-poster.png'+ASSET_V

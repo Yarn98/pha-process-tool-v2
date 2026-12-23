@@ -301,22 +301,22 @@
     .log-header{flex-direction:column;align-items:stretch}
   }
 </style>
-<link rel="stylesheet" href="./tokens.css?v=38">
-<link rel="stylesheet" href="./overrides.css?v=38">
+<link rel="stylesheet" href="./tokens.css?v=39">
+<link rel="stylesheet" href="./overrides.css?v=39">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5D3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=38" defer></script>
+<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=39" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.185.1/build/three.module.js"}}</script>
-<script src="process-evidence.js?v=38"></script>
-<link rel="stylesheet" href="process-atlas.css?v=38">
-<link rel="stylesheet" href="crystallization-panel.css?v=38">
-<link rel="stylesheet" href="troubleshooting-visuals.css?v=38">
-<link rel="stylesheet" href="vent-guide.css?v=38">
-<link rel="stylesheet" href="flash-guide.css?v=38">
-<link rel="stylesheet" href="workspace.css?v=38">
+<script src="process-evidence.js?v=39"></script>
+<link rel="stylesheet" href="process-atlas.css?v=39">
+<link rel="stylesheet" href="crystallization-panel.css?v=39">
+<link rel="stylesheet" href="troubleshooting-visuals.css?v=39">
+<link rel="stylesheet" href="vent-guide.css?v=39">
+<link rel="stylesheet" href="flash-guide.css?v=39">
+<link rel="stylesheet" href="workspace.css?v=39">
 </head>
 <body class="app-locked">
 <a class="skip-link" href="#mainContent">본문 바로가기 / Skip to content</a>
@@ -1620,6 +1620,7 @@ function renderTS(){
           html += `<p style="color:var(--muted);font-style:italic;margin:4px 0 8px;"><strong>${phaEscapeHtml(TS_LABELS.plain)}:</strong> ${phaEscapeHtml(plain)}</p>`;
         }
         if(window.PHATroubleVisuals)html+=window.PHATroubleVisuals.card(item,LANG);
+        const examples=window.PHAEquipmentTrouble?.links(item.id,LANG);if(examples)html+=`<div class="ts-examples">${examples}</div>`;
         html+=`<details class="ts-kb-detail"${term?' open':''}><summary>${LANG==='ko'?'진단·조치 전체 보기':'Full diagnostics and actions'}</summary>`;
         if (Array.isArray(causes) && causes.length) {
           html += `<strong>${phaEscapeHtml(TS_LABELS.causes)}:</strong><ul>` + causes.map(x => `<li>${phaEscapeHtml(x)}</li>`).join('') + `</ul>`;
@@ -4845,38 +4846,42 @@ window.addEventListener('load', () => {
 <!-- See custom.js for implementation -->
 
   <!-- Phase 4a shared batch-session contract -->
-<script src="anomaly-codes.js?v=38"></script>
-<script src="tars-batch-schema.js?v=38"></script>
-<script src="glossary.js?v=38"></script>
+<script src="anomaly-codes.js?v=39"></script>
+<script src="tars-batch-schema.js?v=39"></script>
+<script src="glossary.js?v=39"></script>
   <!-- Load external script containing material/troubleshooting/photo logic -->
-  <script src="troubleshooting-data.js?v=38"></script>
-  <script src="troubleshooting-visuals-data.js?v=38"></script>
-  <script src="vent-guide-data.js?v=38"></script>
-  <script src="vent-guide.js?v=38"></script>
-  <script src="flash-guide-data.js?v=38"></script>
-  <script src="flash-guide.js?v=38"></script>
-  <script src="troubleshooting-visuals.js?v=38"></script>
-  <script src="custom.js?v=38"></script>
-  <script src="troubleshooting-tree.js?v=38"></script>
-  <script src="grade-compare.js?v=38"></script>
+  <script src="troubleshooting-data.js?v=39"></script>
+  <script src="troubleshooting-visuals-data.js?v=39"></script>
+  <script src="vent-guide-data.js?v=39"></script>
+  <script src="vent-guide.js?v=39"></script>
+  <script src="flash-guide-data.js?v=39"></script>
+  <script src="flash-guide.js?v=39"></script>
+  <script src="troubleshooting-visuals.js?v=39"></script>
+  <script src="custom.js?v=39"></script>
+  <script src="troubleshooting-tree.js?v=39"></script>
+  <script src="grade-compare.js?v=39"></script>
   <!-- Compounding & Straw guide modules -->
-  <script src="compounding-guide.js?v=38"></script>
-  <script src="straw-guide.js?v=38"></script>
-  <script src="pha-integration.js?v=38"></script>
-  <script src="equipment-kinematics.js?v=38"></script>
-  <script src="equipment-study.js?v=38"></script>
-  <script src="equipment-models.js?v=38"></script>
-<script src="machine-viewer.js?v=38"></script>
-<script src="equipment-motion.js?v=38"></script>
-<script src="injection-motion.js?v=38"></script>
-  <script src="process-atlas.js?v=38"></script>
-  <script src="hmi-panel.js?v=38"></script>
-  <script src="crystallization-data.js?v=38"></script>
-  <script src="crystallization-engine.js?v=38"></script>
-  <script src="crystallization-process.js?v=38"></script>
-  <script src="crystallization-doe.js?v=38"></script>
-  <script src="crystallization-panel.js?v=38"></script>
-  <script src="workspace.js?v=38"></script>
+  <script src="compounding-guide.js?v=39"></script>
+  <script src="straw-guide.js?v=39"></script>
+  <script src="pha-integration.js?v=39"></script>
+  <script src="equipment-kinematics.js?v=39"></script>
+  <script src="equipment-study.js?v=39"></script>
+  <script src="equipment-models.js?v=39"></script>
+<script src="machine-surfaces.js?v=39"></script>
+<script src="machine-viewer.js?v=39"></script>
+<script src="equipment-trouble-data.js?v=39"></script>
+<script src="equipment-trouble-fx.js?v=39"></script>
+<script src="equipment-trouble.js?v=39"></script>
+<script src="equipment-motion.js?v=39"></script>
+<script src="injection-motion.js?v=39"></script>
+  <script src="process-atlas.js?v=39"></script>
+  <script src="hmi-panel.js?v=39"></script>
+  <script src="crystallization-data.js?v=39"></script>
+  <script src="crystallization-engine.js?v=39"></script>
+  <script src="crystallization-process.js?v=39"></script>
+  <script src="crystallization-doe.js?v=39"></script>
+  <script src="crystallization-panel.js?v=39"></script>
+  <script src="workspace.js?v=39"></script>
   <script>
     // Initialize guide tabs and integration after all scripts loaded
     window.addEventListener('load', function(){

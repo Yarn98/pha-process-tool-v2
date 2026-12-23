@@ -1,10 +1,10 @@
 /* Local Blender GLB player for seven educational process lines; the stage comes from machine-viewer.js. */
 (function(){
   'use strict';
-  const VERSION='?v=38',viewer=()=>window.PHAMachineViewer;
+  const VERSION='?v=39',viewer=()=>window.PHAMachineViewer;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),saved=new Map(),cache=new Map();
   let host=null,meta=null,state=null,asset=null,engine=null,enginePending=null,onStage=()=>{};
-  let locale='ko',token=0,raf=0,lastTick=0,unwatch=null,studyPanel=null,pendingPaint=0,chart=null,chartWidth=0;
+  let locale='ko',token=0,raf=0,lastTick=0,unwatch=null,studyPanel=null,pendingPaint=0,chart=null,chartWidth=0,trouble=null;
   const t=(ko,en)=>locale==='en'?en:ko,text=pair=>pair[locale==='en'?1:0];
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   // Whole turns a spin clip makes per loop, as every rig declares them (meta.turns).
@@ -60,7 +60,7 @@
   }
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastTick=0;}
   function changing(){return state?.mode==='manual'&&meta.controls.some(c=>Math.abs(state.actual[c.key]-state.target[c.key])>.001);}
-  function canRun(){return !!(engine&&rigOnStage()&&host?.isConnected&&!host.classList.contains('is-study-photo')&&state?.ready&&state.visible&&document.visibilityState==='visible'&&(state.playing||state.studyPlaying||changing()));}
+  function canRun(){return !!(engine&&rigOnStage()&&host?.isConnected&&!host.classList.contains('is-study-photo')&&state?.ready&&state.visible&&document.visibilityState==='visible'&&(state.playing||state.studyPlaying||changing()||trouble?.moving()));}
   function schedule(){if(canRun()&&!raf)raf=requestAnimationFrame(tick);else if(!canRun())stop();}
   /* Start-up sequence (meta.startup, continuous lines; pha_blender_kit.step): manual mode becomes the real start-up
      order. A step opens once every step it needs is complete and freezes the steps it locks after it starts; the
@@ -190,7 +190,7 @@
   // frameTime marks a playback frame; its following tick measures the frame cost.
   function paint(frameTime){
     if(!engine||!rigOnStage()||!host?.isConnected)return;
-    pose();engine.scene.updateMatrixWorld(true);engine.governor.render(engine.camera,frameTime||performance.now(),!!frameTime);state.frames++;
+    pose();trouble?.frame();engine.scene.updateMatrixWorld(true);engine.governor.render(engine.camera,frameTime||performance.now(),!!frameTime);state.frames++;
   }
   // Orbit drags fire many change events; draw at most once per animation frame.
   function paintSoon(){if(!pendingPaint)pendingPaint=requestAnimationFrame(()=>{pendingPaint=0;paint();});}
@@ -268,7 +268,7 @@
   }
   function leaveStudy(){if(state.mode==='study'){stopStudy();state.mode='cycle';}}
   function startStudy(drive){
-    stop();state.playing=false;state.mode='study';state.study={...drive,angle:0,cycles:0,elapsed:0};
+    trouble?.close();stop();state.playing=false;state.mode='study';state.study={...drive,angle:0,cycles:0,elapsed:0};
     state.studyPlaying=drive.type==='travel'||drive.rpm>0||drive.cyclesPerMinute>0;
     if(drive.type==='travel')for(const control of meta.controls)state.actual[control.key]=state.target[control.key]=meta.initial?.[control.key]||0;
     const view=drive.group==='roll'?(meta.id==='sheet'?'stack':'chill'):
@@ -290,7 +290,7 @@
   function tick(now){
     raf=0;if(!canRun()){lastTick=0;return;}
     engine.governor.observe(now);
-    if(lastTick){const dt=Math.min((now-lastTick)/1000,.10);if(state.mode==='study')advanceStudy(dt);else if(state.mode==='manual')manualStep(dt);else state.time=(state.time+dt*state.speed)%meta.duration;}
+    if(lastTick){const dt=Math.min((now-lastTick)/1000,.10);if(state.mode==='study')advanceStudy(dt);else if(state.mode==='manual')manualStep(dt);else if(state.playing)state.time=(state.time+dt*state.speed)%meta.duration;trouble?.advance(dt,state.playing?state.speed:0);}
     // Time and pose follow the wall clock every tick; only drawing is skipped while the governor
     // protects input handling.
     lastTick=now;if(engine.governor.due(now)){paint(now);update();}else{pose();engine.scene.updateMatrixWorld(true);}if(canRun())raf=requestAnimationFrame(tick);else{lastTick=0;paint();update();}
@@ -306,9 +306,8 @@
     const view=winder?{key,center:winder.getWorldPosition(new engine.THREE.Vector3()).toArray(),zoom:6}:
       meta.views.find(v=>v.key===key)||meta.views[0],center=view.center;
     // A close-up may state its own camera position; otherwise the line's oblique front view.
-    if(view.position&&!side)engine.camera.position.set(...view.position);
-    else engine.camera.position.set(center[0]+(side?0:5),center[1]+(side?1:4),side?16:14);
-    engine.controls.target.set(...center);engine.camera.zoom=view.zoom;engine.camera.updateProjectionMatrix();engine.controls.update();
+    const position=view.position&&!side?view.position:[center[0]+(side?0:5),center[1]+(side?1:4),side?16:14];
+    viewer().aim(engine,{target:center,position,zoom:view.zoom});
     state.focus=view.key;host.querySelector('[data-eq="focus"]').value=view.key;paint();
   }
   function resize(){
@@ -317,15 +316,31 @@
     const compact=(state.mode==='manual'||host.classList.contains('is-study-open'))&&matchMedia('(max-width:760px)').matches;
     const height=Math.round(compact?Math.min(width*.55,220):width*(width<480?.72:meta.heightRatio||.5));viewport.style.height=height+'px';
     engine.renderer.setSize(width,height,false);
-    viewer().frameOrtho(engine.camera,width,height,meta.span[0],meta.span[1],1.08);paint();
+    viewer().fitFrame(engine,width,height,meta.span[0],meta.span[1],1.08);paint();
     const cycleHost=host.querySelector('.cycle-host');
     // Rebuild the chart only when its width changes: a height change (e.g. the heat panel opening) keeps the SVG
     // and any drag in progress on it.
     if(chart&&cycleHost?.clientWidth){if(cycleHost.clientWidth!==chartWidth){chartWidth=cycleHost.clientWidth;chart.render(chartWidth);}chart.setTime(state.time);}
   }
+  /* What the trouble examples (equipment-trouble.js) may do with this player: bring the line to the moment that
+     shows the fault, look closely at it and redraw. */
+  function troublePlayer(){
+    let resume=false;
+    return {
+      kind:meta.id,locale,playing:()=>state.playing&&state.mode==='cycle',
+      zones:()=>(meta.heat?.zones||[]).filter((zone,i,all)=>all.findIndex(other=>other.field===zone.field)===i).map(zone=>({label:zone.label?text(zone.label):zone.field,value:String(heatRead(zone.field)).trim()||null})),
+      enter(){resume=state.playing;leaveStudy();if(state.mode==='manual')state.mode='cycle';if(state.ready)studyPanel?.showModel();},
+      leave(){if(!engine||!rigOnStage())return;state.playing=resume;viewer().zoomRange(engine,meta.zoom||[.7,6]);resetView(state.focus);update();schedule();},
+      cue(item){
+        if(item.time!=null){state.time=item.time*meta.duration;state.playing=false;}else if(!reduced.matches)state.playing=true;
+        viewer().zoomRange(engine,[.7,140]);viewer().aim(engine,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
+      },
+      redraw(){if(engine&&rigOnStage()&&state.ready){paint();schedule();}}
+    };
+  }
   async function ensureEngine(){
     if(engine)return;
-    enginePending||=viewer().createStage({ground:true,exposure:1.08,zoom:[.7,6],polar:[.20,Math.PI/1.95],onContextLost:()=>fallback()});
+    enginePending||=viewer().createStage({zoom:[.7,6],polar:[.20,Math.PI/1.98],onContextLost:()=>fallback()});
     const stage=await enginePending;
     if(engine)return;
     stage.controls.addEventListener('change',()=>{if(!canRun())paintSoon();});
@@ -350,14 +365,14 @@
     const missing=[...new Set(required)].filter(key=>!groups.has(key));
     if(missing.length)throw new Error('Missing Blender mechanism animation: '+missing.join(', '));
     const heat=definition.heat?viewer().createHeatOverlay(engine,gltf.scene,definition.heat.zones):null;
-    const loaded={id:definition.id,model:gltf.scene,groups,nodes,members,heat,thread,morphs};cache.set(definition.id,loaded);return loaded;
+    const loaded={id:definition.id,model:gltf.scene,groups,nodes,members,heat,thread,morphs,setting:viewer().settle(engine,gltf.scene)};cache.set(definition.id,loaded);return loaded;
   }
   function trimCache(){
     while(cache.size>2){
       const entry=[...cache].find(([,value])=>value!==asset);if(!entry)break;
       const [key,old]=entry;
       old.groups.forEach(group=>group.mixer.stopAllAction());
-      old.heat?.dispose();viewer().disposeModel(old.model);cache.delete(key);
+      old.heat?.dispose();old.setting.contact?.dispose();old.setting.display?.texture.dispose();viewer().disposeModel(old.model);cache.delete(key);
     }
   }
   function fallback(){
@@ -366,10 +381,10 @@
     const message=host.querySelector('.motion-load');message.hidden=false;message.textContent=t('3D를 열지 못했습니다. 설비 그림과 공정 설명을 확인하세요.','3D could not load. The equipment image and process explanations remain available.');
     host.querySelectorAll('button,input,select').forEach(element=>element.disabled=true);
     state.studyPlaying=false;
-    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();
+    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();trouble?.enable();
   }
   function detach(){
-    token++;stopStudy();stop();if(state)state.visible=false;unwatch?.();unwatch=null;
+    token++;stopStudy();stop();trouble?.dispose();trouble=null;if(state)state.visible=false;unwatch?.();unwatch=null;
     engine?.renderer.domElement.remove();host=null;onStage=()=>{};chart=null;chartWidth=0;window.phaSyncMachineOverlay();
   }
   async function mount(element,options={}){
@@ -386,14 +401,15 @@
       <div class="motion-manual" hidden><p class="motion-manual-intro">${meta.startup?text(meta.startup.intro):meta.id==='blowmolding'?t('패리슨 토출 → 금형 닫힘 → 핀 삽입 → 팽창 → 핀 복귀 → 금형 개방 순서로 조작하세요.','Extrude the parison → close the mold → insert the pin → inflate → retract the pin → open the mold.'):t('부품별로 회전·이동을 멈춰 관찰하거나 위치를 직접 바꿔보세요.','Inspect individual mechanisms at rest or adjust their positions directly.')}</p>${meta.startup?'<div class="motion-next"></div>':''}<div class="motion-axes">${meta.controls.map(control=>'<label class="motion-axis"><span>'+text(control.label)+'<output aria-live="off" data-eq-value="'+control.key+'"></output></span><input type="range" data-eq-axis="'+control.key+'" min="0" max="'+control.max+'" step="'+control.step+'" aria-label="'+text(control.label)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-eq="reset" disabled>${t('초기 위치','Reset model')}</button><small>${t('각도·%는 모형 위치입니다. 실제 RPM·속도·생산 설정값이 아닙니다.','Angles and % are model positions, not real RPM, speeds or production settings.')}</small></div></div>
       ${options.stages!==false?'<div class="motion-stages">'+meta.stages.map((name,index)=>'<button type="button" data-eq-stage="'+index+'" aria-pressed="false">'+String(index+1).padStart(2,'0')+' · '+text(name)+'</button>').join('')+'</div>':''}`;
     studyPanel=window.PHAEquipmentStudy?.mount(host,{kind:meta.id,locale,start:startStudy,stop:stopStudy,pause:()=>{state.playing=false;stop();update();}});
+    trouble=window.PHAEquipmentTrouble?.mount(host,troublePlayer())||null;
     if(meta.teaching?.roll_mm?.winder_now)host.querySelector('[data-eq="focus"]').add(new Option(t('권취 롤','Winding roll'),'winder'));
     try{
       await ensureEngine();const loaded=await load(definition);if(current!==token||!host?.isConnected){trimCache();return;}
-      if(asset?.model)engine.scene.remove(asset.model);asset=loaded;engine.scene.add(asset.model);viewer().fitShadows(engine,asset.model);
+      if(asset?.model)engine.scene.remove(asset.model);asset=loaded;engine.scene.add(asset.model);viewer().show(engine,asset.model,asset.setting);
       await viewer().warm(engine,asset.model);engine.governor.reset();if(current!==token||!host?.isConnected)return;
       trimCache();state.ready=true;
       // Real-scale rigs (32 mm twin screws, 80 mm feed rolls) need closer inspection than the teaching-scale lines.
-      [engine.controls.minZoom,engine.controls.maxZoom]=meta.zoom||[.7,6];
+      engine.framing.zoom=meta.zoom||[.7,6];
       host.querySelector('.motion-viewport').appendChild(engine.renderer.domElement);host.querySelector('.motion-viewport').hidden=false;host.querySelector('.motion-poster').hidden=true;host.querySelector('.motion-load').hidden=true;host.dataset.motionState='ready';
       engine.renderer.domElement.setAttribute('aria-label',t('설비 부품과 수지 이동을 보여주는 조작 가능한 3D 모델','Interactive 3D equipment model showing mechanisms and polymer movement'));
       host.querySelectorAll('button,input,select').forEach(element=>element.disabled=false);
@@ -411,7 +427,7 @@
         }
         resetView(key);
       };
-      host.querySelector('[data-eq="manual"]').onclick=()=>{leaveStudy();state.playing=false;stop();if(state.mode==='manual'){state.mode='cycle';paint();update();}else{state.mode='manual';resetManual();host.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});}};
+      host.querySelector('[data-eq="manual"]').onclick=()=>{trouble?.close();leaveStudy();state.playing=false;stop();if(state.mode==='manual'){state.mode='cycle';paint();update();}else{state.mode='manual';resetManual();host.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});}};
       host.querySelector('[data-eq="reset"]').onclick=resetManual;
       host.querySelectorAll('[data-eq-axis]').forEach(input=>input.oninput=event=>{
         const control=meta.controls.find(c=>c.key===input.dataset.eqAxis),value=Number(event.target.value);
@@ -437,6 +453,7 @@
       }
       unwatch=viewer().watch(host,{onResize:resize,onVisible:visible=>{state.visible=visible;schedule();},threshold:.01});
       if(prior!==meta.id||!engine.camera.position.lengthSq())resetView(state.focus);resize();paint();update();refreshHeat();
+      trouble?.attach({THREE:engine.THREE,root:asset.model,meta,display:asset.setting.display});
     }catch(error){if(current===token){state.error=String(error);fallback();}}
   }
   function syncSurface(){
@@ -457,7 +474,7 @@
   if(['localhost','127.0.0.1'].includes(location.hostname))window.__phaEquipmentTest=()=>({
     ...window.PHAEquipmentMotion.getState(),cached:[...cache.keys()],groups:asset?Object.fromEntries([...asset.groups].map(([key,group])=>[key,{duration:group.duration,tracks:group.tracks}])):{},
     nodes:asset?Object.fromEntries(Object.entries(asset.members).map(([group,nodes])=>[group,nodes.map(node=>({name:node.name,position:node.position.toArray(),world:node.getWorldPosition(new engine.THREE.Vector3()).toArray(),rotation:node.quaternion.toArray(),scale:node.scale.toArray(),visible:node.visible,morph:node.morphTargetInfluences||null}))])):{},
-    camera:engine?{zoom:engine.camera.zoom,target:engine.controls.target.toArray()}:null,
+    camera:engine?{zoom:viewer().zoomOf(engine),target:engine.controls.target.toArray()}:null,
     quality:engine?{level:engine.governor.level,cost:engine.governor.cost}:null,
     heat:{on:!!state?.heatOn,zones:asset?.heat?Object.fromEntries(asset.heat.keys.map(key=>{const mesh=asset.model.getObjectByName('PHAHeat_'+key);return [key,mesh?{visible:mesh.visible,color:'#'+mesh.material.color.getHexString(),hatched:!!mesh.material.map,outline:!!mesh.children[0]?.visible,parent:mesh.parent?.name}:null];})):null},
     chart:chart?{now:[...document.querySelectorAll('.tabpage.active .cycle-bar.is-now title')].map(el=>el.textContent)}:null,

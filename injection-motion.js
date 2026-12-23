@@ -4,8 +4,9 @@
   'use strict';
   const viewer=()=>window.PHAMachineViewer;
   // Shares the service worker's precached asset version (sw.js ASSET_V).
-  const VERSION='?v=38',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
+  const VERSION='?v=39',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
   // Timing, strokes, part path and views come from the GLB (MachineControls.pha_machine).
+  const ZOOM=[.8,4];
   let STARTS=[0,4,6,10],DURATION=14,meta=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const state={time:1.2,speed:1,playing:!reduced.matches,phase:0,ready:false,visible:false,frames:0,mode:'cycle',focus:'all'};
@@ -13,7 +14,7 @@
   const manual={screw:100,rotation:0,mold:0,ejector:0,fill:0,released:false,fall:0,releaseAt:null,flow:''};
   const target={screw:100,rotation:0,mold:0,ejector:0};
   let host=null,locale='ko',onStage=()=>{},runtime=null,loading=null,token=0,raf=0,lastTick=0,failed=false;
-  let unwatch=null,studyPanel=null,pendingPaint=0,chart=null;
+  let unwatch=null,studyPanel=null,pendingPaint=0,chart=null,trouble=null;
   const t=(ko,en)=>locale==='en'?en:ko;
   // Steady cycle: stages are not time-ordered (dosing for the next shot overlaps cooling).
   const phaseAt=time=>{
@@ -59,7 +60,7 @@
 
   function cancel(){if(raf)cancelAnimationFrame(raf);raf=0;lastTick=0;}
   function movingManual(){return state.mode==='manual'&&(axes.some(key=>Math.abs(manual[key]-target[key])>.001)||(manual.released&&manual.fall<1));}
-  function canRun(){return !!(runtime&&state.ready&&(state.playing||state.studyPlaying||movingManual())&&state.visible&&host?.isConnected&&!host.classList.contains('is-study-photo')&&document.visibilityState==='visible');}
+  function canRun(){return !!(runtime&&state.ready&&(state.playing||state.studyPlaying||movingManual()||trouble?.moving())&&state.visible&&host?.isConnected&&!host.classList.contains('is-study-photo')&&document.visibilityState==='visible');}
   function canJog(axis){
     if(axis==='ejector')return manual.mold>=99.99&&target.mold>=99.99;
     if(axis==='mold')return manual.ejector<.01&&target.ejector<.01;
@@ -119,7 +120,7 @@
   }
   function paint(frameTime){
     if(!runtime||!host?.isConnected)return;
-    pose();runtime.governor.render(runtime.camera,frameTime||performance.now(),!!frameTime);
+    pose();trouble?.frame();runtime.governor.render(runtime.camera,frameTime||performance.now(),!!frameTime);
     state.frames++;
   }
   // Orbit drags fire many change events; draw at most once per animation frame.
@@ -162,7 +163,7 @@
   }
   function leaveStudy(){if(state.mode==='study'){stopStudy();leaveManual();}}
   function startStudy(drive){
-    stopStudy();state.playing=false;prepareShot();state.mode='study';state.study={...drive,elapsed:0};state.studyPlaying=drive.type==='travel'||drive.rpm>0;
+    trouble?.close();stopStudy();state.playing=false;prepareShot();state.mode='study';state.study={...drive,elapsed:0};state.studyPlaying=drive.type==='travel'||drive.rpm>0;
     advanceStudy(0);update();focusView('screw');schedule();
   }
   function advanceStudy(dt){
@@ -179,7 +180,7 @@
     raf=0;
     if(!canRun()){lastTick=0;return;}
     runtime.governor.observe(now);
-    if(lastTick){const dt=Math.min((now-lastTick)/1000,.1);if(state.mode==='study')advanceStudy(dt);else if(state.mode==='manual')stepManual(dt);else state.time=(state.time+dt*state.speed)%DURATION;}
+    if(lastTick){const dt=Math.min((now-lastTick)/1000,.1);if(state.mode==='study')advanceStudy(dt);else if(state.mode==='manual')stepManual(dt);else if(state.playing)state.time=(state.time+dt*state.speed)%DURATION;trouble?.advance(dt,state.playing?state.speed:0);}
     // Time and pose follow the wall clock every tick; only drawing is skipped while the governor
     // protects input handling.
     lastTick=now;if(runtime.governor.due(now)){paint(now);update();}else if(host?.isConnected)pose();
@@ -197,16 +198,14 @@
     Object.assign(target,{screw:100,rotation:0,mold:0,ejector:0});cancel();paint();update();
   }
   function toggleManual(){
-    state.playing=false;cancel();
+    trouble?.close();state.playing=false;cancel();
     if(state.mode==='manual'){leaveManual();paint();update();}
     else{state.mode='manual';prepareShot();}
   }
   function resetView(front=false){
     if(!runtime)return;
     const view=meta.view;
-    runtime.camera.position.set(...(front?view.side_position:view.position));
-    runtime.camera.zoom=1;runtime.camera.updateProjectionMatrix();
-    runtime.controls.target.set(...view.target);runtime.controls.update();paint();
+    viewer().aim(runtime,{target:view.target,position:front?view.side_position:view.position});paint();
     state.focus='all';const selector=host?.querySelector('[data-motion="focus"]');if(selector)selector.value='all';
   }
   function focusView(kind){
@@ -215,10 +214,7 @@
     if(!focus){resetView();return;}
     // A close-up may carry its own camera position; otherwise reuse the overview direction.
     const view=meta.view,direction=view.position.map((v,i)=>v-view.target[i]);
-    runtime.controls.target.set(...focus.target);
-    runtime.camera.position.set(...(focus.position||focus.target.map((v,i)=>v+direction[i])));
-    runtime.camera.zoom=focus.zoom;runtime.camera.updateProjectionMatrix();
-    runtime.controls.update();state.focus=kind;host.querySelector('[data-motion="focus"]').value=kind;paint();
+    viewer().aim(runtime,{target:focus.target,position:focus.position||focus.target.map((v,i)=>v+direction[i]),zoom:focus.zoom});state.focus=kind;host.querySelector('[data-motion="focus"]').value=kind;paint();
   }
   function resize(){
     if(!runtime||!host?.isConnected)return;
@@ -228,12 +224,28 @@
     const height=Math.round(compact?Math.min(width*.55,220):width*(width<480?.66:.50));
     viewport.style.height=height+'px';
     runtime.renderer.setSize(width,height,false);
-    viewer().frameOrtho(runtime.camera,width,height,meta.view.span);paint();
+    viewer().fitFrame(runtime,width,height,meta.view.span);paint();
     const cycleHost=host.querySelector('.cycle-host');
     if(chart&&cycleHost?.clientWidth){chart.render(cycleHost.clientWidth);chart.setTime(state.time);}
   }
+  /* What the trouble examples (equipment-trouble.js) may do with this player: hold the cycle where the moulded part
+     can be seen, look closely at it and redraw. */
+  function troublePlayer(){
+    let resume=false;
+    return {
+      kind:'injection',locale,playing:()=>state.playing&&state.mode==='cycle',
+      zones:()=>meta?.heat?heatZones().filter((zone,i,all)=>all.findIndex(other=>other.field===zone.field)===i).map(zone=>({label:zone.label[locale==='en'?1:0],value:String(document.getElementById('f_'+zone.field)?.value??'').trim()||null})):[],
+      enter(){resume=state.playing;leaveStudy();if(state.mode==='manual')leaveManual();if(state.ready)studyPanel?.showModel();},
+      leave(){if(!runtime)return;state.playing=resume;viewer().zoomRange(runtime,ZOOM);focusView(state.focus);update();schedule();},
+      cue(item){
+        const [a,b]=meta.steps.find(row=>row[4]==='ejector');state.time=a+(b-a)*.92;state.playing=false;
+        viewer().zoomRange(runtime,[ZOOM[0],24]);viewer().aim(runtime,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
+      },
+      redraw(){if(runtime&&state.ready){paint();schedule();}}
+    };
+  }
   async function create(){
-    const stage=await viewer().createStage({onContextLost:()=>fallback(),zoom:[.8,4]});
+    const stage=await viewer().createStage({onContextLost:()=>fallback(),zoom:ZOOM});
     try{
       stage.controls.addEventListener('change',()=>{if(!canRun())paintSoon();});
       const gltf=await stage.loader.loadAsync(MODEL);
@@ -241,7 +253,7 @@
       meta=viewer().prepareModel(gltf.scene);
       if(meta?.schema!=='pha-machine-v1')throw new Error('Missing machine metadata');
       STARTS=meta.stage_starts;DURATION=meta.cycle_seconds;
-      stage.scene.add(gltf.scene);viewer().fitShadows(stage,gltf.scene);
+      const setting=viewer().settle(stage,gltf.scene);stage.scene.add(gltf.scene);viewer().show(stage,gltf.scene,setting);
       // Clamp-unit tracks sample the mold sweep in manual mode; every other group follows the cycle.
       const groups=viewer().groupClips(stage.THREE,gltf.scene,gltf.animations,'machine');
       const nodes=Object.fromEntries(['ScrewSlide','ScrewSpin','MovingMold','Ejector','MoldedPart','PartFill','RunnerFill','MeltReservoir','Crosshead'].map(name=>[name,gltf.scene.getObjectByName(name)]));
@@ -250,7 +262,7 @@
       const governor=viewer().createGovernor(stage,{onQualityChange:()=>resize()});
       const heatOverlay=meta.heat?viewer().createHeatOverlay(stage,gltf.scene,meta.heat.zones):null;
       await viewer().warm(stage,gltf.scene);
-      runtime={...stage,groups,governor,heat:heatOverlay,model:gltf.scene,nodes,particles};
+      runtime=Object.assign(stage,{groups,governor,setting,heat:heatOverlay,model:gltf.scene,nodes,particles});
       resetView();state.ready=true;
     }catch(error){stage.renderer.dispose();throw error;}
   }
@@ -264,10 +276,10 @@
     const poster=host.querySelector('.motion-poster');if(poster)poster.hidden=false;
     host.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
     state.studyPlaying=false;
-    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();
+    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();trouble?.enable();
   }
   function detach(){
-    token++;stopStudy();cancel();state.visible=false;
+    token++;stopStudy();cancel();trouble?.dispose();trouble=null;state.visible=false;
     runtime?.renderer.domElement.remove();
     if(window.phaSyncMachineOverlay)window.phaSyncMachineOverlay();else document.body.classList.remove('pha-machine-manual');
     unwatch?.();unwatch=null;host=null;onStage=()=>{};chart=null;
@@ -290,6 +302,7 @@
     host.querySelector('[data-motion="speed"]').value=String(state.speed);
     host.querySelector('[data-motion="focus"]').value=state.focus;
     studyPanel=window.PHAEquipmentStudy?.mount(host,{kind:'injection',locale,start:startStudy,stop:stopStudy,pause:()=>{state.playing=false;cancel();update();}});
+    trouble=window.PHAEquipmentTrouble?.mount(host,troublePlayer())||null;
     if(failed){fallback();return;}
     try{
       if(!loading)loading=create();await loading;
@@ -328,6 +341,7 @@
       host.querySelectorAll('[data-motion-stage]').forEach(button=>button.onclick=()=>seekStage(Number(button.dataset.motionStage)));
       unwatch=viewer().watch(host,{onResize:resize,onVisible:visible=>{state.visible=visible;schedule();}});
       resize();update();refreshHeat();
+      trouble?.attach({THREE:runtime.THREE,root:runtime.model,meta,display:runtime.setting.display,closedMold:0});
     }catch(error){if(current===token)fallback();}
   }
   document.addEventListener('visibilitychange',schedule);
@@ -355,7 +369,7 @@
     const world=name=>{const n=runtime?.model.getObjectByName(name);return n?n.getWorldPosition(new runtime.THREE.Vector3()).toArray():null;};
     const tip=(name,length)=>{const n=runtime?.model.getObjectByName(name);return n?n.localToWorld(new runtime.THREE.Vector3(length,0,0)).toArray():null;};
     return {
-      ...state,manual:{...manual},target:{...target},meta,camera:runtime?{zoom:runtime.camera.zoom,target:runtime.controls.target.toArray()}:null,
+      ...state,manual:{...manual},target:{...target},meta,camera:runtime?{zoom:viewer().zoomOf(runtime),target:runtime.controls.target.toArray()}:null,
       clips:runtime?[...runtime.groups].map(([name,group])=>({name,duration:group.duration,tracks:group.tracks})):[],
       quality:runtime?{level:runtime.governor.level,cost:runtime.governor.cost}:null,
       heat:{on:heat.on,order:heat.order,zones:runtime?.heat?Object.fromEntries(runtime.heat.keys.map(key=>{const mesh=runtime.model.getObjectByName('PHAHeat_'+key);return [key,mesh?{visible:mesh.visible,color:'#'+mesh.material.color.getHexString(),hatched:!!mesh.material.map,outline:!!mesh.children[0]?.visible,parent:mesh.parent?.name}:null];})):null},

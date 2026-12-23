@@ -1,7 +1,7 @@
 /* Symptom imagery and explanation, connected to the reviewed KB by stable ID. */
 (() => {
   'use strict';
-  const VERSION='?v=38',data=window.PHATroubleVisualData;
+  const VERSION='?v=39',data=window.PHATroubleVisualData;
   if(!data?.entries?.length)return;
   const entries=new Map(data.entries.map(entry=>[entry.kb_id,entry]));
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +24,7 @@
   function modelPoster(){return current.ventModel?window.PHAVentGuide.poster(current.ventConfig):(current.context?contextPoster():poster(current.normal));}
   function modelCaption(){return current.ventModel?window.PHAVentGuideData.configurations.find(c=>c.id===current.ventConfig).summary[locale()]:(current.context?txt('기존 Blender 설비의 설명용 동작입니다. 실제 운전값 조작은 원래 설비 화면에서 수행합니다.','Educational motion of the existing Blender equipment. Use the original equipment screen for its operating-value controls.'):local(selected(),'caption'));}
   function contextModel(){const kind=current.entry.equipment;return kind==='injection'?'assets/equipment/injection-motion.glb':window.PHAEquipmentModels?.[kind]?.model;}
-  function contextPoster(){return 'assets/equipment/unreal/'+current.entry.equipment+'.webp';}
+  function contextPoster(){return 'assets/equipment/render/'+current.entry.equipment+'.webp';}
   function compatible(){const item=kbItem(current.entry.kb_id);return !!item&&item.review_version===(current.entry.kb_review_version||data.kb_review_version)&&signature(item)===current.entry.kb_signature;}
   function guideCompatible(){return hasGuide()&&compatible()&&kbItem(current.entry.kb_id).review_version===window.PHAVentGuideData.review_version;}
   function guidePanel(){return guideCompatible()?window.PHAVentGuide.render(locale(),current.ventConfig,current.ventSymptom):`<p class="ts-visual-mismatch" role="status">${txt('벤트 가이드와 점검 자료의 검토 버전이 다릅니다. 최신 자료가 함께 로드된 뒤 확인하세요.','The vent guide and reviewed checks do not match. Load the current resources together before using this guide.')}</p>`;}

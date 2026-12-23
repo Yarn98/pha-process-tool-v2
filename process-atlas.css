@@ -44,6 +44,63 @@
 #gradeCompare{margin:12px 0 18px;border:1px solid #c9c6bd;background:#f2f1ed;color:#1f2120;padding:12px}#gradeCompare[hidden]{display:none}.grade-compare-head h3{margin:0 0 4px;font-size:15px}.grade-compare-head p{margin:0 0 8px!important;font-size:12px!important;color:var(--muted)!important}.grade-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#55605c;margin:0 0 10px}.grade-legend span{display:inline-flex;align-items:center;gap:6px}.grade-legend i{display:inline-block}.grade-legend .dot{width:10px;height:10px;border-radius:50%;background:#7d8784}.grade-legend .dot.approx{width:7px;height:7px;background:#f2f1ed;border:2px solid #7d8784}.grade-legend .interval{width:18px;height:5px;border-radius:3px;background:#7d8784}.grade-legend .bound{width:18px;height:10px;border-right:2px solid #7d8784;background:linear-gradient(#7d8784,#7d8784) center/100% 2px no-repeat}.grade-legend .envelope{width:18px;height:10px;background:#dcdad3}.grade-figure{margin:0 0 12px}.grade-figure figcaption{font-size:12px;font-weight:600;margin:0 0 4px}.grade-chart{display:block;max-width:100%;height:auto;font-family:var(--mono),monospace;background:#faf9f6;border:1px solid #d7d4cc}.grade-chart .grid{stroke:#e2dfd8}.grade-chart .axis{font-size:10px;fill:#6b726f}.grade-chart .name,.grade-chart .value{font-size:11px;fill:#55605c}.grade-chart .dot{fill:#7d8784}.grade-chart .dot.approx{fill:#faf9f6;stroke:#7d8784;stroke-width:2}.grade-chart .interval{stroke:#7d8784;stroke-width:6;stroke-linecap:round}.grade-chart .bound,.grade-chart .bound-end{stroke:#7d8784;stroke-width:2;fill:none}.grade-chart .envelope{fill:#e6e4de}.grade-chart .stage{stroke:#7d8784;stroke-width:2.2}.grade-row.is-selected .name,.grade-row.is-selected .value{fill:#1f2120;font-weight:700}.grade-row.is-selected .dot{fill:#1f2120}.grade-row.is-selected .dot.approx{fill:#faf9f6;stroke:#1f2120}.grade-row.is-selected .interval,.grade-row.is-selected .bound,.grade-row.is-selected .bound-end,.grade-row.is-selected .stage{stroke:#1f2120}.grade-row.is-selected .envelope{fill:#cfccc4}.grade-note{font-size:11px!important;line-height:1.6!important;color:var(--muted)!important;margin:4px 0 6px!important}.grade-sources{font-size:12px}.grade-sources ul{margin:6px 0 0;padding-left:18px}
 .motion-axis.is-next>span{font-weight:600;color:var(--accent)}
 
+/* Trouble examples: what is wrong on the left, the levers that put it right on the right. */
+.motion-trouble{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0 16px;margin:0 0 14px;font-family:var(--korean);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.motion-trouble[hidden]{display:none}
+.motion-trouble p{margin:0;font-size:13px;line-height:1.6}
+.motion-trouble h4{margin:14px 0 4px;font:600 13px/1.5 var(--korean);letter-spacing:0;text-transform:none}
+.motion-trouble button{min-height:44px;padding:8px 12px!important;border:1px solid var(--rule-strong)!important;background:var(--paper)!important;color:var(--ink)!important;font:500 13px/1.35 var(--korean)!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
+.motion-trouble button:disabled{opacity:.5;cursor:default}
+.motion-trouble :is(button,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trouble-head strong{font-size:15px}
+.trouble-head p{color:var(--muted)}
+.trouble-picks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.motion-trouble .trouble-picks button[aria-pressed=true]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--paper)!important}
+.motion-trouble .trouble-state{padding:10px 12px;border-inline-start:4px solid var(--err);background:var(--paper-2);min-height:3.4em}
+.motion-trouble .trouble-state[data-tone=easing]{border-inline-start-color:#c77f0a}
+.motion-trouble .trouble-state[data-tone=stable]{border-inline-start-color:var(--accent)}
+.trouble-state b{display:inline-block;margin-inline-end:6px}
+.trouble-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 26px}
+.trouble-read ul{margin:0;padding-inline-start:18px;font-size:13px;line-height:1.6}
+.trouble-read li+li{margin-top:4px}
+.motion-trouble .trouble-assume{margin-top:12px;padding:8px 10px;background:var(--paper-2)}
+.trouble-photo{margin:12px 0 0}
+.trouble-photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border:1px solid var(--rule)}
+.trouble-photo figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.trouble-levers{list-style:none;margin:0;padding:0}
+.trouble-lever{padding:10px 0 12px 12px;border-inline-start:3px solid transparent;border-bottom:1px solid var(--rule)}
+.trouble-lever.is-next{border-inline-start-color:var(--accent);background:var(--paper-2)}
+.trouble-lever.is-wrong{border-inline-start-color:var(--err)}
+.trouble-lever-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;line-height:1.5}
+.trouble-lever-head span{color:var(--muted)}
+.trouble-lever-head em{font-style:normal;font-weight:600;color:var(--accent)}
+.trouble-switch{display:flex;margin:6px 0}
+.motion-trouble .trouble-switch button{flex:1;max-width:150px;min-width:0}
+.motion-trouble .trouble-switch button+button{border-inline-start:0!important}
+.motion-trouble .trouble-switch button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.motion-trouble .trouble-watch{color:var(--muted);margin-top:2px}
+.trouble-tools,.trouble-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-top:12px}
+.motion-trouble .trouble-tools [data-trouble=next]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--paper)!important}
+.motion-trouble .trouble-stop{margin-top:14px;padding:10px 12px;border:1px solid var(--err)}
+.trouble-stop b{color:var(--err);margin-inline-end:4px}
+.trouble-foot details{flex:1 1 260px;font-size:13px}
+.trouble-foot summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent)}
+.trouble-foot details p{margin-bottom:8px;font-size:12px}
+.motion-toolbar button[data-trouble][aria-pressed=true]{border-color:var(--accent)!important;color:var(--accent)!important}
+.is-study-open>.motion-trouble,.is-manual>.motion-trouble{grid-column:1/-1}
+.ts-examples{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media(max-width:760px){
+  .trouble-body{grid-template-columns:minmax(0,1fr)}
+  .trouble-act{order:-1}
+  .motion-trouble .trouble-switch button{max-width:none}
+  /* The product stays in sight while its levers are moved. */
+  :is(.equipment-motion,.injection-motion):has(>.motion-trouble:not([hidden])):not(.is-study-photo)>.motion-viewport{position:sticky;top:0;z-index:5;box-shadow:0 4px 0 var(--paper)}
+  .motion-trouble button{scroll-margin-top:260px}
+}
+@media(max-width:760px) and (max-height:520px){
+  :is(.equipment-motion,.injection-motion):has(>.motion-trouble:not([hidden]))>.motion-viewport{position:static!important}
+}
+
 /* Keep checkpoints next to the model. Changing the selected station never moves the buttons. */
 #processAtlas,.injection-motion,.motion-viewport,.atlas-step{scroll-margin-top:64px}
 .atlas-heading{margin-bottom:10px}

@@ -1,7 +1,8 @@
 /* Shared three.js stage for the Blender equipment players (window.PHAMachineViewer).
-   Owns what every machine view needs: renderer, studio lighting and contact shadows,
-   GLB loading with machine metadata, motion-group animation clips, orthographic
-   framing, visibility/resize observation and disposal. Players keep their own UI. */
+   Owns what every machine view needs: renderer, factory surroundings and shadows,
+   GLB loading with machine metadata, motion-group animation clips, camera framing,
+   visibility/resize observation and disposal. Players keep their own UI. The look of
+   surfaces, floor and final image lives in machine-surfaces.js. */
 (function(){
   'use strict';
   const VENDOR='./vendor/three-0.185.1/';
@@ -11,7 +12,8 @@
       .then(([THREE,{GLTFLoader},{OrbitControls}])=>({THREE,GLTFLoader,OrbitControls}));
     return imports;
   }
-  // Soft studio reflections without an HDR download: a dim room with emissive softboxes.
+  const surfaces=()=>window.PHAMachineSurfaces;
+  // Reflections when the hall assets cannot be loaded: a dim room with emissive softboxes.
   function studioEnvironment(THREE,renderer){
     const room=new THREE.Scene(),panel=(w,h,position,rotation,intensity)=>{
       const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
@@ -26,35 +28,44 @@
     generator.dispose();room.traverse(node=>{node.geometry?.dispose();node.material?.dispose();});
     return texture;
   }
-  /* One WebGL stage per player. options: exposure, environment, onContextLost, zoom:[min,max], polar:[min,max],
-     ground (adds a shadow-catching floor for models that do not carry their own). */
+  // Long enough to keep a 7 m line from bulging, short enough to read as a photograph taken in the hall.
+  const FOV=30;
+  /* One WebGL stage per player. options: exposure, onContextLost, zoom:[min,max], polar:[min,max]. The machine stands
+     in the rendered factory hall; without its assets (offline, blocked) the plain studio keeps the model usable. */
   async function createStage(options={}){
     const {THREE,GLTFLoader,OrbitControls}=await modules();
-    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
     try{
       renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-      renderer.setClearColor(0xebe7dc);renderer.outputColorSpace=THREE.SRGBColorSpace;
-      renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=options.exposure??1.05;
-      renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-      const scene=new THREE.Scene();
-      scene.environment=studioEnvironment(THREE,renderer);scene.environmentIntensity=options.environment??.9;
-      scene.add(new THREE.HemisphereLight(0xfff7e8,0x7a837a,options.hemisphere??.6));
-      const key=new THREE.DirectionalLight(0xfff6e7,options.key??2.2);key.position.set(-2.5,7,5);
-      key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.normalBias=.02;
-      Object.assign(key.shadow.camera,{left:-4.5,right:4.5,top:3.5,bottom:-3.5,near:.5,far:20});
-      scene.add(key,key.target);
-      let ground=null;
-      if(options.ground){
+      renderer.setClearColor(0xdedcd4);renderer.outputColorSpace=THREE.SRGBColorSpace;
+      renderer.toneMapping=surfaces()?.film(THREE)??THREE.AgXToneMapping;renderer.toneMappingExposure=options.exposure??1.4;
+      renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+      const scene=new THREE.Scene(),software=!!surfaces()?.isSoftware(renderer);
+      let studio=null,finish=null,hall=null,ground;
+      try{studio=await surfaces().load(THREE);}
+      catch(error){console.warn('Factory surroundings unavailable. Showing the plain studio.',error?.message);}
+      if(studio){
+        const generator=new THREE.PMREMGenerator(renderer);scene.environment=generator.fromEquirectangular(studio.light).texture;generator.dispose();
+        scene.environmentIntensity=1.25;
+        hall=surfaces().createHall(THREE,studio);ground=surfaces().createFloor(THREE,studio);scene.add(hall,ground);
+        if(!software)finish=surfaces().createFinish(THREE,renderer);
+      }else{
+        scene.environment=studioEnvironment(THREE,renderer);scene.environmentIntensity=.9;
         ground=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShadowMaterial({opacity:.16}));
         ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.name='PHAStageGround';scene.add(ground);
       }
-      const camera=new THREE.OrthographicCamera(-3.6,3.6,1.8,-1.8,.01,150);
+      // The high bays above the aisle: one shadow-casting key, the hall image supplies the rest.
+      const key=new THREE.DirectionalLight(0xfff3e2,studio?2.1:2.2);
+      key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0003;key.shadow.normalBias=.018;key.shadow.radius=5;
+      scene.add(key,key.target);
+      const camera=new THREE.PerspectiveCamera(FOV,2,.05,80);
       const controls=new OrbitControls(camera,renderer.domElement);
-      const [minZoom,maxZoom]=options.zoom||[.8,4],[minPolar,maxPolar]=options.polar||[.30,Math.PI/2.05];
-      Object.assign(controls,{enablePan:false,enableZoom:true,enableDamping:false,minZoom,maxZoom,minPolarAngle:minPolar,maxPolarAngle:maxPolar});
+      const [minPolar,maxPolar]=options.polar||[.30,Math.PI/2.05];
+      Object.assign(controls,{enablePan:false,enableZoom:true,enableDamping:false,minPolarAngle:minPolar,maxPolarAngle:maxPolar});
       renderer.domElement.setAttribute('role','img');
       renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();options.onContextLost?.();});
-      return {THREE,renderer,scene,camera,controls,keyLight:key,ground,loader:new GLTFLoader()};
+      return {THREE,renderer,scene,camera,controls,keyLight:key,ground,hall,studio,finish,software,loader:new GLTFLoader(),
+        framing:{base:10,zoom:options.zoom||[.8,4]}};
     }catch(error){renderer.dispose();throw error;}
   }
   // Shadow flags and the Blender metadata contract (MachineControls.pha_machine) of a loaded GLB.
@@ -65,16 +76,33 @@
     // A malformed authored rig should reach the player's fallback with its parse error.
     return JSON.parse(raw);
   }
-  // Fit the shadow frustum (and optional ground) to whatever model is on stage.
-  function fitShadows(stage,root){
-    const {THREE,keyLight,ground}=stage,box=new THREE.Box3().setFromObject(root);
-    if(box.isEmpty())return;
-    const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),reach=Math.max(size.x,size.z)*.62+.5;
+  /* Place a newly loaded model on the stage: surface detail, shadow frustum, floor and hall around its footprint.
+     Returns the model's own stage data; show() it again when a cached model comes back. */
+  function settle(stage,root){
+    const {THREE}=stage,box=new THREE.Box3();
+    root.updateMatrixWorld(true);
+    root.traverse(node=>{if(node.isMesh&&!/^(Floor|PHAHeat)/.test(node.name))box.expandByObject(node);});
+    const display=stage.studio?surfaces().dress(THREE,root,stage.studio):null;
+    // Signs and name plates are one shared label image: without it they would be blank stickers.
+    if(!stage.studio)root.traverse(node=>{if(node.isMesh&&/^Decal/.test(node.material.name))node.visible=false;});
+    return {box,display,contact:null};
+  }
+  function show(stage,root,setting){
+    const {THREE,keyLight,ground,hall,studio}=stage,{box}=setting;if(box.isEmpty())return;
+    const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),reach=Math.max(size.x,size.z,size.y)*.58+.5;
     keyLight.target.position.copy(center);
-    keyLight.position.copy(center).add(new THREE.Vector3(-.3,1,.62).normalize().multiplyScalar(reach*2.2));
-    Object.assign(keyLight.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach,near:.1,far:reach*4.5});
+    keyLight.position.copy(center).add(new THREE.Vector3(-.42,1,.52).normalize().multiplyScalar(reach*2.4));
+    Object.assign(keyLight.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach,near:.1,far:reach*5});
     keyLight.shadow.camera.updateProjectionMatrix();keyLight.target.updateMatrixWorld();
-    if(ground){ground.position.set(center.x,box.min.y-.002,center.z);ground.scale.set(size.x*1.6+2,size.z*2.4+2,1);}
+    const floorY=Math.min(0,box.min.y);
+    if(!studio){ground.position.set(center.x,box.min.y-.002,center.z);ground.scale.set(size.x*1.6+2,size.z*2.4+2,1);return;}
+    const half=new THREE.Vector2(size.x/2,size.z/2),uniforms=ground.userData.uniforms;
+    setting.contact||=surfaces().contactShadow(THREE,stage.renderer,root,center,half);
+    uniforms.phaContact.value=setting.contact.texture;uniforms.phaBox.value.set(center.x,center.z,half.x,half.y);
+    // Fade out well before the panorama's own walls and walkway begin.
+    uniforms.phaFade.value.set(1.4,Math.max(2.6,Math.min(5,10-half.x)));
+    ground.position.set(center.x,floorY-.002,center.z);ground.scale.set(size.x+11,size.z+11,1);
+    hall.position.set(center.x,floorY-.002,center.z);
   }
   /* Regroup every track of every clip by the nearest ancestor's userData.motion_group.
      Blender exports one clip per animated object; groups let one mechanism be posed alone.
@@ -94,11 +122,26 @@
     }
     return groups;
   }
-  // Orthographic frustum that shows at least spanX wide and spanY tall, padded by `pad`.
-  function frameOrtho(camera,width,height,spanX,spanY=0,pad=1){
-    const ratio=width/height,vertical=Math.max(spanY,spanX/ratio)*pad;
-    Object.assign(camera,{left:-vertical*ratio/2,right:vertical*ratio/2,top:vertical/2,bottom:-vertical/2});
-    camera.updateProjectionMatrix();
+  /* Camera distance that shows at least spanX wide and spanY tall around the orbit target, padded by `pad`.
+     Zoom 1 is that distance and zoom n is n times closer, so views keep their framing when the viewport changes. */
+  const zoomOf=stage=>Math.round(1e6*stage.framing.base/Math.max(1e-6,stage.camera.position.distanceTo(stage.controls.target)))/1e6;
+  function fitFrame(stage,width,height,spanX,spanY=0,pad=1){
+    const {camera,controls,framing}=stage,ratio=width/height,zoom=zoomOf(stage);
+    camera.aspect=ratio;camera.updateProjectionMatrix();
+    framing.base=Math.max(spanY,spanX/ratio)*pad/(2*Math.tan(FOV*Math.PI/360));
+    controls.minDistance=framing.base/framing.zoom[1];controls.maxDistance=framing.base/framing.zoom[0];
+    if(camera.position.distanceToSquared(controls.target)>0)aim(stage,{zoom});
+  }
+  // Limits of the zoom, e.g. wider while a small defect is inspected.
+  function zoomRange(stage,range){
+    const {controls,framing}=stage;framing.zoom=range;controls.minDistance=framing.base/range[1];controls.maxDistance=framing.base/range[0];controls.update();
+  }
+  // Look at `target` from the direction of `position`; omitted parts keep the current view.
+  function aim(stage,{target,position,zoom=1}){
+    const {THREE,camera,controls,framing}=stage,centre=target?new THREE.Vector3(...target):controls.target.clone();
+    const direction=(position?new THREE.Vector3(...position):camera.position.clone()).sub(centre).normalize();
+    controls.target.copy(centre);camera.position.copy(centre).addScaledVector(direction,framing.base/zoom);
+    controls.update();
   }
   // Resize + visibility observation for a player host; returns a disconnect function.
   function watch(host,{onResize,onVisible,threshold=.02}){
@@ -115,15 +158,19 @@
     const geometries=new Set();root.traverse(node=>{if(node.geometry)geometries.add(node.geometry);});
     geometries.forEach(item=>item.dispose());materialsOf(root).forEach(item=>item.dispose());
   }
+  function drawStage(stage,camera){
+    if(stage.finish&&stage.governor?.finished!==false)stage.finish.render(stage.scene,camera,camera.position.distanceTo(stage.controls.target));
+    else stage.renderer.render(stage.scene,camera);
+  }
   /* Frame-cost governor. On software-rendered or weak GPUs the frame commit after a render can
      block the page for hundreds of milliseconds, freezing scrolling and clicks. The render call
      itself returns quickly, so the governor measures the real cost as the interval from a
      rendered frame to the next animation-frame tick (observe), ignoring the first frames after a
      model change (shader compilation). It steps quality down in proportion to that cost
-     (resolution, then shadows, then frame pacing) and, once pacing is active, waits at least
+     (resolution, then image pass, surface detail and shadows, then frame pacing) and, once pacing is active, waits at least
      twice the frame cost between playback frames so input always gets a turn. Playback time
      still follows the wall clock, so motion speed is unchanged. */
-  const QUALITY=[{shadows:true,dpr:1.5,pace:0},{shadows:true,dpr:1,pace:0},{shadows:false,dpr:1,pace:50},{shadows:false,dpr:.75,pace:120}];
+  const QUALITY=[{fine:true,shadows:true,dpr:1.5,pace:0},{fine:true,shadows:true,dpr:1,pace:0},{fine:false,shadows:false,dpr:1,pace:50},{fine:false,shadows:false,dpr:.75,pace:120}];
   const STEP_MS=[28,60,160],WARMUP_FRAMES=4;
   function createGovernor(stage,{onQualityChange}={}){
     const {renderer,scene}=stage,state={level:0,cost:0,rendered:-Infinity,measure:false,warmup:WARMUP_FRAMES,samples:0};
@@ -133,12 +180,15 @@
         renderer.shadowMap.enabled=quality.shadows;
         materialsOf(scene).forEach(mat=>{mat.needsUpdate=true;});
       }
-      renderer.setPixelRatio(Math.min(devicePixelRatio,quality.dpr));
+      renderer.setPixelRatio(Math.min(devicePixelRatio,quality.dpr));surfaces()?.setDetail(quality.fine);
       state.warmup=quality.shadows?state.warmup:2;   // material recompiles after a shadow toggle
       onQualityChange?.(level);
     }
+    // A software rasteriser starts at the affordable level instead of freezing the page while it is measured.
+    if(stage.software)apply(2);else surfaces()?.setDetail(true);
     return {
       get level(){return state.level;},
+      get finished(){return QUALITY[state.level].fine;},
       get cost(){return state.cost;},
       // Restart the warm-up window, e.g. after a new model enters the scene.
       reset(){state.warmup=WARMUP_FRAMES;state.measure=false;},
@@ -156,7 +206,7 @@
       due(now){const pace=QUALITY[state.level].pace;return !pace||now-state.rendered>=Math.max(pace,state.cost*2);},
       // `continuous` marks frames of an animation loop, whose next tick measures the frame cost.
       render(camera,now=performance.now(),continuous=false){
-        renderer.render(scene,camera);state.rendered=now;state.measure=continuous;
+        drawStage(stage,camera);state.rendered=now;state.measure=continuous;
       }
     };
   }
@@ -381,5 +431,5 @@
     }
     return {render,setTime,dispose(){container.textContent='';svg=null;heads=[];bars=[];stages=[];}};
   }
-  window.PHAMachineViewer={createStage,prepareModel,fitShadows,groupClips,frameOrtho,watch,disposeModel,createGovernor,warm,createHeatOverlay,heatGradient,heatReference,heatRows,heatScales,heatValues,renderHeatPanel,createCycleChart};
+  window.PHAMachineViewer={createStage,prepareModel,settle,show,groupClips,fitFrame,aim,zoomRange,zoomOf,watch,disposeModel,createGovernor,warm,createHeatOverlay,heatGradient,heatReference,heatRows,heatScales,heatValues,renderHeatPanel,createCycleChart};
 })();
