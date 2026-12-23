@@ -2,6 +2,8 @@
 
 PHA 가공의 **초기 시운전 참고 조건, 계산, 현장 기록**을 제공하는 정적 웹앱입니다. 그레이드·공정에 대응하는 제조사 원문과 사용자가 저장한 범위를 구분하며, 출처가 없는 조건은 비워 둡니다. 성형품의 실측 결과를 학습해 양품 생산을 보장하는 최적화 모델은 아닙니다.
 
+**2026-12-24 설비 3D 실사화와 트러블 예제** · 설비 8종을 실제 공장 배경, 도장·금속·주물 표면, 배관·모터·제어반까지 갖춘 모형으로 다시 만들었습니다. 설비 화면의 **트러블 예제**에서 결함 23가지를 3D로 보고, 조작을 하나씩 바꾸며 개선 방향을 확인합니다. [사용법과 근거](docs/EQUIPMENT_REALISM_TROUBLE_20261224.md)
+
 **2026-12-12 공정 작업 화면** · PC에서는 입력표와 설비 3D를 나란히 보고, 모바일에서는 첫 화면에서 바로 입력합니다. [PC](output/playwright/workspace/desktop-ko.png) · [모바일](output/playwright/workspace/mobile-ko.png) · [빠른 찾기](output/playwright/workspace/find-ko.png) · [화면별 검사 기록](output/playwright/workspace/report.json)
 
 **2026-12-12 설비 화면 업데이트** · 공정 조건에서 번호를 누르면 해당 부위를 확대합니다. 일반 압출은 단축 튜브 라인을 따라 설명하며 플라잉 톱의 왕복 주기와 회전 커터의 RPM을 구분합니다. [PC 화면](output/playwright/equipment-study/extrusion-saw-ko.png) · [모바일 화면](output/playwright/equipment-study/extrusion-saw-mobile-en.png) · [모형과 검증 범위](docs/EQUIPMENT_REVIEW_20261212.md)
@@ -58,6 +60,7 @@ npm run test:motion
 npm run test:equipment
 npm run test:kinematics
 npm run test:study
+npm run test:trouble
 npm run check:kb
 npm run check:ts-visuals
 npm run test:ts-visuals
@@ -87,7 +90,7 @@ npm run test:single
 
 | 화면 | 기능 | 해석 |
 |---|---|---|
-| 공정 조건 | 그레이드·6개 공정, 실제 비율 설비의 3D 동작·직접 조작, 사출 온도 지도·사이클 차트, HMI형 입력 화면(개요·온도·보압 프로파일) | 입력값은 실측이 아님. 제조사 원문 / 현장 수정 / 근거 미확인을 구분 |
+| 공정 조건 | 그레이드·6개 공정, 실제 비율 설비의 3D 동작·직접 조작, 설비별 트러블 예제와 조작 방향, 사출 온도 지도·사이클 차트, HMI형 입력 화면(개요·온도·보압 프로파일) | 입력값은 실측이 아님. 제조사 원문 / 현장 수정 / 근거 미확인을 구분 |
 | 트러블슈팅 | 공정별 증상 트리와 판단 흐름, 16개 한영 점검 항목, 25개 형상, 확대 이미지, 정상/단면/3D·설비 조작, 공정·증상 검색 | 검토 KB의 정지 기준 → 진단 → 조건부 조치 → 재검사 → 재발 검토 |
 | 이력·분석 | 조건 저장, JSON/CSV 교환, 트렌드 | 다른 그레이드·설비 기록의 단순 비교에 유의 |
 | 계산기 | 평균 체류시간, 평판 냉각, 필름 단층 두께 | 단위와 모델 가정 확인 |
@@ -138,8 +141,12 @@ S1000P, A1000P, CA1180P, CB0104A, CB0400A, CA1165A, CA1670P, CA1680P, CA1270P의
 | injection-motion.js | 사출기 GLB 재생·단계 이동·온도 지도·사이클 차트 |
 | hmi-panel.js / troubleshooting-tree.js / grade-compare.js | HMI형 입력 화면, 증상→조치 판단 흐름, 그레이드 비교 차트 |
 | equipment-motion.js / equipment-models.js | 나머지 7개 공정의 부품별 조작·동작 그룹·관찰 시점. 회전수·절단날·확대 범위·블로우 시퀀스는 설비 메타데이터에서 읽음 |
-| equipment-study.js / equipment-kinematics.js | 8종 설비의 Unreal/3D 전환, 단위가 명확한 계산과 선택 기구 동작 |
-| assets/equipment/unreal/ / scripts/unreal/ | 1600×900 WebP 8장·원본 해시, Blender→Unreal 렌더링·패키징 스크립트 |
+| equipment-study.js / equipment-kinematics.js | 8종 설비의 실사 렌더/3D 전환, 단위가 명확한 계산과 선택 기구 동작 |
+| equipment-trouble.js / -data.js / -fx.js | 트러블 예제 조작 패널, 23개 예제의 문구·조작 방향·시점, 3D 결함 표현 |
+| machine-surfaces.js | 표면 재질·공장 배경·후처리와 결함 표현용 셰이더 |
+| assets/equipment/render/ / scripts/pack_equipment_renders.py | 화면에 쓰는 1600×900 경로 추적 이미지 8장과 모델 일치 기록 |
+| assets/equipment/studio/ / scripts/create_studio_assets.py / scripts/create_surface_textures.py | 공장 배경·조명·표면 무늬·라벨과 제작 스크립트 |
+| output/unreal/web-stills/ / scripts/unreal/ | 이전 Unreal 이미지 8장(현재 화면에서는 사용하지 않음)과 렌더링 스크립트 |
 | pha-integration.js | 가이드 연결·재료 분류·TARS 읽기 |
 | custom.js / glossary.js / data/ | 물성·용어·트러블슈팅 원본 JSON |
 | troubleshooting-data.js / scripts/sync-troubleshooting.cjs | JSON에서 생성하는 동일한 오프라인 KB와 검사 |
@@ -197,7 +204,7 @@ blender --background --factory-startup --python-exit-code 1 --python tests/blend
 
 이력·배치·템플릿·물성은 브라우저 로컬 저장소에, 일부 사진은 IndexedDB와 별도 localStorage 갤러리에 저장합니다. 기기 간 자동 동기화되지 않습니다. JSON/CSV로 백업하세요. 업데이트를 위해 웹사이트 데이터를 지우면 현장 기록도 삭제될 수 있습니다.
 
-서비스워커는 HTML network-first, 버전 자산 precache를 사용합니다. v=37 / pha-cache-v37-equipment-study. 첫 정상 로드와 캐시 준비 후 로컬 자료·8개 기존 설비·16개 결함 모형 및 새 두 벤트 모형의 3D 조작·계산을 사용할 수 있습니다. 외부 TARS API와 CDN Chart.js는 오프라인에서 제한됩니다. file://보다 로컬 HTTP 실행을 권장합니다.
+서비스워커는 HTML network-first, 버전 자산 precache를 사용합니다. v=39 / pha-cache-v39-equipment. 첫 정상 로드와 캐시 준비 후 로컬 자료·8개 기존 설비·16개 결함 모형 및 새 두 벤트 모형의 3D 조작·계산을 사용할 수 있습니다. 외부 TARS API와 CDN Chart.js는 오프라인에서 제한됩니다. file://보다 로컬 HTTP 실행을 권장합니다.
 
 기존 체크리스트·시험 로그는 유지합니다. 의미가 바뀐 컴파운딩 체크 두 항목은 새 키를 사용하며, 이전 완료 표시는 과거 기록으로 남깁니다.
 

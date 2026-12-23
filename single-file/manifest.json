@@ -1,11 +1,11 @@
 {
   "format": 1,
   "artifact": "single-file/PHA-Process-Single.html",
-  "bytes": 71414721,
-  "sha256": "44799b41e7cf7551ad105a76d177bb498df206e30ef77e16829125162952051f",
-  "source_sha256": "48d3dd7749dde3942ea4493940ae331b73fc10b1e5aa0ad917b1769b07688374",
+  "bytes": 90437072,
+  "sha256": "4db4cb18ee32c089eeefc7b0e6d3408c6d7012aba69d51cf1770b3c2b514626e",
+  "source_sha256": "cb86f0f8109481c29f81d73ed080bb69800d935060baffa2cd78cddea7a43f7f",
   "hash_basis": "SHA-256 of UTF-8 text normalized to LF; binary bytes unchanged. Artifact bytes and hash use LF.",
-  "embedded_assets": 157,
+  "embedded_assets": 171,
   "embedded_glbs": 26,
   "transformations": {
     "service_worker_blocks_removed": 1,
@@ -29,15 +29,15 @@
       "path": "assets/equipment/blowmolding-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 981039,
-      "sha256": "9907ad736282301ba7e9cd5f2bfb0d697605985cf2bc8fbf9bd551782ad17154"
+      "bytes": 1147098,
+      "sha256": "4a380adec829f28bd164ae715280abe3faac49cd1ceabb771936807b190387c6"
     },
     {
       "path": "assets/equipment/blowmolding-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 1495468,
-      "sha256": "5ab2ab7c2d89f231d7f1970a532072e8789547ebd975f49fd4420ef7c27de64c"
+      "bytes": 3414564,
+      "sha256": "ee84a853e730fe1480e8542adee3991503738075510acb3a76df3d6cdd6d064c"
     },
     {
       "path": "assets/equipment/blowmolding.png",
@@ -50,15 +50,15 @@
       "path": "assets/equipment/blownfilm-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 953276,
-      "sha256": "40a2e53c6636162e2c2e2b57ea8632e3c64db012ebd0e813dd9cc3b96c9276f9"
+      "bytes": 1213991,
+      "sha256": "dfd8662be9b153ab358cbf3d3fce887824efd2f00dad61264c97403b8fbcef8a"
     },
     {
       "path": "assets/equipment/blownfilm-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 3885728,
-      "sha256": "ced217771d012a237bc0f18543d71739e990fa324d8ff0ad34b8461ff0bfc941"
+      "bytes": 5462192,
+      "sha256": "31358be316d27e6c751e57729cb99258fd0b33b34361f1ed8c38a7d4f7ba14c0"
     },
     {
       "path": "assets/equipment/blownfilm.png",
@@ -71,15 +71,15 @@
       "path": "assets/equipment/castfilm-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 1019664,
-      "sha256": "7b57a41dfec5266fda76a0439585189745b607a256d933ce7e63ce8855f36713"
+      "bytes": 1160991,
+      "sha256": "05f1f97a5629acfb5e3ee0f857af4c62734ed289e7d7f4da12423f0fffd791e4"
     },
     {
       "path": "assets/equipment/castfilm-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 1832676,
-      "sha256": "54ea61fd096bffa86f3f5e305531149b7962739295ceca6214ee892e75128ba3"
+      "bytes": 3831904,
+      "sha256": "a7536cda38a20830a0fea65d23f083b76861b6088ad68e2955b65fbd4344f272"
     },
     {
       "path": "assets/equipment/castfilm.png",
@@ -92,15 +92,15 @@
       "path": "assets/equipment/compounding-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 1000382,
-      "sha256": "0c5670845cece7e1f81016ba5f656d82447bbf9256245727d7213c8169cc3bf9"
+      "bytes": 1141929,
+      "sha256": "bff0e8ec6e524bdbb6577258179fddb40cfe8bb0ca3de47fcdda8d9782e48a18"
     },
     {
       "path": "assets/equipment/compounding-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 4541664,
-      "sha256": "d2cfcab1ab8ca93acde58df3e715e41483e654ec66d8932dfedba89b5c0dd88c"
+      "bytes": 6369392,
+      "sha256": "7d64211ab1cf5f9fe33c3abbf05a64313ea5454ff8af93a90c71f8338fe101b0"
     },
     {
       "path": "assets/equipment/compounding.png",
@@ -113,15 +113,15 @@
       "path": "assets/equipment/extrusion-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 972833,
-      "sha256": "1e5a161749404fb3dc5bf059af3f57a8cb840c8918c70a5e46644bd5cfd98300"
+      "bytes": 1137960,
+      "sha256": "7880147ebfff254c27879aa324d137b17bcb224da49e5caa06928928e9b35130"
     },
     {
       "path": "assets/equipment/extrusion-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 2383236,
-      "sha256": "1b0a55e178325eaea4ee78b112d49d8216c0e336d533a016c15d33de216469ab"
+      "bytes": 3435764,
+      "sha256": "e2cbc90fac9e23d01fa917e32cd51f8eeeebcad4eb0f8843ebfcbbd2a070ed98"
     },
     {
       "path": "assets/equipment/extrusion.png",
@@ -134,15 +134,15 @@
       "path": "assets/equipment/injection-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 944944,
-      "sha256": "f8cf49309842085d82b0f6d0b3f07b8b19b0f81ff6b557b59af3c391466abb38"
+      "bytes": 1063443,
+      "sha256": "5d5bfbd656eb3f3e22abe6757b77236509da849724964383ac823d5cb6f36313"
     },
     {
       "path": "assets/equipment/injection-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 2236900,
-      "sha256": "bd284f9898a1de20d17b9e51e0825894931042a7fa12d95b7d1ed35b0693c837"
+      "bytes": 2374652,
+      "sha256": "8c3bae810154ea020f0e83c0426af24147b4783ca1ce3e05b0d57b70e57d996b"
     },
     {
       "path": "assets/equipment/injection.png",
@@ -152,18 +152,74 @@
       "sha256": "af6a62a3b0db62f08c1d69ccbb7ba6fe266c69e747b8aa7b66dd316b87164c1c"
     },
     {
+      "path": "assets/equipment/render/blowmolding.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 72682,
+      "sha256": "fae2103939fed28888aa9adc661085f54614818e0e9ac381908e5198f49174aa"
+    },
+    {
+      "path": "assets/equipment/render/blownfilm.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 96236,
+      "sha256": "d81ce685459690a9dc6d3b8597a6cca8647a21aa5d77041d3bf64d5f1bfd0ecc"
+    },
+    {
+      "path": "assets/equipment/render/castfilm.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 83328,
+      "sha256": "dbed9662d6cbf82c640874d8f451a4b268e28cc67c43d4faf2793023d314b378"
+    },
+    {
+      "path": "assets/equipment/render/compounding.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 71362,
+      "sha256": "1b1fc7aabf384c7898995c83a9b6673f5eabce40c710a4676003ce225737750d"
+    },
+    {
+      "path": "assets/equipment/render/extrusion.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 69562,
+      "sha256": "ce1d61b9eac0d88cea63bfbe1aaab3d6653ffdc7f4f039aa4921046445240fe1"
+    },
+    {
+      "path": "assets/equipment/render/injection.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 91052,
+      "sha256": "9299ec13ad7b5cd56e4e9ca55c1c6d926973fac2cbe4b74ceb876247438d9dc5"
+    },
+    {
+      "path": "assets/equipment/render/sheet.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 92116,
+      "sha256": "fd08e323aff2475aef0a1f17f9716398829ecb69ef033ca38807d8d2bada346c"
+    },
+    {
+      "path": "assets/equipment/render/straw.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 69008,
+      "sha256": "6d0abc942f0366e2fc6c193b982ea810671ce5a47eb2ad40d0d177ab172121b6"
+    },
+    {
       "path": "assets/equipment/sheet-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 1012334,
-      "sha256": "f8b462c8aafd149fe158f7f69290c293d97a3e10feee8450096349fedc331171"
+      "bytes": 1140626,
+      "sha256": "6ef00f65b6a6b463b7db1f4f94bb64ca0fe9debcd88aeacc39a4377eade25421"
     },
     {
       "path": "assets/equipment/sheet-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 2039996,
-      "sha256": "a94b04c54fc9119ec8b553d0bcc949f431c987eaff175e901faa6a60edb141a4"
+      "bytes": 4375084,
+      "sha256": "6f53512174b65e8571150c654e3fceac13471d4f536002f5238b25ff97d9f240"
     },
     {
       "path": "assets/equipment/sheet.png",
@@ -176,15 +232,15 @@
       "path": "assets/equipment/straw-motion-poster.png",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 953269,
-      "sha256": "80f54df213503a20d8fb9fd74bc55981d689653131c0bbff58107bea3e114e7a"
+      "bytes": 1166466,
+      "sha256": "8b4b67d71dcada042fd0576e5a245a2dc76d9e1dd446470247a4e9f031ab6478"
     },
     {
       "path": "assets/equipment/straw-motion.glb",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 3556964,
-      "sha256": "145ad36356a6770c5dfc1df75ee4744a645e490ba3cad19a421b3543cdb94df1"
+      "bytes": 4198420,
+      "sha256": "ad9564e00b192491688ccbe7e5d2d53de6d10b63b09e8113c9a6e05d84b9c208"
     },
     {
       "path": "assets/equipment/straw.png",
@@ -194,60 +250,102 @@
       "sha256": "3f10686d767544f01b901eb3ade0db617f792870ca8db98979df4b9b77e5433a"
     },
     {
-      "path": "assets/equipment/unreal/blowmolding.webp",
+      "path": "assets/equipment/studio/decals.json",
       "role": "embedded-asset",
-      "encoding": "binary",
-      "bytes": 41868,
-      "sha256": "b230267bdc59f93b4b5092a4056358e7dbfbcf69b6e5cf59b287fee518f45758"
+      "encoding": "utf8-lf",
+      "bytes": 1303,
+      "sha256": "fce5ac785fee88339a712782caa4b22042a142a5e199589df2a3daa95ef8155e"
     },
     {
-      "path": "assets/equipment/unreal/blownfilm.webp",
+      "path": "assets/equipment/studio/decals.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 42504,
-      "sha256": "0168d991c09f91661e2aba769eef9bf9dccc1e312061382e9c688d8ec9374905"
+      "bytes": 83414,
+      "sha256": "7536e2e4d16e69642aa95f7e7037ce9248fda7bb22b96878c9533fa515f3f327"
     },
     {
-      "path": "assets/equipment/unreal/castfilm.webp",
+      "path": "assets/equipment/studio/floor-color.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 48600,
-      "sha256": "e4d5ea094e13ba6a80df9793849b54cce1f4a04bf892ae75e10419d3f6dfa0ae"
+      "bytes": 34630,
+      "sha256": "87c6b5ee052668b517e3ca69665868d9a40cc3f1c3cf0b4f0f8f15a363159a20"
     },
     {
-      "path": "assets/equipment/unreal/compounding.webp",
+      "path": "assets/equipment/studio/floor-detail.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 47584,
-      "sha256": "ffdd946f30753a052612afd48cd9903dc33ebec89a3826f0c2abcd9d17881911"
+      "bytes": 47158,
+      "sha256": "4608ac6fdc6dc3f738ac33bfcdb57e3d6ef7ff1982c5e488e06109a601781348"
     },
     {
-      "path": "assets/equipment/unreal/extrusion.webp",
+      "path": "assets/equipment/studio/hall-backdrop.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 43404,
-      "sha256": "76db98a2d8cc365d6feaf17f9d92a31c18a0f93d4889b19beb9340a5e91b59b7"
+      "bytes": 290068,
+      "sha256": "b7afdf2b7c6c111cee0f29bf2a05c73ab54eaa894fb7f694b90c4640dbe41d24"
     },
     {
-      "path": "assets/equipment/unreal/injection.webp",
+      "path": "assets/equipment/studio/hall-light.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 58922,
-      "sha256": "f2df7a00fa878633adcfe93da323141ec16e411d5cbc4c6eb06e1bf9462c641e"
+      "bytes": 52948,
+      "sha256": "e72319f1a3183b0b98290a3c9a33d5fccee87216bd558d34d51d8c3c852d00fe"
     },
     {
-      "path": "assets/equipment/unreal/sheet.webp",
+      "path": "assets/equipment/studio/hmi-still.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 52208,
-      "sha256": "119264f71d7fde9a0c7028273208af237a9dbdc6ba9c9e75a396378abe7b4990"
+      "bytes": 10946,
+      "sha256": "96c9d00708915a098b5af3ec59842de0e728f7d7fa83c26652b659838d2cd3d1"
     },
     {
-      "path": "assets/equipment/unreal/straw.webp",
+      "path": "assets/equipment/studio/studio.json",
+      "role": "embedded-asset",
+      "encoding": "utf8-lf",
+      "bytes": 1562,
+      "sha256": "ae033ded74c64eaf675a5987219e976924b1f8291620a6fdf055c5e02c65e23f"
+    },
+    {
+      "path": "assets/equipment/studio/surface-brushed.webp",
       "role": "embedded-asset",
       "encoding": "binary",
-      "bytes": 41982,
-      "sha256": "0456bb94ee396a78ea3b17b18786a0075b8227325a631ec46564e9f1e445adc7"
+      "bytes": 28024,
+      "sha256": "9d8d7dc17e6e71fb554c1d9fd800b1d064b403a12a21e6925b04eb4c3e5103b4"
+    },
+    {
+      "path": "assets/equipment/studio/surface-cast.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 135246,
+      "sha256": "32c52d0226c9d6afc0b4884a615b13f478239a42aa980f50e290c7e97dfa8d3e"
+    },
+    {
+      "path": "assets/equipment/studio/surface-grime.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 123624,
+      "sha256": "f62eb486c884d3e195c18bd1f8d5f0b589f67ad9d9eed68e6c0d5dbf56ec25b1"
+    },
+    {
+      "path": "assets/equipment/studio/surface-ground.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 45140,
+      "sha256": "28a5c50b3e1dcb3de24350ebbb5c989245dcadd33506d471ed13946f92a5da4a"
+    },
+    {
+      "path": "assets/equipment/studio/surface-paint.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 60924,
+      "sha256": "66858d83a1f3de42b41b75e59c95d34ffbad6ea290bf122fad9ecc1904304768"
+    },
+    {
+      "path": "assets/equipment/studio/surface-rubber.webp",
+      "role": "embedded-asset",
+      "encoding": "binary",
+      "bytes": 152640,
+      "sha256": "90eedd27fb66bf1d23c24aa10477f23713c314782578d9fa4b307eac7d3b3599"
     },
     {
       "path": "assets/flash-control/ejector.webp",
@@ -1107,22 +1205,43 @@
       "path": "equipment-models.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 110552,
-      "sha256": "2037550615b6ed365a8db75f0691c0ac27e1322d2b16243b91f4229917a2bb5b"
+      "bytes": 110535,
+      "sha256": "70fb7ba516f19b2bea17873c1089b9cc9338fb24b4717f0547d6cc5286c91672"
     },
     {
       "path": "equipment-motion.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 39963,
-      "sha256": "92a822d2262338e029eaf596692f5d4c8492ae38ec91c37de69f1216c35a8b3a"
+      "bytes": 41481,
+      "sha256": "76b8b31c4a44473a8d34b1114589288b4aa201c754cffb2e323fd6236be8eed2"
     },
     {
       "path": "equipment-study.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 14268,
-      "sha256": "79a2e9cde333d06523caab235f2e8222efea06e225a2b0c01b8702ffd58ae9d0"
+      "bytes": 14293,
+      "sha256": "dcb5e82615234f5e08332aabfd7e9d36472237bdcf250bb84a8cdbad86d63391"
+    },
+    {
+      "path": "equipment-trouble-data.js",
+      "role": "classic-script",
+      "encoding": "utf8-lf",
+      "bytes": 53557,
+      "sha256": "b26b77743dab65feacd05b844313c3959be87088d0f4d76997b868b0e42ab51f"
+    },
+    {
+      "path": "equipment-trouble-fx.js",
+      "role": "classic-script",
+      "encoding": "utf8-lf",
+      "bytes": 30017,
+      "sha256": "3598ac5ca281e7f222a0da2e49acb771bd5920d0bec86d1ac9794fa45bcb6b97"
+    },
+    {
+      "path": "equipment-trouble.js",
+      "role": "classic-script",
+      "encoding": "utf8-lf",
+      "bytes": 16710,
+      "sha256": "c96acb3b80d9474e2cb09cf55865e188ab5ddb7fcdcd5a627e56813eccc71720"
     },
     {
       "path": "flash-guide-data.js",
@@ -1143,14 +1262,14 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 26424,
-      "sha256": "d9b7f9c73723b567a3757de3860ce38bc5b835a253b5d3f8f3450aaca306fa42"
+      "sha256": "60e628f741b9001a765c69b86da4616fa17fb4256c33f702db660e47ac37cac8"
     },
     {
       "path": "flash-mold-viewer.js",
       "role": "module",
       "encoding": "utf8-lf",
       "bytes": 3913,
-      "sha256": "f6de5cb020dcec5bb55ce4a15377ebdbd6ceed10d1de8faf3bebb9dee5f6c6da"
+      "sha256": "2add6b9dfbdaa6a0fe4dd1e309afc6c21549b686033048fd39e00ad470102b93"
     },
     {
       "path": "glossary.js",
@@ -1191,22 +1310,29 @@
       "path": "index.html",
       "role": "entry",
       "encoding": "utf8-lf",
-      "bytes": 334441,
-      "sha256": "0119c2dce303ed7d7ac7840ccbbf6807af877081dd135d559dfaa4a79f408235"
+      "bytes": 334783,
+      "sha256": "460393c6d18674bd42f03db994f78d6b34fc450270af14c990294f14170eba56"
     },
     {
       "path": "injection-motion.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 31347,
-      "sha256": "dc0b583ba35fae2d6a5ce544b552fe128382b1305f919a88164d602b44a9a13e"
+      "bytes": 32753,
+      "sha256": "bb8366d57d860e24ccc5cf35116f6d8970e129ef634a69fa02658214a4921145"
+    },
+    {
+      "path": "machine-surfaces.js",
+      "role": "classic-script",
+      "encoding": "utf8-lf",
+      "bytes": 29082,
+      "sha256": "a7373eac2d8d07353338a0316c817b3e93962b2ccd3f28bb798c586a77672de6"
     },
     {
       "path": "machine-viewer.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 26520,
-      "sha256": "5dc8616fcdccd9fd17b35653affa3a12e687ff1f5d74f477d2e56cb5de746aeb"
+      "bytes": 30445,
+      "sha256": "b8beeae2059a9cb66ba8aea478bb8190e79e701c999eb95d1815463dac82804d"
     },
     {
       "path": "overrides.css",
@@ -1219,8 +1345,8 @@
       "path": "package.json",
       "role": "build-contract",
       "encoding": "utf8-lf",
-      "bytes": 1985,
-      "sha256": "1a2e812fa8243736c9a3ef936f107c9a0a828a777e8a880bf12f304720ba833d"
+      "bytes": 2089,
+      "sha256": "84524cb5b209408c3b306a2e6549d5a52528bc635312feced39d6228191537f2"
     },
     {
       "path": "pha-integration.js",
@@ -1233,8 +1359,8 @@
       "path": "process-atlas.css",
       "role": "stylesheet",
       "encoding": "utf8-lf",
-      "bytes": 32668,
-      "sha256": "1e4a419b10321c9356a24e6237d80748df8a7137d2907c3b94c0b8c3838a208f"
+      "bytes": 37296,
+      "sha256": "db9687749e4c6b58acb00a5f3c2034bdc975d9542231487d4141cb5bee94f289"
     },
     {
       "path": "process-atlas.js",
@@ -1254,8 +1380,8 @@
       "path": "scripts/build-single-file.cjs",
       "role": "generator",
       "encoding": "utf8-lf",
-      "bytes": 9937,
-      "sha256": "74f9247f9cd06eae023632d8bb20ae784884c87a4047010cc0e9c5464e490779"
+      "bytes": 9991,
+      "sha256": "07ce3d5f814326f6dd38ca23b8d56e9fd6be8fe138c27f85e4103700410bf694"
     },
     {
       "path": "scripts/single-file-runtime.js",
@@ -1325,7 +1451,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 25655,
-      "sha256": "836540f5cab9174d8ba53015b173528147e797233b250670790819be3d4e5031"
+      "sha256": "9d56a7047b7674e5f953a904658bd2dc4fc11440b2bb15eacc82ed35a545a9ef"
     },
     {
       "path": "vendor/chart-4.4.0/LICENSE",
@@ -1423,7 +1549,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 6811,
-      "sha256": "4f4b07be4e8f476d1533fac0d6b97c76b338c257fedb926d76c68c574f64e534"
+      "sha256": "500f7ee9046e574f49fb536bcd3b0e74b568b670b46e14a0c8f41e5081571e0a"
     },
     {
       "path": "workspace.css",
