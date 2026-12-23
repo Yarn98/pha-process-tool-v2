@@ -1,0 +1,74 @@
+[
+ {
+  "kind": "injection",
+  "source": "assets/equipment/injection-motion.blend",
+  "source_sha256": "00b3d914a21ab5b0bc74018b81b640e996aab297d02aa704532e50f7097a4382",
+  "webp": "assets/equipment/render/injection.webp",
+  "webp_sha256": "9299ec13ad7b5cd56e4e9ca55c1c6d926973fac2cbe4b74ceb876247438d9dc5",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "extrusion",
+  "source": "assets/equipment/extrusion-motion.blend",
+  "source_sha256": "18d4b3b272e8fb36b047c04207242a074e398bbab8a9bcf96ef73f2d52442944",
+  "webp": "assets/equipment/render/extrusion.webp",
+  "webp_sha256": "ce1d61b9eac0d88cea63bfbe1aaab3d6653ffdc7f4f039aa4921046445240fe1",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "sheet",
+  "source": "assets/equipment/sheet-motion.blend",
+  "source_sha256": "ce959dc06363ec6c35b74d50ff3577d806714af35d3757cc7d2e4d263d0821ee",
+  "webp": "assets/equipment/render/sheet.webp",
+  "webp_sha256": "fd08e323aff2475aef0a1f17f9716398829ecb69ef033ca38807d8d2bada346c",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "castfilm",
+  "source": "assets/equipment/castfilm-motion.blend",
+  "source_sha256": "e7b5983aa4f892b4ebb312644a59cc882e2c0aaee7c3a40a5b577bb22e73b0d6",
+  "webp": "assets/equipment/render/castfilm.webp",
+  "webp_sha256": "dbed9662d6cbf82c640874d8f451a4b268e28cc67c43d4faf2793023d314b378",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "blownfilm",
+  "source": "assets/equipment/blownfilm-motion.blend",
+  "source_sha256": "8e2a8bb668fd41b9c157822c9e9e038de337998982da8c719e4b394e8124a21e",
+  "webp": "assets/equipment/render/blownfilm.webp",
+  "webp_sha256": "d81ce685459690a9dc6d3b8597a6cca8647a21aa5d77041d3bf64d5f1bfd0ecc",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "blowmolding",
+  "source": "assets/equipment/blowmolding-motion.blend",
+  "source_sha256": "63d5ccf66c10594bfdce48b574c2289311088fb542d37ffe506d0aee8ba69609",
+  "webp": "assets/equipment/render/blowmolding.webp",
+  "webp_sha256": "fae2103939fed28888aa9adc661085f54614818e0e9ac381908e5198f49174aa",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "compounding",
+  "source": "assets/equipment/compounding-motion.blend",
+  "source_sha256": "fb5b2317e478275d82661fd895c57fda12c71ca1f3544a68ee10c799bb3f6c8e",
+  "webp": "assets/equipment/render/compounding.webp",
+  "webp_sha256": "1b1fc7aabf384c7898995c83a9b6673f5eabce40c710a4676003ce225737750d",
+  "width": 1600,
+  "height": 900
+ },
+ {
+  "kind": "straw",
+  "source": "assets/equipment/straw-motion.blend",
+  "source_sha256": "fc73d7780e11a44f498e2dbbef8338d7d0de8e47dcd986cc0f2fafbdc6044d81",
+  "webp": "assets/equipment/render/straw.webp",
+  "webp_sha256": "6d0abc942f0366e2fc6c193b982ea810671ce5a47eb2ad40d0d177ab172121b6",
+  "width": 1600,
+  "height": 900
+ }
+]

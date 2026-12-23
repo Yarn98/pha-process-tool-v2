@@ -80,8 +80,11 @@ head = [kit.cylinder('Adapter', ((ADAPTER[0] + ADAPTER[1]) / 2, 0, AX), .055, AD
         kit.cylinder('Melt temperature probe', (.12, 0, AX + .08), .004, .05, 'Z', M['copper']),
         kit.cylinder('Tube die body', ((DIE[0] + DIE[1]) / 2, 0, AX), .06, DIE[1] - DIE[0], 'X', M['steel'], segments=40),
         kit.cylinder('Tube die tip', (DIE[1] + .01, 0, AX), .03, .02, 'X', M['steel_dark'], radius2=.02),
-        kit.box('Die support', ((DIE[0] + DIE[1]) / 2, 0, (ext['frame_top'] + AX - .06) / 2 - .1),
-                (.06, .10, AX - .06 - ext['frame_top'] + .2), M['paint_dark'])]
+        *kit.stand('Die support', (DIE[0] + DIE[1]) / 2 + .01, (DIE[0] + DIE[1]) / 2 + .01, -.09, .09, AX - .075, M, tie=.25),
+        kit.box('Die saddle', ((DIE[0] + DIE[1]) / 2 + .01, 0, AX - .068), (.05, .12, .014), M['steel'], bevel=.002),
+        kit.box('Die terminal box', ((DIE[0] + DIE[1]) / 2, .13, AX + .02), (.12, .05, .09), M['paint_mid'], bevel=.005),
+        kit.cable('Die sensor lead', [(.06, 0, AX + .14), (.05, .02, AX + .20), (-.04, .12, AX + .10), (-.06, .18, AX + .01)], M['cable'], .005),
+        kit.decal('hot', (DIE[0] + .10, -.0745, AX), .055, ((1, 0, 0), (0, 0, 1)))]
 for x in (DIE[0] + .05, DIE[0] + .13):
     head.append(kit.heater_band('Die heater', x, .061, .05, M['heater'], M['ceramic'], (0, AX)))
 for i in range(6):
@@ -102,14 +105,21 @@ bath += [kit.box('Bath water', ((BATH[0] + BATH[1]) / 2, 0, (AX - .049 + WATER) 
          kit.box('Bath lid', ((BATH[0] + BATH[1]) / 2, .08, AX + .056), (BATH[1] - BATH[0], .14, .004), M['stainless'], bevel=0),
          kit.box('Bath lid window', ((BATH[0] + BATH[1]) / 2, -.07, AX + .056), (BATH[1] - BATH[0], .16, .004), M['glass'], bevel=0),
          kit.ring('Calibrator sleeve', BATH[0]+.01, BATH[0]+.19, PROFILE_R+.0005, PROFILE_R+.006, (0, AX), M['brass']),
-         kit.box('Bath frame', ((BATH[0] + BATH[1]) / 2, 0, AX - .07), (BATH[1] - BATH[0] + .04, .34, .03), M['paint_dark']),
-         kit.box('Vacuum pump', (1.2, .32, .25), (.30, .24, .30), M['paint_accent'], bevel=.01),
-         kit.box('Water tank', (2.2, .32, .25), (.50, .24, .40), M['stainless'], bevel=.006),
-         kit.hose('Vacuum hose', (1.2, .20, .40), (1.0, .15, AX - .04), .015, M['rubber'], sag=.05),
-         kit.hose('Water return', (2.2, .20, .45), (2.4, .15, AX - .06), .015, M['hose_blue'], sag=.05)]
-for x in (BATH[0] + .1, (BATH[0] + BATH[1]) / 2, BATH[1] - .1):
-    for y in (-.14, .14):
-        bath.append(kit.box('Bath leg', (x, y, (AX - .085) / 2), (.04, .04, AX - .085), M['paint_dark']))
+         kit.box('Bath drip tray', ((BATH[0] + BATH[1]) / 2, 0, AX - .068), (BATH[1] - BATH[0] + .10, .40, .012), M['stainless'], bevel=.003),
+         kit.vacuum_pump('Vacuum pump', 1.0, .10, M, z=.205),
+         kit.hose('Vacuum hose', (1.055, .10, .52), (.80, .15, AX - .02), .017, M['rubber'], sag=-.06, bulge=(.05, .12, 0)),
+         kit.decal('plate_line', (BATH[0] + .55, -.206, AX - .11), .10),
+         kit.box('Bath rating bracket', (BATH[0] + .55, -.200, AX - .11), (.12, .010, .08), M['paint_mid'], bevel=.002)]
+bath += kit.stand('Bath stand', BATH[0] + .08, BATH[1] - .08, -.16, .16, AX - .074, M, bays=3)
+bath += [kit.box('Pump shelf', (1.0, .0, .195), (.70, .34, .02), M['paint_mid'], bevel=.003)]
+chiller, cold, warm = kit.water_unit('Bath water unit', 2.35, .62, M)
+bath += [kit.hose('Bath water supply', cold, (BATH[1] - .30, .15, AX - .02), .014, M['hose_blue'], sag=-.10),
+         kit.hose('Bath water return', warm, (BATH[1] - .12, .15, AX - .04), .014, M['hose_red'], sag=-.06),
+         kit.cylinder('Bath vacuum gauge', (BATH[0] + .25, -.158, AX + .02), .032, .016, 'Y', M['black']),
+         kit.decal('gauge_bar', (BATH[0] + .25, -.1665, AX + .02), .058)]
+for x in (BATH[0] + .02, BATH[0] + .85, BATH[0] + 1.65, BATH[1] - .02):          # lid clamps and hinges
+    bath += [kit.box('Lid clamp', (x, -.157, AX + .045), (.03, .014, .04), M['steel_dark'], bevel=.003),
+             kit.cylinder('Lid hinge', (x, .154, AX + .058), .007, .07, 'X', M['steel'], segments=12)]
 for x in [BATH[0] + .3 + .4 * i for i in range(6)]:
     bath.append(kit.cylinder('Spray nozzle', (x, 0, AX + .04), .006, .02, 'Z', M['brass']))
 kit.join(bath, 'CalibrationBath')
@@ -119,10 +129,14 @@ haul = [kit.box('Haul-off frame', ((HAUL[0] + HAUL[1]) / 2, .02, AX - .32), (.80
         kit.box('Haul-off housing', ((HAUL[0] + HAUL[1]) / 2, .19, AX), (.80, .02, .55), M['paint'], bevel=.006),
         kit.box('Haul-off cover', ((HAUL[0] + HAUL[1]) / 2, .02, AX + .29), (.80, .38, .02), M['paint'], bevel=.006),
         kit.guard_panel('Haul-off guard', HAUL[0] - .1, HAUL[1] + .1, AX - .25, AX + .27, -.15, M, handle=True),
-        kit.box('Haul-off gearmotor', (HAUL[1] - .05, .30, AX), (.14, .18, .14), M['paint_accent'], bevel=.008)]
-for x in (HAUL[0] + .05, HAUL[1] - .05):
-    for y in (-.13, .13):
-        haul.append(kit.box('Haul-off leg', (x, y, (AX - .34) / 2), (.04, .04, AX - .34), M['paint_dark']))
+        kit.box('Haul-off gear head', (HAUL[1] - .05, .26, AX), (.14, .12, .14), M['cast'], bevel=.012, segments=2)]
+geared = kit.motor('Haul-off gearmotor', (0, 0, 0), .06, .20, 1, M)
+geared.rotation_euler.z, geared.location = -math.pi / 2, (HAUL[1] - .05, .42, AX)
+haul.append(geared)
+haul += kit.stand('Haul-off stand', HAUL[0] - .06, HAUL[1] + .06, -.15, .19, AX - .34, M, post=.06, front_tie=True)
+haul += [kit.decal('plate_line', ((HAUL[0] + HAUL[1]) / 2, -.166, AX - .32), .055),
+         kit.box('Haul-off control box', (HAUL[0] - .13, -.04, AX + .02), (.06, .16, .22), M['paint'], bevel=.006),
+         *[kit.cylinder('Haul-off button', (HAUL[0] - .163, -.08 + .04 * k, AX + .07), .011, .010, 'X', M[key]) for k, key in enumerate(('lamp_green', 'black', 'estop'))]]
 GUIDE_X, GUIDE_Y, GUIDE_R = (HAUL[0] + .03, HAUL[1] - .03), .12, .009
 for x in GUIDE_X:                                   # the upper belt carriage slides on two rear guide columns
     haul.append(kit.cylinder('Upper belt guide column', (x, GUIDE_Y, AX + .18), GUIDE_R, .20, 'Z', M['chrome'], segments=16))
@@ -243,7 +257,8 @@ saw['cut_frame'] = start + travel_frames // 2
 saw_base = [kit.box('Saw rail', (SAW_X0 + .1, .065+side*.11, AX-.16), (.50, .028, .02), M['chrome'])
             for side in (-1, 1)]
 saw_base += [kit.box('Saw table', (SAW_X0 + .1, .065, AX-.18), (.52, .36, .02), M['steel']),
-             kit.box('Saw base', (SAW_X0 + .1, .065, (AX-.19)/2), (.40, .30, AX-.19), M['paint'], bevel=.008)]
+             *kit.machine_base('Saw base', SAW_X0 - .12, SAW_X0 + .32, -.10, .23, AX - .19, M),
+             kit.decal('crush', (SAW_X0 + .10, -.1125, AX - .208), .06)]
 kit.join(saw_base, 'SawBase')
 
 # Profile: continuous from the die to the saw; cut pieces ride the run-out table and tip into the tray.
@@ -272,10 +287,12 @@ first_piece.location = (profile_end + CUT / 2, 0, AX)
 discharge = [(RUNOUT[1] - .25, 0, AX), (RUNOUT[1] - .25, -.14, AX), (RUNOUT[1] - .25, -.30, .62)]
 FIRST_PATH = [(profile_end + CUT / 2, 0, AX), *discharge]
 runout = [kit.box('Run-out table', ((RUNOUT[0] + RUNOUT[1]) / 2, 0, AX - PROFILE_R - .034), (RUNOUT[1] - RUNOUT[0], .20, .02), M['stainless']),
-          kit.box('Run-out tray', (RUNOUT[1] - .4, -.32, .45), (.80, .30, .25), M['paint_dark'])]
-for x in (RUNOUT[0] + .1, RUNOUT[1] - .1):
-    for y in (-.08, .08):
-        runout.append(kit.box('Run-out leg', (x, y, (AX - PROFILE_R - .044) / 2), (.04, .04, AX - PROFILE_R - .044), M['paint_dark']))
+          kit.box('Run-out stop', (RUNOUT[1] - .01, .02, AX - .01), (.012, .10, .06), M['steel'], bevel=.002)]
+runout += kit.stand('Run-out stand', RUNOUT[0] + .06, RUNOUT[1] - .06, -.08, .08, AX - PROFILE_R - .044, M, front_tie=True)
+tray = [((RUNOUT[1] - .4, -.32, .335), (.80, .30, .01)), ((RUNOUT[1] - .4, -.465, .45), (.80, .01, .24)), ((RUNOUT[1] - .4, -.175, .45), (.80, .01, .24)),
+        ((RUNOUT[1] - .795, -.32, .45), (.01, .30, .24)), ((RUNOUT[1] - .005, -.32, .45), (.01, .30, .24))]
+runout += [kit.box('Collecting bin', c, size, M['paint_mid'], bevel=.003) for c, size in tray]
+runout += kit.stand('Bin stand', RUNOUT[1] - .76, RUNOUT[1] - .04, -.43, -.21, .33, M, front_tie=True, tie=.10)
 for i in range(5):
     runout.append(kit.cylinder('Run-out roller', (RUNOUT[0] + .15 + .3 * i, 0, AX - PROFILE_R - .012), .012, .16, 'Y', M['steel']))
 kit.join(runout, 'RunOutTable')
@@ -306,8 +323,10 @@ count = math.ceil(kit.path_length(surface) / CUT)
 kit.ride('ProfileMark', surface, count, CUT, CUT, M['polymer_marker'], .005, FRAMES)
 
 # Operator station and cabinet
-kit.cabinet('Control cabinet', (ext['x_rear'] - .2, .45, 0), (ext['x_rear'] + .6, .85, 1.90), M)
-kit.stack_light('Stack light', (ext['x_rear'] + .2, .65, 1.90), M)
+kit.cabinet('Control cabinet', (ext['x_rear'] - .2, .95, 0), (ext['x_rear'] + .7, 1.35, 1.95), M)
+kit.stack_light('Stack light', (ext['x_rear'] + .1, 1.15, 1.95), M)
+kit.dryer('Resin dryer', ext['throat_x'] + .15, .98, M, ext['hopper_ports'])
+kit.plant_services('Plant services', ext['x_rear'] - .3, RUNOUT[1] + .1, 1.78, M, drops=(1.55, 3.45))
 kit.hmi_pedestal('Operator panel', (ext['x_rear'] + .3, -.70, 0), (ext['x_rear'] + .3, -.70, 1.42), M)
 
 kit.bake_linear()
@@ -376,32 +395,8 @@ META = {
              'sources': 'output/research/pha-equipment-realism-20261017/pack-b-answer-notes.md'},
 }
 
-floor = kit.floor('Floor', ext['x_rear'] - .3, RUNOUT[1] + .2, -.9, 1.0, M)
-kit.studio_world(.8, 'studio.exr')
-release = kit.hold_closed([nip], extra + [first_piece])     # the poster shows the running line
-sc.frame_set(round(FRAMES * .5))
-bpy.context.view_layer.update()
-camera = kit.ortho_camera('Line camera', (centre[0] + 5, -10, 5.4), (centre[0], 0, .85), 8)
-orientation = camera.rotation_euler.to_matrix()
-right, up = orientation.col[0], orientation.col[1]
-corners = [obj.matrix_world @ Vector(c) for obj in sc.objects if obj.type == 'MESH' and obj is not floor and not obj.hide_render for c in obj.bound_box]
-xs, ys = [p.dot(right) for p in corners], [p.dot(up) for p in corners]
-camera.location += right * ((min(xs) + max(xs)) / 2 - camera.location.dot(right)) + up * ((min(ys) + max(ys)) / 2 - camera.location.dot(up))
-camera.data.ortho_scale = max(max(xs) - min(xs), (max(ys) - min(ys)) * 16 / 9) * 1.06
-kit.area_light('Key light', (centre[0] - 2.5, -5, 6), (centre[0], 0, .8), 1500, 6)
-kit.area_light('Rim light', (centre[0] + 2.5, 4, 5), (centre[0], 0, .8), 650, 5, (.9, .95, 1))
-kit.render_still(OUT / 'extrusion-motion-poster.png', 1280, 720, samples=48)
-release()
-for obj in [floor, camera] + [o for o in sc.objects if o.type == 'LIGHT']:
-    bpy.data.objects.remove(obj, do_unlink=True)
-sc.frame_set(0)
-sc['motion_scope'] = 'Teaching rig; Pack B teaching dimensions, no OEM drawing, process setpoint or calibration design.'
-sc['motion_controls'] = json.dumps(META['controls'], ensure_ascii=False)
-bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'extrusion-motion.blend'), compress=True)
-kit.export_glb(OUT / 'extrusion-motion.glb')
-META['blender'] = bpy.app.version_string
-META['groups'] = sorted({obj.get('motion_group') for obj in sc.objects if obj.get('motion_group')})
-(OUT / 'extrusion-motion.json').write_text(json.dumps(META, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+kit.floor('Floor', ext['x_rear'] - .3, RUNOUT[1] + .2, -.9, 1.45, M)
+kit.publish(OUT, META, round(FRAMES * .5), 'die', 'Teaching rig; Pack B teaching dimensions, no OEM drawing, process setpoint or calibration design.',
+            [nip], extra + [first_piece])
 lines.write_manifest()
 print('EXTRUSION_EXPORT_OK', flush=True)

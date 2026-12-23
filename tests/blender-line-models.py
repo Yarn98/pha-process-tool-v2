@@ -1,10 +1,12 @@
 """Read-only checks on saved teaching rigs, independent of their construction code.
 
 blender -b --factory-startup --python-exit-code 1 --python tests/blender-line-models.py
+Add ``-- <kind> ...`` to check single rigs, so that several can run side by side.
 These checks verify geometry and motion, not production performance or OEM design.
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 import bpy
@@ -273,7 +275,8 @@ def startup_checks(kind, meta, objects):
     return len(segments), len(carriers), len(rods)
 
 
-for kind in ('extrusion', 'compounding', 'sheet', 'castfilm', 'blownfilm', 'blowmolding', 'straw'):
+KINDS = ('extrusion', 'compounding', 'sheet', 'castfilm', 'blownfilm', 'blowmolding', 'straw')
+for kind in [k for k in KINDS if k in sys.argv] or KINDS:
     bpy.ops.wm.open_mainfile(filepath=str(ROOT/'assets/equipment'/f'{kind}-motion.blend'))
     objects = bpy.data.objects
     assert not bpy.data.libraries, 'No external linked assets: '+kind
@@ -854,8 +857,9 @@ for kind in ('extrusion', 'compounding', 'sheet', 'castfilm', 'blownfilm', 'blow
         assert meta['cut_edges'] == 1
         checks.append('straw: four lanes at 40 mm pitch, 6 mm OD; the knife passes below the straws moving downstream once per turn as each 200 mm piece is cut; five cuts per 5 s loop')
 
-checks.append('All seven rigs: embedded geometry, finite transforms and all configured motion groups')
+checks.append('%d of %d rigs: embedded geometry, finite transforms and all configured motion groups' % (len(reports), len(KINDS)))
 report = {'status': 'pass', 'blender': bpy.app.version_string, 'checks': checks, 'models': reports}
-path = ROOT/'output/blender-all-equipment-check.json'
-path.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
+if len(reports) == len(KINDS):                            # a partial run leaves the stored full report alone
+    path = ROOT/'output/blender-all-equipment-check.json'
+    path.write_text(json.dumps(report, indent=2)+'\n', encoding='utf-8')
 print('BLENDER_LINE_CHECKS_PASSED', json.dumps(report), flush=True)

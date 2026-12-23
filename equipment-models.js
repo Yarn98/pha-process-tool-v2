@@ -1298,12 +1298,12 @@ window.PHAEquipmentModels = {
     "poster": "assets/equipment/sheet-motion-poster.png",
     "model": "assets/equipment/sheet-motion.glb",
     "center": [
-      0.752,
+      0.8995,
       0.85,
       0
     ],
     "span": [
-      6.814,
+      7.109,
       2.4
     ],
     "zoom": [
@@ -1549,7 +1549,7 @@ window.PHAEquipmentModels = {
           "Whole line"
         ],
         "center": [
-          0.752,
+          0.8995,
           0.85,
           0
         ],
@@ -1580,15 +1580,15 @@ window.PHAEquipmentModels = {
           "Flat die & 3-roll stack"
         ],
         "center": [
-          0.484,
-          0.78,
+          0.554,
+          0.86,
           0
         ],
-        "zoom": 4.5,
+        "zoom": 3.3,
         "position": [
-          0.984,
-          1.68,
-          8.0
+          4.954,
+          2.96,
+          6.6
         ]
       },
       {
@@ -1906,12 +1906,12 @@ window.PHAEquipmentModels = {
     "poster": "assets/equipment/castfilm-motion-poster.png",
     "model": "assets/equipment/castfilm-motion.glb",
     "center": [
-      0.4225000000000001,
-      1.0,
+      0.48250000000000015,
+      1.06,
       0
     ],
     "span": [
-      6.754999999999999,
+      6.975,
       2.6
     ],
     "zoom": [
@@ -2201,8 +2201,8 @@ window.PHAEquipmentModels = {
           "Whole line"
         ],
         "center": [
-          0.4225000000000001,
-          1.0,
+          0.48250000000000015,
+          1.06,
           0
         ],
         "zoom": 1
@@ -2232,15 +2232,15 @@ window.PHAEquipmentModels = {
           "Die, air gap & chill roll"
         ],
         "center": [
-          0.55,
-          1.119,
+          0.63,
+          1.029,
           0
         ],
-        "zoom": 4.5,
+        "zoom": 3.5,
         "position": [
-          1.05,
-          2.019,
-          8.0
+          5.03,
+          2.929,
+          6.6
         ]
       },
       {
@@ -3235,13 +3235,13 @@ window.PHAEquipmentModels = {
     "poster": "assets/equipment/blowmolding-motion-poster.png",
     "model": "assets/equipment/blowmolding-motion.glb",
     "center": [
-      -0.3949999999999998,
-      1.05,
+      -0.4850000000000001,
+      1.27,
       0
     ],
     "span": [
-      4.1899999999999995,
-      2.3
+      4.37,
+      2.95
     ],
     "zoom": [
       0.7,
@@ -3322,8 +3322,8 @@ window.PHAEquipmentModels = {
           "Whole machine"
         ],
         "center": [
-          -0.3949999999999998,
-          1.05,
+          -0.4850000000000001,
+          1.27,
           0
         ],
         "zoom": 1
@@ -3335,13 +3335,13 @@ window.PHAEquipmentModels = {
           "Screw & barrel cutaway"
         ],
         "center": [
-          -0.6,
+          -0.78,
           1.5,
           0
         ],
         "zoom": 3.4,
         "position": [
-          0.6,
+          0.42,
           6.7,
           6.0
         ]
@@ -3415,8 +3415,8 @@ window.PHAEquipmentModels = {
           "group": "melt",
           "shape": "half_band",
           "x": [
-            -1.11893,
-            -0.82773
+            -1.29893,
+            -1.00773
           ],
           "r": 0.056,
           "center": [
@@ -3435,8 +3435,8 @@ window.PHAEquipmentModels = {
           "group": "melt",
           "shape": "half_band",
           "x": [
-            -0.7456,
-            -0.4544
+            -0.9256,
+            -0.6344
           ],
           "r": 0.056,
           "center": [
@@ -3455,8 +3455,8 @@ window.PHAEquipmentModels = {
           "group": "melt",
           "shape": "half_band",
           "x": [
-            -0.37227,
-            -0.08107
+            -0.55227,
+            -0.26107
           ],
           "r": 0.056,
           "center": [

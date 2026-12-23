@@ -18,17 +18,14 @@ test('missing and corrupt rig metadata are distinct, and unavailable shader prec
   await warm({renderer:{compileAsync:async()=>{throw new Error('Driver fixture');}}},{});
   assert.equal(warnings.length,1);
 });
-test('the eight Unreal stills match their Blender sources, exports and web assets',()=>{
-  const manifest=require('../assets/equipment/unreal/manifest.json');
-  const exports=require('../output/unreal/exports.json');
+test('the eight rendered stills match the Blender models they were taken from',()=>{
+  const manifest=require('../assets/equipment/render/manifest.json');
   const sha=path=>createHash('sha256').update(readFileSync(resolve(__dirname,'..',path))).digest('hex');
   assert.equal(new Set(manifest.map(row=>row.kind)).size,8);
   for(const row of manifest){
-    const fbx=exports.find(entry=>entry.kind===row.kind);
     assert.equal(sha(row.source),row.source_sha256,row.kind+' native source');
     assert.equal(sha(row.webp),row.webp_sha256,row.kind+' web image');
-    assert.equal(fbx.source_sha256,row.source_sha256,row.kind+' exported source');
-    assert.equal(fbx.fbx_sha256,row.fbx_sha256,row.kind+' rendered export');
+    assert.deepEqual([row.width,row.height],[1600,900],row.kind+' size');
   }
 });
 test('the web player has the same controls, camera presets and example values as the Blender line metadata',()=>{

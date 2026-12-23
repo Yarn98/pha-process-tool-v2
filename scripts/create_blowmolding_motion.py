@@ -16,7 +16,6 @@ control maps to a forward time range: cut and shuttle 0-0.5, pin in 0.5-1.0, inf
 9.0-11.5 and capture 11.5-12.0. The parison grows during the whole cycle. A dual-shuttle machine mirrors a
 second clamp; it is not shown.
 """
-import json
 import math
 import sys
 from pathlib import Path
@@ -42,8 +41,8 @@ TIMELINE = {'cut_shuttle': [0.0, 0.5], 'pin_in': [0.5, 1.0], 'inflate': [1.0, 1.
 ORIGINAL_OFFSET = 3.0                               # Pack B time = re-based time + 3.0 s (mod 12)
 
 D, AX = .040, 1.50
-X_E = 0.0
 X_H = .35                                           # head axis
+X_E = -.18                                          # extruder outlet flange: its base ends clear of the clamp cell
 Z_HEAD_TOP = AX + .08
 Z_OUT = Z_HEAD_TOP - .22 - .02                      # outlet below the 220 mm head body and the die bushing
 PARISON_R, PARISON_L = .0125, .24
@@ -89,19 +88,101 @@ M['bottle'] = kit.material('Polymer / bottle (translucent)', '#3E8C5A', 0, .18, 
 M['flash'] = kit.material('Polymer / flash', '#2F6B45', 0, .4)
 M['air'] = kit.material('Air / blow marker', '#8FC8E8', 0, .2, alpha=.7)
 
+FRAME_X, FRAME_Y, FRAME_TOP = (X_H - .45, X_H + .64), (-.76, .24), 2.01      # clamp cell: post centres and top
+
+
+def vertical_band(name, x, y, z, r, width, angle, lead):
+    """Band heater round a vertical axis with a ceramic terminal at ``angle`` and its lead through the points ``lead``."""
+    band = kit.ring(name, z - width / 2, z + width / 2, r, r + .007, (0, 0), M['heater'], segments=48)
+    band.rotation_euler.y, band.location = -math.pi / 2, (x, y, 0)
+    out = Vector((math.cos(angle), math.sin(angle), 0))
+    at = lambda d, dz=0.0: Vector((x, y, z + dz)) + out * (r + d)
+    terminal = kit.box(name + ' terminal', (0, 0, 0), (.030, .034, .030), M['ceramic'], bevel=.004)
+    terminal.rotation_euler.z, terminal.location = angle, at(.020)
+    return [band, terminal, kit.between(name + ' gland', at(.034), at(.050), .008, M['brass'], segments=10),
+            kit.cable(name + ' lead', [at(.050), at(.080, .02), *lead], M['cable'], .0045)]
+
+
+def fluid_cylinder(name, cap, end, r):
+    """Fixed tie-rod cylinder body between two points, with square end caps and two ports; rods are built by the caller."""
+    cap, end = Vector(cap), Vector(end)
+    axis = (end - cap).normalized()
+    side = Vector((0, 0, 1)) if abs(axis.z) < .5 else Vector((1, 0, 0))
+    other = axis.cross(side)
+    parts = [kit.between(name + ' barrel', cap, end, r, M['paint_accent'], segments=28)]
+    for p, d in ((cap, 1), (end, -1)):
+        block = [abs(v) * r * .5 + (1 - abs(v)) * r * 2.4 for v in axis]
+        parts += [kit.box(name + ' cap', p + axis * d * r * .25, block, M['steel_dark'], bevel=.003),
+                  kit.between(name + ' port', p + axis * d * r * .25, p + axis * d * r * .25 + side * r * 1.5, r * .24, M['brass'], segments=10)]
+    for a in (-1, 1):
+        for b in (-1, 1):
+            offset = (side * a + other * b) * r * .98
+            parts.append(kit.between(name + ' tie rod', cap + offset, end + offset, r * .10, M['steel'], segments=8))
+    return parts
+
+
+def split_window(panel, name):
+    """Move the polycarbonate pane of a guard panel into its own object, so that a picture can be taken without it."""
+    pane = panel.copy()
+    pane.data = panel.data.copy()
+    pane.name = pane.data.name = name
+    bpy.context.collection.objects.link(pane)
+    glass = panel.data.materials.find(M['glass'].name)
+    for obj in (panel, pane):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index == glass) != (obj is pane)], context='FACES')
+        bm.to_mesh(obj.data)
+        bm.free()
+    return pane
+
+
 ext = kit.single_screw_extruder('Extruder', D, 30, X_E, AX, M, FRAMES, 12, zones=3)   # 60 rpm; schema zone1-zone3
 
-# Head: 90 deg adapter into a 180 x 220 mm parison head with a 25 mm outlet
-head = [kit.cylinder('Adapter', (.06, 0, AX), .045, .12, 'X', M['steel'], segments=32),
-        kit.tube_path('Head feed pipe', [(.12, 0, AX), (X_H - .14, 0, AX), (X_H - .09, 0, AX)], .035, M['steel']),
+# Head: a flanged feed pipe into a 180 x 220 mm parison head with a 25 mm outlet. A split collar hangs the head on the
+# support beam of the machine frame; the hydraulic actuator on top moves the mandrel for parison wall programming.
+JUNCTION = Vector((X_H + .27, .165, Z_HEAD_TOP + .07))             # terminal box of the head heaters on the support beam
+BEAM_Y, BEAM_Z = .23, AX - .03
+head = [kit.cylinder('Adapter', (X_E + .06, 0, AX), .045, .12, 'X', M['steel'], segments=32),
+        kit.tube_path('Head feed pipe', [(X_E + .12, 0, AX), (X_H - .14, 0, AX), (X_H - .09, 0, AX)], .035, M['steel']),
         kit.cylinder('Parison head', (X_H, 0, Z_HEAD_TOP - .11), .09, .22, 'Z', M['steel'], segments=48),
         kit.cylinder('Die bushing', (X_H, 0, Z_OUT + .01), .03, .02, 'Z', M['steel_dark'], segments=32),
-        kit.cylinder('Wall-thickness actuator', (X_H, 0, Z_HEAD_TOP + .06), .03, .12, 'Z', M['chrome']),
-        kit.box('Head support', (X_H, .20, (Z_HEAD_TOP + ext['frame_top']) / 2), (.08, .08, Z_HEAD_TOP - ext['frame_top']), M['paint_dark'])]
-for z in (Z_HEAD_TOP - .05, Z_HEAD_TOP - .12, Z_HEAD_TOP - .19):
-    band = kit.ring('Head heater band', z - .02, z + .02, .091, .098, (0, 0), M['heater'], segments=48)
-    band.rotation_euler.y, band.location = -math.pi / 2, (X_H, 0, 0)
-    head.append(band)
+        kit.cylinder('Head cover', (X_H, 0, Z_HEAD_TOP + .010), .096, .020, 'Z', M['steel_dark'], segments=48),
+        kit.cylinder('Wall-thickness actuator rod', (X_H, 0, Z_HEAD_TOP + .06), .012, .10, 'Z', M['chrome'], segments=20),
+        kit.cylinder('Actuator plate', (X_H, 0, Z_HEAD_TOP + .098), .062, .014, 'Z', M['steel'], segments=36),
+        *fluid_cylinder('Wall-thickness actuator', (X_H, 0, Z_HEAD_TOP + .235), (X_H, 0, Z_HEAD_TOP + .105), .032),
+        kit.cylinder('Actuator position sensor', (X_H, 0, Z_HEAD_TOP + .27), .011, .07, 'Z', M['stainless'], segments=16),
+        kit.box('Actuator servo valve', (X_H - .062, 0, Z_HEAD_TOP + .17), (.044, .056, .07), M['black'], bevel=.004),
+        kit.cable('Actuator sensor lead', [(X_H, 0, Z_HEAD_TOP + .305), (X_H + .02, .04, Z_HEAD_TOP + .34), (X_H + .15, .14, Z_HEAD_TOP + .22), JUNCTION], M['cable'], .004),
+        kit.box('Head junction box', JUNCTION + Vector((0, .015, -.03)), (.13, .07, .10), M['paint_mid'], bevel=.005),
+        kit.decal('hot', JUNCTION + Vector((0, -.020, -.03)), .10)]
+for k in range(8):
+    a = TAU * (k + .5) / 8
+    head.append(kit.cap_screw('Head cover screw', (X_H + .080 * math.cos(a), .080 * math.sin(a), Z_HEAD_TOP + .026), 'Z', .012, 1, M['steel']))
+for k in range(4):
+    a = TAU * (k + .5) / 4
+    head += [kit.cylinder('Actuator pillar', (X_H + .048 * math.cos(a), .048 * math.sin(a), Z_HEAD_TOP + .055), .007, .072, 'Z', M['steel'], segments=12),
+             kit.between('Die centring screw', (X_H + .085 * math.cos(a), .085 * math.sin(a), Z_OUT + .026),
+                         (X_H + .106 * math.cos(a), .106 * math.sin(a), Z_OUT + .026), .005, M['steel_dark'], segments=6)]
+for k, z in enumerate((Z_HEAD_TOP - .05, Z_HEAD_TOP - .12, Z_HEAD_TOP - .19)):
+    head += vertical_band('Head heater band', X_H, 0, z, .091, .04, math.radians(8 + 14 * k),
+                          [(X_H + .23 + .02 * k, .09, z + .07), JUNCTION + Vector((-.03 + .03 * k, -.02, -.075))])
+for x in (X_E + .19, X_E + .36):                    # feed pipe heaters either side of the bolted flange pair
+    head.append(kit.heater_band('Feed pipe heater', x, .036, .10, M['heater'], M['ceramic'], (0, AX), angle=math.pi / 2 - .5,
+                                lead=(x + .05, BEAM_Y - .02, BEAM_Z + .062)))
+for dx in (-.008, .008):
+    head.append(kit.cylinder('Feed pipe flange', (X_E + .275 + dx, 0, AX), .062, .014, 'X', M['steel_dark'], segments=36))
+for k in range(6):
+    a = TAU * k / 6
+    head.append(kit.hexagon('Feed pipe flange bolt', (X_E + .275, .050 * math.cos(a), AX + .050 * math.sin(a)), .014, .050, 'X', M['steel']))
+head += [kit.cylinder('Melt pressure probe', (X_E + .10, 0, AX + .085), .006, .09, 'Z', M['copper'], segments=12),
+         kit.cable('Melt pressure lead', [(X_E + .10, 0, AX + .13), (X_E + .11, .04, AX + .18), (X_E + .15, .18, AX + .10), (X_E + .16, BEAM_Y - .02, BEAM_Z + .062)], M['cable'], .004)]
+collar = kit.ring('Head collar', Z_HEAD_TOP - .098, Z_HEAD_TOP - .074, .0905, .114, (0, 0), M['paint_dark'], segments=48)
+collar.rotation_euler.y, collar.location = -math.pi / 2, (X_H, 0, 0)
+head.append(collar)
+for dx in (-.075, .075):                            # collar arms onto the beam, with a stiffener under each
+    head += [kit.box('Head collar arm', (X_H + dx, .135, Z_HEAD_TOP - .086), (.022, .11, .024), M['paint_dark'], bevel=.003),
+             kit.plate('Head collar stiffener', [(X_H + dx, .182, Z_HEAD_TOP - .098), (X_H + dx, .182, Z_HEAD_TOP - .165), (X_H + dx, .118, Z_HEAD_TOP - .098)], .012, M['paint_dark'])]
 kit.join(head, 'ParisonHead')
 
 # Parison: hangs from the outlet; the owner sits at the outlet and scales along -Z
@@ -114,33 +195,61 @@ for frame in range(FRAMES + 1):                     # continuous growth, one par
     parison.scale = (1, 1, max(.001, t / LOOP)) if frame < FRAMES else (1, 1, 1)
     parison.keyframe_insert('scale', frame=frame)
 
-# Shuttle carriage: base rails, carriage, clamp platens, cylinders and the two mould halves
-base = [kit.box('Clamp base', (X_H, -SHUTTLE / 2, .35), (.80, SHUTTLE + .60, .70), M['paint_dark'], bevel=.008),
-        kit.louvre_panel('Clamp base skirt', X_H - .38, X_H + .38, .08, .62, -SHUTTLE - .301, M, slots=4)]
+# Shuttle carriage: closed base with two profile rails, carriage, clamp end plates, cylinders and the two mould halves
+BASE_TOP = .685
+base = kit.machine_base('Clamp base', X_H - .40, X_H + .40, -.44, .62, BASE_TOP, M)
 for dx in (-.25, .25):
-    base.append(kit.box('Shuttle rail', (X_H + dx, -SHUTTLE / 2, .72), (.04, SHUTTLE + .55, .04), M['steel']))
-# Shuttle cylinder (y .18-.55) behind the carriage on a pedestal. Its rod is fixed to a clevis under the carriage
-# plate (y .15) and runs out by the 300 mm stroke while the carriage travels to the blow station.
-base += [kit.cylinder('Shuttle cylinder', (X_H, .365, .725), .028, .37, 'Y', M['paint_accent']),
-         kit.box('Shuttle cylinder cap', (X_H, .555, .725), (.07, .02, .07), M['steel_dark']),
-         kit.box('Shuttle cylinder pedestal', (X_H, .53, .345), (.08, .06, .69), M['paint_dark'], bevel=.004)]
+    base += [kit.box('Shuttle rail', (X_H + dx, -.125, BASE_TOP + .019), (.030, .65, .038), M['steel'], bevel=.003),
+             kit.box('Shuttle rail end stop', (X_H + dx, .212, BASE_TOP + .022), (.05, .02, .044), M['rubber'], bevel=.003)]
+# Shuttle cylinder (y .18-.55) on the base behind the carriage. Its rod is fixed to a clevis under the carriage plate
+# (y .15) and runs out by the 300 mm stroke while the carriage travels to the blow station.
+base += fluid_cylinder('Shuttle cylinder', (X_H, .55, .725), (X_H, .18, .725), .028)
+CHAIN_X = X_H + .13                                 # energy chain: the carriage draws it out of a tray on the base
+base += [kit.box('Energy chain tray', (CHAIN_X + d, .40, BASE_TOP + .030), (.004, .42, .060), M['stainless'], bevel=0) for d in (-.036, .036)]
+base += [kit.box('Energy chain tray cover', (CHAIN_X, .46, BASE_TOP + .062), (.076, .30, .004), M['stainless'], bevel=0)]
+for dx in (-.012, .012):                            # shuttle cylinder hoses to the power unit
+    base.append(kit.cable('Shuttle cylinder hose', [(X_H, .543 if dx > 0 else .187, .77), (X_H - .05, .50 + dx, .83), (X_H - .10, .60 + dx, .80), (X_H - .12 + dx * 2, .70, .62)], M['rubber'], .008))
 kit.join(base, 'ClampBase')
 carriage = kit.empty('ShuttleCarriage', (0, 0, 0), group='shuttle')
 z_m = MOULD_TOP - MOULD_H / 2
-frame_parts = [kit.box('Carriage plate', (X_H, 0, .76), (.62, .34, .03), M['paint'], bevel=.006),
-               kit.box('Shuttle rod clevis', (X_H, .15, .725), (.05, .03, .05), M['steel_dark'])]
+frame_parts = [kit.box('Carriage plate', (X_H, 0, .76), (.76, .32, .03), M['paint_mid'], bevel=.005),
+               kit.box('Shuttle rod clevis', (X_H, .15, .725), (.05, .03, .05), M['steel_dark']),
+               kit.box('Clamp valve block', (X_H, .135, .80), (.18, .055, .05), M['steel'], bevel=.004)]
+for dx in (-.25, .25):                              # runner blocks straddle the rails
+    for y in (-.115, .115):
+        frame_parts += [kit.box('Runner block', (X_H + dx, y, .7365), (.07, .10, .021), M['steel_dark'], bevel=.003)]
+        frame_parts += [kit.box('Runner block side', (X_H + dx + d, y, .713), (.016, .10, .032), M['steel_dark'], bevel=.003) for d in (-.027, .027)]
+for k in range(3):
+    frame_parts += [kit.box('Clamp valve', (X_H - .055 + .055 * k, .135, .848), (.036, .050, .046), M['black'], bevel=.004),
+                    kit.box('Clamp valve coil', (X_H - .055 + .055 * k, .100, .850), (.026, .022, .030), M['paint_accent'], bevel=.003)]
+frame_parts += [kit.box('Energy chain link', (CHAIN_X, .19 + .024 * k, BASE_TOP + .028), (.056, .021, .036), M['black'], bevel=.003) for k in range(14)]
 kit.reparent(kit.cylinder('Shuttle cylinder rod', (X_H, .325, .725), .012, .35, 'Y', M['chrome']), carriage)
 # Clamp cylinders sit on the outer faces of the end plates; each rod passes through its plate to a clevis on the
 # platen and rides with that mould half (parented below), so the 80 mm stroke shows and the rod stays in its body.
+CLAMP_TOP = MOULD_TOP - .010                        # below the knife, which works between the outlet and the mould
 clamp_rods = {}
 for side in (-1, 1):
-    frame_parts.append(kit.box('Clamp end plate', (X_H + side * .27, 0, (z_m + .78) / 2 + .05), (.03, .30, z_m - .78 + .26), M['paint'], bevel=.006))
+    plate_x = X_H + side * .26
+    frame_parts += [kit.box('Clamp end plate', (plate_x, 0, (.775 + CLAMP_TOP) / 2), (.05, .30, CLAMP_TOP - .775), M['cast'], bevel=.008, segments=2),
+                    kit.box('Clamp end plate foot', (X_H + side * .31, 0, .785), (.13, .30, .022), M['cast'], bevel=.004),
+                    kit.box('Clamp cylinder flange', (X_H + side * .292, 0, z_m), (.014, .118, .118), M['steel_dark'], bevel=.003)]
+    for y in (-.12, .12):
+        frame_parts.append(kit.plate('Clamp end plate gusset', [(X_H + side * .284, y, .79), (X_H + side * .37, y, .79), (X_H + side * .37, y, .82), (X_H + side * .284, y, 1.10)], .016, M['cast']))
+        for z in (-.048, .048):
+            frame_parts.append(kit.hexagon('Clamp flange bolt', (X_H + side * .302, y * .4, z_m + z), .016, .010, 'X', M['steel']))
     body, clamp_rods[side] = kit.hydraulic_cylinder('Clamp cylinder', (X_H + side * .43, 0, z_m), (X_H + side * .285, 0, z_m), .035, .016, M,
                                                     rod_length=.16, rod_inset=.02)
     frame_parts.append(body)
+    for k, dx in enumerate((.2995, .4155)):         # both cylinder ports, down the back of the plate to the valve block
+        port = Vector((X_H + side * dx, 0, z_m + .058))
+        frame_parts += [kit.hexagon('Clamp hose fitting', port, .020, .014, 'Z', M['steel']),
+                        kit.tube_path('Clamp hose', [port, port + Vector((0, .035, .022)), (port.x, .14 + .02 * k, z_m + .02), (X_H + side * (.33 - .02 * k), .175, 1.02),
+                                                 (X_H + side * (.17 + .02 * k), .180, .85), (X_H + side * .085, .15, .795 + .018 * k)], .0085, M['rubber'], bevel_resolution=2)]
 for dy in (-.12, .12):
     for dz in (-.07, .07):
-        frame_parts.append(kit.cylinder('Clamp guide rod', (X_H, dy, z_m + dz), .008, .54, 'X', M['chrome'], segments=12))
+        frame_parts.append(kit.cylinder('Clamp guide rod', (X_H, dy, z_m + dz), .010, .60, 'X', M['chrome'], segments=16))
+        frame_parts += [kit.hexagon('Clamp guide rod nut', (X_H + side * .293, dy, z_m + dz), .032, .016, 'X', M['steel']) for side in (-1, 1)]
+frame_parts += [kit.decal('crush', (X_H - .26, -.1505, .90), .045), kit.decal('crush', (X_H + .26, -.1505, .90), .045)]
 carriage_body = kit.join(frame_parts, 'ShuttleCarriage_body')
 kit.reparent(carriage_body, carriage)
 
@@ -169,10 +278,17 @@ for side, name in ((-1, 'MoldLeft'), (1, 'MoldRight')):
     cavity = lathe(name + ' cavity', lambda h: bottle_radius(h) + .0008, heights, BOTTLE_TOP - BOTTLE_H, (X_H, 0), M['section'])
     front = kit.box('front cut', ((x0 + x1) / 2, -MOULD_W / 4 - .005, z_m), (MOULD_HALF + .01, MOULD_W / 2 + .01, MOULD_H + .02), M['section'], bevel=0)
     kit.subtract(half, [cavity, front])
-    parts = [half, kit.box(name + ' platen', (X_H + side * (MOULD_HALF + .02), 0, z_m), (.03, .28, .26), M['steel_dark'], bevel=.004),
+    platen_x, back_x = X_H + side * (MOULD_HALF + .02), X_H + side * (MOULD_HALF + .035)
+    parts = [half, kit.box(name + ' platen', (platen_x, 0, z_m - .015), (.03, .30, .23), M['steel_dark'], bevel=.004),
              kit.box(name + ' rod clevis', (X_H + side * (MOULD_HALF + .045), 0, z_m), (.02, .05, .05), M['steel_dark'], bevel=.003),
-             kit.cylinder(name + ' water in', (X_H + side * (MOULD_HALF - .02), MOULD_W / 2 + .01, z_m - .05), .006, .02, 'Y', M['hose_blue']),
-             kit.cylinder(name + ' water out', (X_H + side * (MOULD_HALF - .02), MOULD_W / 2 + .01, z_m + .05), .006, .02, 'Y', M['hose_red'])]
+             kit.box(name + ' water manifold', (platen_x, .158, z_m - .02), (.028, .016, .17), M['brass'], bevel=.003)]
+    for y in (-.12, .12):                           # guide bushings and mould clamps
+        parts += [kit.ring(name + ' bushing', back_x - .002, back_x + .008, .0105, .018, (y, z_m + dz), M['brass'], segments=20) for dz in (-.07, .07)]
+        parts += [kit.cap_screw(name + ' mould screw', (back_x + side * .004, y * .55, z_m + dz), 'X', .012, side, M['steel']) for dz in (-.08, .05)]
+    for z, key in ((z_m - .055, 'hose_blue'), (z_m + .035, 'hose_red')):        # cooling water loops ride with the half
+        fitting = Vector((X_H + side * (MOULD_HALF - .03), MOULD_W / 2 + .008, z))
+        parts += [kit.cylinder(name + ' water fitting', fitting, .008, .018, 'Y', M['brass'], segments=14),
+                  kit.cable(name + ' water hose', [fitting, fitting + Vector((0, .040, .004)), (platen_x - side * .010, .185, z + .02), (platen_x, .166, z + .012)], M[key], .007)]
     kit.reparent(kit.join(parts, name + '_body'), owner)
     for frame in range(FRAMES + 1):
         t = frame / FPS
@@ -186,9 +302,17 @@ for frame in range(FRAMES + 1):
     carriage.keyframe_insert('location', index=1, frame=frame)
 
 # Knife at the head cuts the parison between the outlet and the mould top at t = 0
-knife = kit.empty('ParisonKnife', (X_H - .10, 0, (Z_OUT + MOULD_TOP) / 2), group='shuttle')
-kit.join([kit.box('Knife blade', (.05, 0, 0), (.10, .03, .003), M['chrome'], bevel=0),
-          kit.box('Knife arm', (-.03, 0, 0), (.08, .02, .015), M['steel_dark'])], 'ParisonKnife_body').parent = knife
+Z_KNIFE = (Z_OUT + MOULD_TOP) / 2
+knife = kit.empty('ParisonKnife', (X_H - .10, 0, Z_KNIFE), group='shuttle')
+kit.join([kit.box('Knife blade', (.0425, 0, 0), (.085, .03, .003), M['chrome'], bevel=0),
+          kit.box('Knife arm', (-.03, 0, 0), (.08, .02, .015), M['steel_dark']),
+          kit.cylinder('Knife rod', (-.12, 0, 0), .004, .12, 'X', M['chrome'], segments=12)], 'ParisonKnife_body').parent = knife
+# The knife cylinder hangs under the feed pipe on an arm from the head support beam; its rod keeps 30 mm in the body.
+kit.join([*fluid_cylinder('Knife cylinder', (X_H - .33, 0, Z_KNIFE), (X_H - .17, 0, Z_KNIFE), .0085),
+          kit.box('Knife cylinder arm', (X_H - .26, .105, Z_KNIFE + .018), (.05, .25, .012), M['paint_dark'], bevel=.002),
+          kit.box('Knife cylinder hanger', (X_H - .26, BEAM_Y, (Z_KNIFE + .012 + BEAM_Z - .06) / 2), (.05, .012, BEAM_Z - .06 - Z_KNIFE - .012), M['paint_dark'], bevel=.002),
+          kit.cable('Knife air tube', [(X_H - .315, 0, Z_KNIFE + .012), (X_H - .33, .03, Z_KNIFE + .06), (X_H - .32, .16, BEAM_Z - .02), (X_H - .31, .178, BEAM_Z + .02)], M['hose_blue'], .004)],
+         'KnifeCylinder')
 for frame in range(FRAMES + 1):
     t = frame / FPS
     sweep = smooth(t, 0.0, .15) - smooth(t, .15, .40)
@@ -207,11 +331,20 @@ for frame in range(FRAMES + 1):
     t = frame / FPS
     pin.location.z = -PIN_STROKE * (smooth(t, *TIMELINE['pin_in']) - smooth(t, 7.0, 7.25))
     pin.keyframe_insert('location', index=2, frame=frame)
-station = [kit.box('Blow station bridge', (X_H, -SHUTTLE, PIN_UP + .22), (.40, .10, .04), M['paint'], bevel=.006),
-           kit.cylinder('Pin cylinder', (X_H, -SHUTTLE, PIN_UP + .33), .025, .18, 'Z', M['paint_accent']),
-           kit.hose('Blow air line', (X_H, -SHUTTLE - .03, PIN_UP + .13), (X_H + .45, -SHUTTLE - .2, PIN_UP + .3), .008, M['hose_blue'], sag=.05)]
-for dx in (-.18, .18):
-    station.append(kit.box('Blow station column', (X_H + dx, -SHUTTLE - .06, (PIN_UP + .22 + .70) / 2), (.04, .04, PIN_UP + .22 - .70), M['paint']))
+# The station hangs from a cross beam of the machine frame, clear of the shuttling clamp.
+BRIDGE_Z = PIN_UP + .22
+station = [kit.box('Blow station bridge', (X_H, -SHUTTLE, BRIDGE_Z), (.40, .11, .035), M['steel_dark'], bevel=.005),
+           *fluid_cylinder('Pin cylinder', (X_H, -SHUTTLE, PIN_UP + .42), (X_H, -SHUTTLE, PIN_UP + .24), .025),
+           kit.cylinder('Pin rod gland', (X_H, -SHUTTLE, BRIDGE_Z - .024), .018, .016, 'Z', M['brass'], segments=20),
+           kit.hexagon('Blow air fitting', (X_H, -SHUTTLE, PIN_UP + .43), .026, .022, 'Z', M['brass']),
+           kit.decal('crush', (X_H + .11, -SHUTTLE - .0555, BRIDGE_Z), .06)]
+for dx in (-.17, .17):
+    station += [kit.box('Blow station hanger', (X_H + dx, -SHUTTLE, (BRIDGE_Z + .017 + FRAME_TOP - .08) / 2), (.05, .06, FRAME_TOP - .08 - BRIDGE_Z - .017), M['paint_mid'], bevel=.004),
+                kit.box('Blow station hanger flange', (X_H + dx, -SHUTTLE, FRAME_TOP - .087), (.10, .10, .012), M['paint_mid'], bevel=.002)]
+    station += [kit.hexagon('Blow station bolt', (X_H + dx * f, -SHUTTLE + y, BRIDGE_Z - .021), .015, .009, 'Z', M['steel']) for f in (.93, 1.07) for y in (-.035, .035)]
+for z in (PIN_UP + .27, PIN_UP + .39):              # end-position switches
+    station += [kit.box('Pin position switch', (X_H + .034, -SHUTTLE - .010, z), (.012, .014, .026), M['black'], bevel=.002),
+                kit.cable('Pin switch lead', [(X_H + .040, -SHUTTLE - .010, z), (X_H + .075, -SHUTTLE, z + .03), (X_H + .11, -SHUTTLE + .02, PIN_UP + .46), (X_H + .143, -SHUTTLE + .02, PIN_UP + .50)], M['cable'], .003)]
 kit.join(station, 'BlowStation')
 
 # Formed bottle: rides in the mould; its shape key morphs the captured parison into the container
@@ -260,16 +393,143 @@ for frame in range(FRAMES + 1):
         released.location, released.scale = release_to.lerp(release_end, f), ((1, 1, 1) if t < LOOP - .1 else (.001, .001, .001))
     released.keyframe_insert('location', frame=frame)
     released.keyframe_insert('scale', frame=frame)
-chute = kit.box('Take-out chute', (0, 0, 0), (.12, .12, .01), M['stainless'], bevel=0)
-chute.location, chute.rotation_euler.x = (X_H, -SHUTTLE - .18, CONVEYOR_Z + .12), math.radians(35)
-conveyor = [chute,
-            kit.box('Conveyor belt', (X_H + .45, -SHUTTLE - .26, CONVEYOR_Z), (1.10, .16, .03), M['black'], bevel=.004),
-            kit.box('Conveyor frame', (X_H + .45, -SHUTTLE - .26, CONVEYOR_Z - .04), (1.12, .20, .05), M['stainless']),
-            kit.box('Deflashing station', (X_H + .90, -SHUTTLE - .26, CONVEYOR_Z + .16), (.22, .26, .30), M['paint'], bevel=.008),
-            kit.box('Scrap chute', (X_H + .90, -SHUTTLE - .05, .45), (.16, .16, .50), M['stainless'], bevel=.004)]
-for x in (X_H - .05, X_H + .95):
-    conveyor.append(kit.box('Conveyor leg', (x, -SHUTTLE - .26, (CONVEYOR_Z - .065) / 2), (.04, .04, CONVEYOR_Z - .065), M['stainless']))
+Y_BELT, X_TRIM = -SHUTTLE - .26, X_H + .91
+chute = [kit.box('Take-out chute', (0, 0, 0), (.13, .13, .003), M['steel_dark'], bevel=0)]
+chute += [kit.box('Take-out chute lip', (d, 0, .012), (.003, .13, .024), M['steel_dark'], bevel=0) for d in (-.065, .065)]
+chute = kit.join(chute, 'Take-out chute')           # parallel to the bottle's path, just under its base
+drop = math.atan2(release_from.z - release_to.z, release_from.y - release_to.y)
+chute.location, chute.rotation_euler.x = (X_H, Y_BELT + .095, CONVEYOR_Z + .018 + .095 * math.tan(drop) - .046), drop
+x0, x1 = X_H - .10, X_H + 1.06
+conveyor = [chute, kit.box('Conveyor belt', ((x0 + x1) / 2, Y_BELT, CONVEYOR_Z - .003), (x1 - x0, .136, .006), M['black'], bevel=0),
+            kit.box('Conveyor belt return', ((x0 + x1) / 2, Y_BELT, CONVEYOR_Z - .051), (x1 - x0, .136, .004), M['black'], bevel=0),
+            kit.box('Conveyor slide bed', ((x0 + x1) / 2, Y_BELT, CONVEYOR_Z - .012), (x1 - x0 - .05, .15, .008), M['stainless'], bevel=0)]
+for x in (x0, x1):
+    conveyor.append(kit.cylinder('Conveyor drum', (x, Y_BELT, CONVEYOR_Z - .027), .026, .14, 'Y', M['black'], segments=24))
+for side in (-1, 1):                                # aluminium side rails, bearings and bottle guides
+    rail_y = Y_BELT + side * .080
+    conveyor += [kit.box('Conveyor side rail', ((x0 + x1) / 2, rail_y, CONVEYOR_Z - .030), (x1 - x0 + .06, .012, .056), M['stainless'], bevel=.002),
+                 kit.box('Conveyor rail slot', ((x0 + x1) / 2, rail_y + side * .0062, CONVEYOR_Z - .030), (x1 - x0 + .05, .001, .008), M['black'], bevel=0),
+                 kit.cylinder('Conveyor guide rail', ((x0 + .30 + X_TRIM - .12) / 2, Y_BELT + side * .050, CONVEYOR_Z + .055), .005, X_TRIM - .42 - x0, 'X', M['steel'], segments=12)]
+    conveyor += [kit.box('Conveyor drum bearing', (x, rail_y + side * .010, CONVEYOR_Z - .027), (.05, .014, .044), M['cast'], bevel=.004) for x in (x0, x1)]
+    for x in (x0 + .32, (x0 + X_TRIM + .18) / 2, X_TRIM - .14):
+        conveyor += [kit.between('Guide rail post', (x, rail_y, CONVEYOR_Z - .01), (x, rail_y, CONVEYOR_Z + .055), .005, M['steel'], segments=10),
+                     kit.between('Guide rail clamp', (x, rail_y, CONVEYOR_Z + .055), (x, Y_BELT + side * .050, CONVEYOR_Z + .055), .004, M['steel'], segments=10)]
+conveyor += kit.stand('Conveyor stand', x0 + .08, X_TRIM - .24, Y_BELT - .06, Y_BELT + .06, CONVEYOR_Z - .059, M, front_tie=True)
+geared = kit.motor('Conveyor gearmotor', (0, 0, 0), .042, .13, 1, M)
+geared.rotation_euler.z, geared.location = -math.pi / 2, (x1, Y_BELT + .225, CONVEYOR_Z - .027)
+conveyor += [geared, kit.box('Conveyor gear head', (x1, Y_BELT + .118, CONVEYOR_Z - .027), (.08, .06, .08), M['cast'], bevel=.008, segments=2)]
+# Deflashing and leak-test station over the belt: hood with an entry tunnel, trim cylinder and test head, on a closed base;
+# the trimmed flash slides down a chute at the back into a bin.
+hood = (Y_BELT - .13, Y_BELT + .13)
+conveyor += kit.machine_base('Deflashing base', X_TRIM - .16, X_TRIM + .17, hood[0] - .01, hood[1] - .035, CONVEYOR_Z - .060, M)
+conveyor += [kit.span_box('Deflashing station', (X_TRIM - .12, hood[0], CONVEYOR_Z), (X_TRIM + .13, hood[1], CONVEYOR_Z + .32), M['paint'], bevel=.010),
+             kit.box('Deflashing tunnel', (X_TRIM - .121, Y_BELT, CONVEYOR_Z + .125), (.004, .12, .25), M['black'], bevel=0),
+             kit.box('Deflashing tunnel lip', (X_TRIM - .128, Y_BELT, CONVEYOR_Z + .257), (.020, .15, .014), M['steel'], bevel=.002),
+             kit.box('Deflashing window frame', (X_TRIM - .01, hood[0] - .003, CONVEYOR_Z + .165), (.17, .010, .20), M['black'], bevel=.003),
+             kit.box('Deflashing window', (X_TRIM - .01, hood[0] - .009, CONVEYOR_Z + .165), (.145, .004, .175), M['smoked'], bevel=0),
+             kit.box('Deflashing window back', (X_TRIM - .01, hood[0] - .0085, CONVEYOR_Z + .165), (.143, .001, .173), M['paint_dark'], bevel=0),
+             kit.box('Station controller', (X_TRIM + .095, hood[0] - .006, CONVEYOR_Z + .21), (.045, .014, .09), M['black'], bevel=.003),
+             kit.decal('crush', (X_TRIM - .01, hood[0] - .0005, CONVEYOR_Z + .035), .10),
+             *fluid_cylinder('Trim cylinder', (X_TRIM - .05, Y_BELT, CONVEYOR_Z + .47), (X_TRIM - .05, Y_BELT, CONVEYOR_Z + .32), .024),
+             *fluid_cylinder('Leak test cylinder', (X_TRIM + .06, Y_BELT, CONVEYOR_Z + .43), (X_TRIM + .06, Y_BELT, CONVEYOR_Z + .32), .017),
+             kit.plate('Flash chute', [(X_TRIM - .07, hood[1], CONVEYOR_Z - .02), (X_TRIM + .07, hood[1], CONVEYOR_Z - .02), (X_TRIM + .07, hood[1] + .20, .58), (X_TRIM - .07, hood[1] + .20, .58)], .004, M['stainless'])]
+for k, key in enumerate(('lamp_green', 'estop')):
+    conveyor.append(kit.cylinder('Station button', (X_TRIM + .095, hood[0] - .016, CONVEYOR_Z + .225 - .035 * k), .010, .008, 'Y', M[key], segments=16))
+for dx, top in ((-.05, .47), (.06, .43)):           # air tubes of the two cylinders
+    conveyor.append(kit.cable('Station air tube', [(X_TRIM + dx + .03, Y_BELT, CONVEYOR_Z + top - .006), (X_TRIM + dx + .07, Y_BELT + .02, CONVEYOR_Z + top + .02),
+                                                   (X_TRIM + .10, Y_BELT + .11, CONVEYOR_Z + .40), (X_TRIM + .09, hood[1] - .01, CONVEYOR_Z + .318)], M['hose_blue'], .004))
+bin_y = hood[1] + .30
+conveyor += [kit.box('Flash bin', (X_TRIM + dx, bin_y + dy, z), size, M['paint_mid'], bevel=.003)
+             for dx, dy, z, size in ((-.17, 0, .33, (.012, .34, .46)), (.17, 0, .33, (.012, .34, .46)), (0, -.17, .33, (.34, .012, .46)),
+                                     (0, .17, .33, (.34, .012, .46)), (0, 0, .11, (.34, .34, .02)))]
+for dx in (-.13, .13):
+    conveyor += [kit.cylinder('Flash bin castor', (X_TRIM + dx, bin_y + dy, .045), .045, .028, 'Y', M['rubber'], segments=18) for dy in (-.13, .13)]
+    conveyor += [kit.box('Flash bin castor fork', (X_TRIM + dx, bin_y + dy, .085), (.04, .04, .03), M['steel'], bevel=.003) for dy in (-.13, .13)]
 kit.join(conveyor, 'ConveyorAndDeflash')
+
+# Machine frame: four welded posts round the clamp cell, the beam that carries the head and the cross beam of the blow
+# station, sheet covers below, and polycarbonate guards with an interlocked door toward the operator.
+(fx0, fx1), (fy0, fy1), post = FRAME_X, FRAME_Y, .08
+cell = []
+for x in FRAME_X:
+    for y in FRAME_Y:
+        cell += [kit.box('Frame post', (x, y, (.016 + FRAME_TOP) / 2), (post, post, FRAME_TOP - .016), M['paint_mid'], bevel=.006, segments=2),
+                 kit.box('Frame foot plate', (x, y, .010), (.16, .16, .020), M['paint_mid'], bevel=.003)]
+        cell += [kit.hexagon('Frame anchor', (x + dx, y + dy, .027), .022, .014, 'Z', M['steel']) for dx in (-.058, .058) for dy in (-.058, .058)]
+    cell.append(kit.box('Frame side beam', (x, (fy0 + fy1) / 2, FRAME_TOP - .04), (post, fy1 - fy0 - post, post), M['paint_mid'], bevel=.005))
+for y in (*FRAME_Y, -SHUTTLE):
+    cell.append(kit.box('Frame cross beam', ((fx0 + fx1) / 2, y, FRAME_TOP - .04), (fx1 - fx0 - post, post, post), M['paint_mid'], bevel=.005))
+cell += [kit.box('Head support beam', ((fx0 + fx1) / 2, BEAM_Y, BEAM_Z), (fx1 - fx0 - post, .09, .12), M['paint_mid'], bevel=.006),
+         kit.box('Head heater raceway', (X_H - .16, BEAM_Y - .02, BEAM_Z + .075), (.42, .045, .030), M['stainless'], bevel=.002)]
+for x, d in ((fx0 + post / 2, 1), (fx1 - post / 2, -1)):
+    cell.append(kit.plate('Head beam gusset', [(x, BEAM_Y, BEAM_Z - .06), (x + d * .10, BEAM_Y, BEAM_Z - .06), (x, BEAM_Y, BEAM_Z - .18)], .012, M['paint_mid']))
+    for y in FRAME_Y:
+        cell.append(kit.plate('Frame gusset', [(x, y, FRAME_TOP - .08), (x + d * .12, y, FRAME_TOP - .08), (x, y, FRAME_TOP - .20)], .010, M['paint_mid']))
+door = kit.guard_panel('Clamp door', fx0 + post / 2 + .008, fx1 - post / 2 - .008, .87, FRAME_TOP - .09, fy0, M, handle=True, label='crush')
+door_window = split_window(door, 'Clamp door window')
+cell += [door, kit.louvre_panel('Frame cover', fx0 + post / 2 + .01, fx1 - post / 2 - .01, .12, .70, fy0 + .01, M, slots=10, side=-1),
+         kit.box('Frame lower rail', ((fx0 + fx1) / 2, fy0, .10), (fx1 - fx0 - post, .05, .04), M['paint_mid'], bevel=.003),
+         kit.box('Frame sill', ((fx0 + fx1) / 2, fy0, .715), (fx1 - fx0 - post, .05, .03), M['paint_mid'], bevel=.003),
+         kit.decal('plate_press', (fx0, fy0 - post / 2 - .0005, 1.42), .066), kit.decal('general', (fx1, fy0 - post / 2 - .0005, 1.86), .070),
+         *kit.button_box('Clamp push buttons', fx1, fy0 - post / 2 - .058, 1.42, M)]
+right = kit.guard_panel('Clamp side guard', -(fy1 - fy0 - post) / 2 + .005, (fy1 - fy0 - post) / 2 - .005, 1.17, FRAME_TOP - .09, 0, M)
+right.rotation_euler.z, right.location = -math.pi / 2, (fx1, (fy0 + fy1) / 2, 0)
+cell.append(right)                                  # the conveyor leaves through the gap below it
+kit.join(cell, 'MachineFrame')
+
+# Pneumatic panel on the right-hand post: service unit, blow pressure regulator, valve island and tubes to the station
+px, py, pz = fx1 + .21, fy0 - .03, 1.56
+air = [kit.box('Valve panel', (px, py + .012, pz), (.30, .008, .46), M['paint'], bevel=.002),
+       *[kit.box('Valve panel bracket', (fx1 + .055, py + .020, pz + dz), (.05, .010, .04), M['steel_dark'], bevel=.002) for dz in (-.17, .17)],
+       kit.box('Valve island', (px + .015, py - .012, pz - .13), (.19, .042, .035), M['steel_dark'], bevel=.003),
+       kit.box('Valve island terminal', (px - .105, py - .017, pz - .115), (.045, .052, .075), M['black'], bevel=.003),
+       *[kit.box('Valve island valve', (px - .058 + .029 * k, py - .020, pz - .092), (.024, .050, .055), M['paint_mid' if k % 2 else 'black'], bevel=.003) for k in range(6)],
+       *[kit.cylinder('Valve lamp', (px - .058 + .029 * k, py - .046, pz - .080), .004, .004, 'Y', M['lamp_green' if k < 4 else 'lamp_amber'], segments=10) for k in range(6)],
+       kit.box('Service unit head', (px, py - .018, pz + .115), (.20, .050, .030), M['paint_dark'], bevel=.004)]
+for dx, key in ((-.065, 'smoked'), (0, 'smoked'), (.065, 'paint_dark')):
+    air.append(kit.cylinder('Service unit bowl', (px + dx, py - .018, pz + .065), .022, .070, 'Z', M[key], segments=20, radius2=.024))
+    air.append(kit.cylinder('Service unit knob', (px + dx, py - .018, pz + .145), .015, .030, 'Z', M['black'], segments=16))
+for dx, dz in ((-.09, .19), (.03, .19)):
+    air += [kit.cylinder('Air gauge', (px + dx, py - .004, pz + dz), .026, .024, 'Y', M['black'], segments=24), kit.decal('gauge_bar', (px + dx, py - .0165, pz + dz), .046)]
+# supply from the compressed-air main of the pipe rack (y 1.80), over the water mains
+air += kit.pipe_run('Air supply pipe', [(px + .13, py - .018, pz + .115), (px + .13, py + .20, pz + .115), (px + .13, py + .20, 2.10), (px + .13, 1.80, 2.10), (px + .13, 1.80, 2.0)],
+                    .010, M['stainless'], M)
+air += kit.ball_valve('Air supply valve', (px + .13, py + .20, pz + .36), .010, 'Z', M, 'estop_base')
+air.append(kit.cable('Blow air hose', [(X_H, -SHUTTLE, PIN_UP + .44), (X_H + .02, -SHUTTLE - .02, PIN_UP + .52), (X_H + .20, -SHUTTLE - .10, PIN_UP + .53), (fx1 - .06, fy0 + .14, PIN_UP + .50),
+                                       (fx1 + .10, fy0 + .05, pz + .30), (px - .09, py + .035, pz + .22), (px - .09, py + .012, pz + .14)], M['hose_blue'], .009))
+for k in range(4):                                  # bundled tubes from the valve island into the frame
+    air.append(kit.cable('Valve tube', [(px - .058 + .029 * k, py - .012, pz - .148), (px - .060 + .026 * k, py - .016, pz - .21 - .008 * k), (fx1 + .075, py + .03, pz - .25 - .010 * k), (fx1 + .042, py + .05, pz - .22 - .010 * k)],
+                         M['hose_blue' if k % 2 else 'black'], .003))
+kit.join(air, 'PneumaticPanel')
+
+# Hydraulic power unit behind the clamp: tank, motor and pump, valve stack, accumulator and the pressure and return hoses
+hx, hy = X_H + .05, 1.10
+tank = [kit.span_box('Oil tank', (hx - .38, hy - .24, .10), (hx + .38, hy + .24, .50), M['paint_accent'], bevel=.010),
+        kit.box('Oil tank lid', (hx, hy, .508), (.80, .52, .016), M['paint_dark'], bevel=.003),
+        kit.motor('Pump motor', (hx - .14, hy + .04, .652), .095, .24, 1, M, feet=True),
+        kit.cylinder('Pump bell housing', (hx + .035, hy + .04, .652), .080, .07, 'X', M['cast'], segments=32),
+        kit.cylinder('Pump', (hx + .115, hy + .04, .652), .055, .09, 'X', M['cast'], segments=28),
+        kit.box('Pump foot', (hx + .035, hy + .04, .545), (.06, .16, .058), M['cast'], bevel=.004),
+        kit.box('Valve stack', (hx + .27, hy - .10, .57), (.16, .12, .11), M['steel'], bevel=.004),
+        kit.cylinder('Accumulator', (hx + .31, hy + .14, .72), .055, .34, 'Z', M['paint_accent'], segments=28),
+        kit.cylinder('Accumulator head', (hx + .31, hy + .14, .905), .055, .04, 'Z', M['paint_accent'], segments=28, radius2=.022),
+        kit.box('Accumulator clamp', (hx + .31, hy + .19, .74), (.13, .02, .04), M['steel'], bevel=.002),
+        kit.box('Oil level gauge', (hx + .31, hy - .243, .32), (.026, .010, .14), M['smoked'], bevel=.002),
+        kit.cylinder('Oil filler cap', (hx - .30, hy - .16, .535), .032, .040, 'Z', M['black'], segments=20),
+        kit.cylinder('Return filter', (hx + .10, hy - .15, .565), .042, .10, 'Z', M['black'], segments=24),
+        kit.cylinder('System pressure gauge', (hx + .27, hy - .168, .66), .030, .018, 'Y', M['black'], segments=24),
+        kit.cylinder('Gauge stem', (hx + .27, hy - .15, .635), .006, .03, 'Z', M['brass'], segments=10),
+        kit.decal('gauge_bar', (hx + .27, hy - .1775, .66), .054), kit.decal('general', (hx - .20, hy - .2405, .40), .12)]
+for k in range(3):
+    tank += [kit.box('Directional valve', (hx + .22 + .05 * k, hy - .10, .650), (.038, .10, .050), M['black'], bevel=.004),
+             kit.box('Valve solenoid', (hx + .22 + .05 * k, hy - .035, .650), (.032, .040, .036), M['paint_mid'], bevel=.003)]
+for dx in (-.32, .32):
+    tank += [kit.box('Tank foot', (hx + dx, hy, .05), (.06, .46, .10), M['paint_dark'], bevel=.004)]
+tank += kit.pipe_run('Pressure pipe', [(hx + .115, hy + .04, .70), (hx + .115, hy + .04, .78), (hx + .20, hy + .04, .78), (hx + .20, hy - .08, .78), (hx + .20, hy - .08, .68)], .010, M['steel'], M)
+for k, (dx, target) in enumerate(((.21, (X_H + .13, .62, BASE_TOP + .03)), (.25, (X_H + .20, .625, .55)), (.31, (X_H + .26, .625, .50)))):   # to the clamp base
+    tank.append(kit.cable('Hydraulic hose', [(hx + dx, hy - .16, .56), (hx + dx, hy - .24, .58 + .03 * k), ((hx + dx + target[0]) / 2, (hy + .62) / 2 - .14, .60 + .05 * k), Vector(target) + Vector((0, .06, 0)), target], M['rubber'], .011))
+tank.append(kit.cable('Head actuator hose', [(hx + .20, hy - .08, .70), (hx + .16, hy - .22, .95), (X_H - .02, BEAM_Y + .16, 1.40), (X_H - .06, BEAM_Y + .04, Z_HEAD_TOP + .14), (X_H - .075, .06, Z_HEAD_TOP + .21), (X_H - .064, .02, Z_HEAD_TOP + .185)], M['rubber'], .009))
+kit.join(tank, 'HydraulicUnit')
 
 # Blow air markers run down the pin into the bottle while inflating and holding
 air_path = [Vector((X_H, -SHUTTLE, PIN_UP + .10)), Vector((X_H, -SHUTTLE, BOTTLE_TOP - .02)), Vector((X_H, -SHUTTLE, BOTTLE_TOP - .12))]
@@ -277,8 +537,10 @@ kit.ride('AirMarker', air_path, 5, kit.path_length(air_path) / 5, 6 * kit.path_l
 pellets = kit.catmull([(ext['throat_x'], 0, AX + .75), (ext['throat_x'], 0, AX + .35), (ext['throat_x'], 0, AX + .06)], 6)
 kit.ride('FeedPellet', pellets, 8, kit.path_length(pellets) / 8, 2 * kit.path_length(pellets), M['pellet'], .005, FRAMES, 'pellet', group='flow')
 
-kit.cabinet('Control cabinet', (ext['x_rear'] - .2, .45, 0), (ext['x_rear'] + .6, .85, 1.90), M)
-kit.stack_light('Stack light', (ext['x_rear'] + .2, .65, 1.90), M)
+kit.cabinet('Control cabinet', (ext['x_rear'] - .2, .95, 0), (ext['x_rear'] + .7, 1.35, 1.95), M)
+kit.stack_light('Stack light', (ext['x_rear'] + .1, 1.15, 1.95), M)
+kit.dryer('Resin dryer', ext['throat_x'] + .15, .98, M, ext['hopper_ports'])
+kit.plant_services('Plant services', ext['x_rear'] - .3, X_H + 1.3, 1.78, M, drops=(X_E - .35, X_H + .80))
 kit.hmi_pedestal('Operator panel', (ext['x_rear'] + .3, -.70, 0), (ext['x_rear'] + .3, -.70, 1.42), M)
 kit.bake_linear()
 
@@ -289,12 +551,12 @@ def three(v):
 
 
 control = lines.control
-centre = [(ext['x_rear'] + X_H + 1.1) / 2, 1.05, 0]
+centre = [(ext['x_rear'] + X_H + 1.1) / 2, 1.27, 0]
 T = TIMELINE
 META = {
     'id': 'blowmolding', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/blowmolding-motion-poster.png', 'model': 'assets/equipment/blowmolding-motion.glb',
-    'center': centre, 'span': [X_H + 1.3 - ext['x_rear'] + .3, 2.3], 'zoom': [.7, 14],
+    'center': centre, 'span': [X_H + 1.3 - ext['x_rear'] + .3, 2.95], 'zoom': [.7, 14],
     'controls': [control('parison', '패리슨 토출 진행', 'Parison extrusion progress', 100, '%', [0, LOOP]),
                  control('mold', '금형 개방량', 'Mold opening', 100, '%', [LOOP, T['capture'][0]]),
                  control('pin', '블로우 핀 삽입량', 'Blow pin insertion', 100, '%', T['pin_in']),
@@ -302,7 +564,7 @@ META = {
     'initial': {'parison': 0, 'mold': 100, 'pin': 0, 'inflate': 0},
     'turns': {'screw': 12},
     'views': [{'key': 'all', 'label': ['전체 설비', 'Whole machine'], 'center': centre, 'zoom': 1},
-              kit.camera_view('screw', ['스크류·배럴 단면', 'Screw & barrel cutaway'], (-.6, 0, AX), (1.2, -6.0, 5.2), 3.4),
+              kit.camera_view('screw', ['스크류·배럴 단면', 'Screw & barrel cutaway'], (X_E - .6, 0, AX), (1.2, -6.0, 5.2), 3.4),
               kit.camera_view('finish', ['금형·블로우 핀', 'Mold & blow pin'], (X_H, -SHUTTLE / 2, z_m), (1.2, -6.0, 2.5), 4.5),
               kit.camera_view('head', ['패리슨 헤드', 'Parison head'], (X_H, 0, Z_OUT), (1.2, -6.0, 2.0), 6)],
     'heat': {'input': 'process', 'reference': 'process',
@@ -352,30 +614,8 @@ META = {
              'sources': 'output/research/pha-equipment-realism-20261017/pack-b-answer-notes.md'},
 }
 
-floor = kit.floor('Floor', ext['x_rear'] - .3, X_H + 1.3, -.95, 1.0, M)
-kit.studio_world(.8, 'studio.exr')
-sc.frame_set(round(3.0 * FPS))
-bpy.context.view_layer.update()
-camera = kit.ortho_camera('Line camera', (centre[0] + 4, -9, 5), (centre[0], 0, 1.0), 6)
-orientation = camera.rotation_euler.to_matrix()
-right, up = orientation.col[0], orientation.col[1]
-corners = [obj.matrix_world @ Vector(c) for obj in sc.objects if obj.type == 'MESH' and obj is not floor for c in obj.bound_box]
-xs, ys = [p.dot(right) for p in corners], [p.dot(up) for p in corners]
-camera.location += right * ((min(xs) + max(xs)) / 2 - camera.location.dot(right)) + up * ((min(ys) + max(ys)) / 2 - camera.location.dot(up))
-camera.data.ortho_scale = max(max(xs) - min(xs), (max(ys) - min(ys)) * 16 / 9) * 1.06
-kit.area_light('Key light', (centre[0] - 2, -4.5, 5.5), (centre[0], 0, 1.0), 1300, 5)
-kit.area_light('Rim light', (centre[0] + 2, 3.5, 4.5), (centre[0], 0, 1.0), 550, 4, (.9, .95, 1))
-kit.render_still(OUT / 'blowmolding-motion-poster.png', 1280, 720, samples=48)
-for obj in [floor, camera] + [o for o in sc.objects if o.type == 'LIGHT']:
-    bpy.data.objects.remove(obj, do_unlink=True)
-sc.frame_set(0)
-sc['motion_scope'] = 'Teaching rig; Pack B teaching dimensions and 12 s timeline, no OEM drawing or PHA blow-moulding setting.'
-sc['motion_controls'] = json.dumps(META['controls'], ensure_ascii=False)
-bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'blowmolding-motion.blend'), compress=True)
-kit.export_glb(OUT / 'blowmolding-motion.glb')
-META['blender'] = bpy.app.version_string
-META['groups'] = sorted({obj.get('motion_group') for obj in sc.objects if obj.get('motion_group')})
-(OUT / 'blowmolding-motion.json').write_text(json.dumps(META, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+kit.floor('Floor', ext['x_rear'] - .3, X_H + 1.3, -.9, 1.45, M)
+kit.publish(OUT, META, round(3.0 * FPS), 'finish', 'Teaching rig; Pack B teaching dimensions and 12 s timeline, no OEM drawing or PHA blow-moulding setting.',
+            hide=[door_window])                     # the close-up looks through the door: no pane between lens and mould
 lines.write_manifest()
 print('BLOWMOLDING_EXPORT_OK', flush=True)

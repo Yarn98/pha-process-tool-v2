@@ -8,12 +8,12 @@
   "poster": "assets/equipment/castfilm-motion-poster.png",
   "model": "assets/equipment/castfilm-motion.glb",
   "center": [
-    0.4225000000000001,
-    1.0,
+    0.48250000000000015,
+    1.06,
     0
   ],
   "span": [
-    6.754999999999999,
+    6.975,
     2.6
   ],
   "zoom": [
@@ -303,8 +303,8 @@
         "Whole line"
       ],
       "center": [
-        0.4225000000000001,
-        1.0,
+        0.48250000000000015,
+        1.06,
         0
       ],
       "zoom": 1
@@ -334,15 +334,15 @@
         "Die, air gap & chill roll"
       ],
       "center": [
-        0.55,
-        1.119,
+        0.63,
+        1.029,
         0
       ],
-      "zoom": 4.5,
+      "zoom": 3.5,
       "position": [
-        1.05,
-        2.019,
-        8.0
+        5.03,
+        2.929,
+        6.6
       ]
     },
     {

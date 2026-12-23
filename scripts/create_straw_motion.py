@@ -21,7 +21,6 @@ distance from the die so the player can grow them out of the head.
 
 It replaces the borrowed Straw Optimizer v2 rig; that snapshot stays in assets/equipment/sources for provenance.
 """
-import json
 import math
 import sys
 from pathlib import Path
@@ -80,43 +79,68 @@ M = kit.palette()
 M['water'] = kit.material('Water / warm bath', '#5E9EA6', 0, .05, alpha=.3)
 M['belt'] = kit.material('Rubber / haul-off belt', '#2B2D2F', 0, .75)
 M['straw'] = kit.material('Polymer / straw', '#E3DCC2', 0, .38)
+M['tote'] = kit.material('Plastic / blue tote', '#3F6FA3', 0, .5)
 
 
-def legs(name, x0, x1, top, half_width, count=2):
-    """Square legs with levelling feet under a frame from x0 to x1 at height ``top``."""
-    parts = []
-    for i in range(count):
-        x = x0 + (x1 - x0) * i / max(count - 1, 1)
-        for y in (-half_width, half_width):
-            parts.append(kit.box(name, (x, y, top / 2), (.04, .04, top), M['paint_dark']))
-            parts.append(kit.leveling_mount(name + ' mount', (x, y, 0), M))
-    return parts
+def fan(name, x, y, mats, r=.11):
+    """Air-wipe blower on a base plate with rubber feet, motor toward the line. Returns (parts, outlet point)."""
+    z = r + .10
+    parts = kit.radial_blower(name, x, y, z, mats, r=r)
+    parts += [kit.box(name + ' base plate', (x, y - .06, .075), (r * 2.6, r * 3.0, .02), mats['paint_dark'], bevel=.004),
+              kit.box(name + ' saddle', (x, y, .10), (r * 1.5, r * .8, .05), mats['paint_dark'], bevel=.003),
+              kit.box(name + ' motor saddle', (x, y - r * 1.05, (z - r * .55 + .085) / 2), (r * .8, r * .6, z - r * .55 - .085), mats['paint_dark'], bevel=.003),
+              kit.cylinder(name + ' outlet spigot', (x + r * .5, y, z + r * 1.25 + .025), .024, .06, 'Z', mats['steel'], segments=20)]
+    parts += [kit.cylinder(name + ' mount', (x + dx * r, y - .06 + dy * r, .033), .024, .066, 'Z', mats['rubber'], segments=14) for dx in (-1, 1) for dy in (-1.2, 1.2)]
+    return parts, Vector((x + r * .5, y, z + r * 1.25 + .05))
 
 
 ext = kit.single_screw_extruder('Extruder', D, 33, ADAPTER[0], AX, M, FRAMES, TURNS['screw'], zones=3)   # zone1-zone3
 
 # Adapter with screen changer and melt sensors, then the four-outlet tube head with mandrel air
+HX = (HEAD[0] + HEAD[1]) / 2
 head = [kit.cylinder('Adapter', ((ADAPTER[0] + ADAPTER[1]) / 2, 0, AX), .06, ADAPTER[1] - ADAPTER[0], 'X', M['steel'], segments=40),
         kit.heater_band('Adapter heater', .04, .061, .04, M['heater'], M['ceramic'], (0, AX)),
-        kit.box('Screen changer plate', (.10, 0, AX), (.035, .32, .14), M['steel_dark'], bevel=.004),
-        kit.box('Screen changer block', (.10, -.21, AX), (.05, .10, .15), M['paint'], bevel=.006),
-        kit.cylinder('Screen changer cylinder', (.10, -.33, AX), .025, .16, 'Y', M['chrome']),
-        kit.cylinder('Melt pressure sensor', (.05, 0, AX + .09), .006, .06, 'Z', M['stainless']),
-        kit.cylinder('Melt pressure head', (.05, 0, AX + .13), .014, .03, 'Z', M['stainless']),
-        kit.cylinder('Melt temperature probe', (.135, 0, AX + .085), .004, .05, 'Z', M['copper']),
-        kit.cylinder('Tube head body', ((HEAD[0] + HEAD[1]) / 2, 0, AX), HEAD_R, HEAD[1] - HEAD[0], 'X', M['steel'], segments=48),
-        kit.cylinder('Tube head face plate', (HEAD[1] + .006, 0, AX), HEAD_R - .004, .012, 'X', M['steel_dark'], segments=48),
-        kit.box('Tube head support', ((HEAD[0] + HEAD[1]) / 2, 0, (AX - HEAD_R) / 2), (.08, .12, AX - HEAD_R), M['paint_dark']),
-        kit.leveling_mount('Tube head support mount', ((HEAD[0] + HEAD[1]) / 2, 0, 0), M),
-        kit.box('Mandrel air manifold', (HEAD[0] + .05, 0, AX + HEAD_R + .022), (.03, .16, .02), M['brass'], bevel=.002),
-        kit.box('Mandrel air regulator', (HEAD[0] + .05, .30, AX + .20), (.08, .06, .10), M['paint'], bevel=.006),
-        kit.cylinder('Mandrel air gauge', (HEAD[0] + .05, .27, AX + .26), .022, .01, 'Y', M['steel_dark']),
-        kit.hose('Mandrel air line', (HEAD[0] + .05, .27, AX + .17), (HEAD[0] + .05, .08, AX + HEAD_R + .03), .006, M['hose_blue'], sag=.03)]
+        kit.cylinder('Melt pressure sensor', (.05, 0, AX + .09), .006, .06, 'Z', M['stainless'], segments=14),
+        kit.cylinder('Melt pressure head', (.05, 0, AX + .13), .014, .03, 'Z', M['stainless'], segments=20),
+        kit.cable('Melt pressure lead', [(.05, 0, AX + .145), (.045, .02, AX + .20), (.10, .11, AX + .12), (.18, .13, AX + .02)], M['cable'], .004),
+        kit.cylinder('Melt temperature probe', (.135, 0, AX + .085), .004, .05, 'Z', M['copper'], segments=12)]
+# Slide-plate screen changer: the hydraulic cylinder on tie rods pushes the plate across the melt channel
+head += [kit.box('Screen changer plate', (.10, 0, AX), (.035, .32, .14), M['steel_dark'], bevel=.004),
+         kit.box('Screen changer flange', (.10, -.168, AX), (.075, .016, .14), M['steel'], bevel=.003),
+         kit.cylinder('Screen changer rod', (.10, -.225, AX), .013, .11, 'Y', M['chrome'], segments=20),
+         kit.cylinder('Screen changer cylinder', (.10, -.345, AX), .033, .13, 'Y', M['paint_accent'], segments=28)]
+head += [kit.box('Screen changer cylinder cap', (.10, y, AX), (.080, .024, .080), M['steel_dark'], bevel=.004) for y in (-.276, -.414)]
+head += [kit.cylinder('Screen changer tie rod', (.10 + dx, -.29, AX + dz), .005, .26, 'Y', M['steel'], segments=10) for dx in (-.031, .031) for dz in (-.031, .031)]
+for y, end in ((-.276, -.19), (-.414, -.26)):           # hoses drop to bulkhead fittings in the machine base
+    head += [kit.cylinder('Screen changer port', (.10, y, AX - .047), .008, .016, 'Z', M['brass'], segments=12),
+             kit.cylinder('Screen changer bulkhead', (-.03, end, ext['frame_top'] + .010), .013, .024, 'Z', M['brass'], segments=12),
+             kit.cable('Screen changer hose', [(.10, y, AX - .055), (.09, y, AX - .13), (-.02, end - .02, AX - .16), (-.03, end, ext['frame_top'] + .02)], M['rubber'], .007)]
+head += [kit.cylinder('Tube head body', (HX, 0, AX), HEAD_R, HEAD[1] - HEAD[0], 'X', M['steel'], segments=48),
+         kit.cylinder('Tube head face plate', (HEAD[1] + .006, 0, AX), HEAD_R - .004, .012, 'X', M['steel_dark'], segments=48),
+         *kit.stand('Tube head support', HX, HX, -.09, .09, AX - .120, M, tie=.25),
+         kit.box('Tube head saddle', (HX, 0, AX - .111), (.06, .14, .018), M['steel'], bevel=.002),
+         kit.box('Tube head terminal box', (HX, .150, AX - .03), (.18, .06, .10), M['paint_mid'], bevel=.005),
+         kit.box('Tube head terminal bracket', (HX, .118, AX - .10), (.05, .010, .10), M['paint_dark'], bevel=.002),
+         kit.decal('hot', (HEAD[0] + .010, -.0755, AX), .046, ((1, 0, 0), (0, 0, 1)))]
+# Mandrel air: filter-regulator on a floor post, one needle valve per lane on the head
+AIR = (HEAD[0] + .05, .30)
+head += [kit.box('Mandrel air manifold', (AIR[0], 0, AX + HEAD_R + .022), (.03, .16, .02), M['brass'], bevel=.002),
+         kit.box('Mandrel air post', (AIR[0], AIR[1] + .05, .60), (.035, .035, 1.20), M['paint_dark'], bevel=.003),
+         kit.box('Mandrel air post foot', (AIR[0], AIR[1] + .05, .007), (.18, .18, .014), M['paint_dark'], bevel=.003),
+         kit.box('Mandrel air regulator', (AIR[0], AIR[1], AX + .16), (.066, .070, .060), M['paint_mid'], bevel=.005),
+         kit.cylinder('Mandrel air regulator knob', (AIR[0], AIR[1], AX + .21), .022, .040, 'Z', M['black'], segments=20),
+         kit.cylinder('Mandrel air filter bowl', (AIR[0], AIR[1], AX + .095), .024, .070, 'Z', M['smoked'], segments=20),
+         kit.cylinder('Mandrel air gauge', (AIR[0], AIR[1] - .043, AX + .16), .026, .016, 'Y', M['black'], segments=24),
+         kit.decal('gauge_bar', (AIR[0], AIR[1] - .0512, AX + .16), .047),
+         kit.hose('Mandrel air line', (AIR[0] - .034, AIR[1], AX + .16), (AIR[0], .08, AX + HEAD_R + .022), .006, M['hose_blue'], sag=.01, bulge=(-.03, 0, 0)),
+         kit.cylinder('Mandrel air bulkhead', (ADAPTER[0] + .040, .25, .66), .012, .024, 'X', M['brass'], segments=12),
+         kit.cable('Mandrel air supply', [(AIR[0] + .034, AIR[1], AX + .16), (AIR[0] + .055, AIR[1], AX + .06), (AIR[0] + .02, AIR[1] - .01, .85), (AIR[0] - .09, .26, .69), (ADAPTER[0] + .05, .25, .66)], M['hose_blue'], .006)]
 for x in (HEAD[0] + .04, HEAD[0] + .10, HEAD[0] + .16):
-    head.append(kit.heater_band('Tube head heater', x, HEAD_R + .001, .05, M['heater'], M['ceramic'], (0, AX)))
+    head.append(kit.heater_band('Tube head heater', x, HEAD_R + .001, .05, M['heater'], M['ceramic'], (0, AX), angle=math.pi * .26, lead=(x, .150, AX + .02)))
 for y in LANES:
-    head.append(kit.cylinder('Die tip', (HEAD[1] + .021, y, AX), .009, .018, 'X', M['steel_dark'], radius2=.005, segments=24))
-    head.append(kit.cylinder('Mandrel air fitting', (HEAD[0] + .05, y, AX + HEAD_R + .006), .004, .012, 'Z', M['brass'], segments=12))
+    head += [kit.cylinder('Die tip', (HEAD[1] + .021, y, AX), .009, .018, 'X', M['steel_dark'], radius2=.005, segments=24),
+             kit.cylinder('Mandrel air fitting', (AIR[0], y, AX + HEAD_R + .006), .004, .012, 'Z', M['brass'], segments=12),
+             kit.cylinder('Mandrel air needle valve', (AIR[0], y, AX + HEAD_R + .042), .0075, .020, 'Z', M['black'], segments=12)]
 for i in range(8):
     a = TAU * (i + .5) / 8
     head.append(kit.cap_screw('Die centring bolt', (HEAD[1] + .012, .062 * math.cos(a), AX + .062 * math.sin(a)), 'X', .007, 1, M['steel']))
@@ -124,47 +148,70 @@ kit.join(head, 'AdapterAndTubeHead')
 
 
 def tank(name, x0, x1, floor_z, wall_top, lid=None):
-    """Open stainless water tank across the lanes (300 mm wide) on legs."""
+    """Stainless water tank across the lanes (300 mm wide) in a drip tray on a welded stand."""
     xc, length = (x0 + x1) / 2, x1 - x0
     parts = [kit.box(name + ' floor', (xc, 0, floor_z), (length, .30, .003), M['stainless'], bevel=0),
              kit.box(name + ' water', (xc, 0, (floor_z + WATER) / 2), (length - .01, .294, WATER - floor_z), M['water'], bevel=0),
-             kit.box(name + ' frame', (xc, 0, floor_z - .02), (length + .04, .34, .03), M['paint_dark'])]
+             kit.box(name + ' drip tray', (xc, 0, floor_z - .0075), (length + .09, .42, .012), M['stainless'], bevel=.003)]
     for y in (-.151, .151):
         parts.append(kit.box(name + ' wall', (xc, y, (floor_z + wall_top) / 2), (length, .003, wall_top - floor_z), M['stainless'], bevel=0))
+        parts.append(kit.box(name + ' rim', (xc, y * 1.05, wall_top - .003), (length + .01, .022, .006), M['stainless'], bevel=.001))
     for x in (x0, x1):
         parts.append(kit.box(name + ' end', (x, 0, (floor_z + wall_top) / 2), (.004, .30, wall_top - floor_z), M['stainless'], bevel=0))
+        parts.append(kit.box(name + ' lane seal', (x, 0, AX), (.016, .20, .045), M['rubber'], bevel=.002))
     if lid:
         parts.append(kit.box(name + ' lid', (xc, 0, wall_top + .003), (length, .30, .006), M[lid], bevel=0))
-    parts += legs(name + ' leg', x0 + .08, x1 - .08, floor_z - .035, .14, count=max(2, round(length / 1.3) + 1))
-    return parts
+    return parts + kit.stand(name + ' stand', x0 + .10, x1 - .10, -.165, .165, floor_z - .0135, M, bays=max(1, round(length / 1.35)))
 
 
-# Vacuum sizing tank: sizing plates hold the OD while the vacuum draws the soft tube onto them; clear lid.
-vac = tank('Vacuum tank', VAC[0], VAC[1], AX - .12, AX + .10, lid='smoked')
+# Vacuum sizing tank: sizing plates hold the OD while the vacuum draws the soft tube onto them; clamped clear lid.
+VX, VTOP = (VAC[0] + VAC[1]) / 2, AX + .10
+vac = tank('Vacuum tank', VAC[0], VAC[1], AX - .12, VTOP, lid='smoked')
 for x in (VAC[0] + .03, VAC[0] + .26, VAC[0] + .52):
     vac.append(kit.box('Sizing plate', (x, 0, AX - .02), (.008, .24, .16), M['brass'], bevel=.001))
     for y in LANES:
         vac.append(kit.ring('Sizing sleeve', x - .012, x + .012, STRAW_R + .0002, STRAW_R + .004, (y, AX), M['brass'], segments=16))
-vac += [kit.cylinder('Vacuum gauge', ((VAC[0] + VAC[1]) / 2, .10, AX + .16), .03, .012, 'Y', M['steel_dark']),
-        kit.cylinder('Vacuum gauge stem', ((VAC[0] + VAC[1]) / 2, .10, AX + .125), .005, .05, 'Z', M['stainless']),
-        kit.box('Vacuum pump', ((VAC[0] + VAC[1]) / 2, .42, .22), (.30, .22, .28), M['paint_accent'], bevel=.01),
-        kit.hose('Vacuum line', ((VAC[0] + VAC[1]) / 2 - .1, .32, .32), (VAC[0] + .2, .152, AX + .06), .014, M['rubber'], sag=.05)]
+for x in (VAC[0] + .06, VX, VAC[1] - .06):              # toggle clamps in front, hinges behind
+    vac += [kit.box('Lid clamp', (x, -.165, VTOP - .012), (.028, .012, .050), M['steel_dark'], bevel=.003),
+            kit.box('Lid clamp hook', (x, -.152, VTOP + .011), (.022, .036, .008), M['steel'], bevel=.002),
+            kit.cylinder('Lid hinge', (x, .160, VTOP + .006), .007, .07, 'X', M['steel'], segments=12)]
+vac += [kit.box('Pump shelf', (VX, 0, .2125), (VAC[1] - VAC[0] - .20, .36, .02), M['paint_mid'], bevel=.003),
+        kit.vacuum_pump('Vacuum pump', VX, .02, M, z=.2225),
+        kit.cable('Vacuum line', [(VX + .055, .02, .53), (VX + .05, .09, .68), (VX - .02, .265, .84), (VX - .08, .27, AX), (VX - .10, .165, AX + .065)], M['rubber'], .014),
+        kit.cylinder('Vacuum fitting', (VX - .10, .163, AX + .065), .020, .022, 'Y', M['brass'], segments=18),
+        kit.cylinder('Vacuum gauge', (VAC[1] - .14, -.161, AX + .02), .032, .016, 'Y', M['black'], segments=26),
+        kit.decal('gauge_bar', (VAC[1] - .14, -.1692, AX + .02), .058),
+        kit.decal('plate_line', (VAC[0] + .16, -.1528, AX - .03), .10)]
 kit.join(vac, 'VacuumSizingTank')
 
 # Cooling bath: warm water (the CB0400A source gives 70-75 C), three guide pulleys under the lanes, air wipe at exit
+BX = (BATH[0] + BATH[1]) / 2
 bath = tank('Cooling bath', BATH[0], BATH[1], BATH_FLOOR, AX + .05)
-bath += [kit.box('Bath temperature control unit', ((BATH[0] + BATH[1]) / 2, .48, .35), (.45, .28, .70), M['paint'], bevel=.01),
-         kit.box('Bath TCU display', ((BATH[0] + BATH[1]) / 2 - .1, .339, .58), (.12, .004, .07), M['screen'], bevel=0),
-         kit.hose('Bath supply', ((BATH[0] + BATH[1]) / 2 - .15, .34, .45), (BATH[0] + .5, .152, AX), .014, M['hose_red'], sag=.06),
-         kit.hose('Bath return', ((BATH[0] + BATH[1]) / 2 + .15, .34, .45), (BATH[1] - .5, .152, BATH_FLOOR + .03), .014, M['hose_blue'], sag=.06)]
-bath.append(kit.cylinder('Bath thermometer well', (BATH[0] + .25, .12, WATER + .01), .004, .05, 'Z', M['stainless']))
+heater, warm, back = kit.water_unit('Bath temperature control unit', BX - .15, .66, M)
+FEED_IN, FEED_OUT = (BX - .85, .160, AX - .02), (BX + .60, .160, BATH_FLOOR + .035)
+bath += [heater, kit.hose('Bath supply', warm, FEED_IN, .014, M['hose_red'], sag=-.07), kit.hose('Bath return', back, FEED_OUT, .014, M['hose_blue'], sag=-.07),
+         *[kit.cylinder('Bath hose fitting', p, .018, .020, 'Y', M['brass'], segments=16) for p in (FEED_IN, FEED_OUT)],
+         *kit.pipe_run('Bath drain', [(BATH[1] - .24, .15, BATH_FLOOR + .02), (BATH[1] - .24, .28, BATH_FLOOR + .02), (BATH[1] - .24, .28, .06)], .014, M['stainless'], M, clamps=1),
+         *kit.ball_valve('Bath drain valve', (BATH[1] - .24, .28, .52), .013, 'Z', M),
+         kit.cylinder('Bath thermometer well', (BATH[0] + .25, .12, WATER + .01), .004, .05, 'Z', M['stainless'], segments=12),
+         kit.cylinder('Bath thermometer', (BX, -.161, AX - .02), .032, .016, 'Y', M['black'], segments=26),
+         kit.decal('gauge_c', (BX, -.1692, AX - .02), .058),
+         kit.decal('plate_line', (BATH[0] + .30, -.1528, AX - .02), .10)]
 for x in [(a + b) / 2 for a, b in zip((BATH[0],) + GUIDES, GUIDES + (BATH[1],))]:     # combs keep the 40 mm lane pitch
     bath.append(kit.box('Lane spacer comb', (x, 0, AX + STRAW_R + .005), (.006, .20, .01), M['stainless'], bevel=0))
+    bath += [kit.box('Lane comb hanger', (x, y, AX + .032), (.012, .004, .054), M['stainless'], bevel=0) for y in (-.100, .100)]
+    bath.append(kit.box('Lane comb bridge', (x, 0, AX + .056), (.022, .318, .006), M['stainless'], bevel=.001))
+TABLE = AX - .125                                       # upper face of the measuring table that carries air wipe and gauge
 bath += [kit.box('Air wipe upper', (WIPE_X, 0, AX + .025), (.04, .22, .03), M['steel'], bevel=.003),
-         kit.box('Air wipe lower', (WIPE_X, 0, AX - .025), (.04, .22, .03), M['steel'], bevel=.003),
-         kit.box('Air wipe blower', (WIPE_X - .1, .40, .30), (.22, .18, .22), M['paint_accent'], bevel=.008),
-         kit.hose('Air wipe line', (WIPE_X - .1, .32, .40), (WIPE_X, .11, AX + .04), .016, M['rubber'], sag=.05)]
-bath += legs('Air wipe stand', WIPE_X, WIPE_X, AX - .04, .10, count=1)
+         kit.box('Air wipe lower', (WIPE_X, 0, AX - .025), (.04, .22, .03), M['steel'], bevel=.003)]
+for y in (-.095, .095):
+    bath += [kit.cylinder('Air wipe column', (WIPE_X, y, (TABLE + AX + .06) / 2), .007, AX + .06 - TABLE, 'Z', M['chrome'], segments=14),
+             kit.cylinder('Air wipe clamp knob', (WIPE_X, y, AX + .062), .012, .016, 'Z', M['black'], segments=12)]
+blower, outlet = fan('Air wipe blower', WIPE_X + .10, .56, M)
+bath += blower
+for z, reach in ((AX + .025, .22), (AX - .025, .16)):
+    bath += [kit.cylinder('Air wipe spigot', (WIPE_X, .120, z), .013, .03, 'Y', M['brass'], segments=16),
+             kit.cable('Air wipe line', [outlet, outlet + Vector((0, -.02, .22)), (WIPE_X + .03, .13 + reach, z - .02), (WIPE_X, .132, z)], M['rubber'], .015)]
 kit.join(bath, 'CoolingBath')
 for i, x in enumerate(GUIDES):
     kit.roll('BathGuidePulley%d' % (i + 1), x, AX - STRAW_R - GUIDE_R, GUIDE_R, .18, M, 'haul', TURNS['guide'], FRAMES, 1,
@@ -175,22 +222,41 @@ gauge = [kit.box('Gauge frame top', (GAUGE_X, 0, AX + .11), (.05, .32, .03), M['
          kit.box('Gauge frame bottom', (GAUGE_X, 0, AX - .11), (.05, .32, .03), M['paint'], bevel=.004),
          kit.box('Gauge emitter', (GAUGE_X, 0, AX + .07), (.06, .22, .05), M['steel_dark'], bevel=.004),
          kit.box('Gauge receiver', (GAUGE_X, 0, AX - .07), (.06, .22, .05), M['steel_dark'], bevel=.004),
-         kit.box('Gauge display', (GAUGE_X, -.12, AX + .19), (.10, .02, .07), M['screen'], bevel=.003)]
+         kit.box('Gauge emitter window', (GAUGE_X, 0, AX + .0445), (.018, .18, .002), M['smoked'], bevel=0),
+         kit.box('Gauge receiver window', (GAUGE_X, 0, AX - .0445), (.018, .18, .002), M['smoked'], bevel=0),
+         kit.box('Gauge display bracket', (GAUGE_X, -.10, AX + .135), (.03, .03, .03), M['steel_dark'], bevel=.002),
+         kit.box('Gauge display housing', (GAUGE_X, -.10, AX + .195), (.14, .06, .10), M['paint_dark'], bevel=.006),
+         kit.box('Gauge display', (GAUGE_X, -.1315, AX + .200), (.11, .003, .06), M['screen'], bevel=0),
+         kit.cable('Gauge cable', [(GAUGE_X, .10, AX + .125), (GAUGE_X, .13, AX + .17), (GAUGE_X, .22, AX + .05), (GAUGE_X, .20, TABLE - .05), (GAUGE_X, .155, .22)], M['cable'], .005)]
 for y in (-.15, .15):
     gauge.append(kit.box('Gauge frame side', (GAUGE_X, y, AX), (.05, .02, .25), M['paint'], bevel=.003))
-gauge += legs('Gauge stand', GAUGE_X, GAUGE_X, AX - .125, .10, count=1)
+gauge.append(kit.box('Measuring table', ((WIPE_X + GAUGE_X) / 2 + .01, 0, TABLE - .006), (.36, .36, .012), M['stainless'], bevel=.002))
+gauge += kit.stand('Gauge stand', WIPE_X - .01, GAUGE_X + .03, -.13, .13, TABLE - .012, M, front_tie=True)
 kit.join(gauge, 'DiameterGauge')
 
 # Belt haul-off: lower and upper belts, two pairs side by side, on drums turning at 1000 v / (pi d)
-haul = [kit.box('Haul-off frame', ((HAUL[0] + HAUL[1]) / 2, .02, AX - .30), (.70, .44, .04), M['paint_dark']),
-        kit.box('Haul-off housing', ((HAUL[0] + HAUL[1]) / 2, .19, AX), (.70, .02, .52), M['paint'], bevel=.006),
-        kit.box('Haul-off cover', ((HAUL[0] + HAUL[1]) / 2, .02, AX + .27), (.70, .38, .02), M['paint'], bevel=.006),
+MID = (HAUL[0] + HAUL[1]) / 2
+haul = [kit.box('Haul-off frame', (MID, .02, AX - .30), (.70, .44, .04), M['paint_dark']),
+        kit.box('Haul-off housing', (MID, .19, AX), (.70, .02, .52), M['paint'], bevel=.006),
+        kit.box('Haul-off cover', (MID, .02, AX + .27), (.72, .40, .022), M['paint'], bevel=.008, segments=2),
         kit.guard_panel('Haul-off guard', HAUL[0] - .1, HAUL[1] + .1, AX - .24, AX + .25, -.15, M, handle=True),
-        kit.box('Haul-off gearmotor', (HAUL[1] - .05, .30, AX), (.14, .18, .14), M['paint_accent'], bevel=.008)]
+        kit.box('Haul-off gear head', (HAUL[1] - .05, .255, AX), (.14, .11, .26), M['cast'], bevel=.012, segments=2)]
+geared = kit.motor('Haul-off gearmotor', (0, 0, 0), .06, .20, 1, M)
+geared.rotation_euler.z, geared.location = -math.pi / 2, (HAUL[1] - .05, .43, AX)
+haul.append(geared)
+haul += [kit.box('Belt cylinder bracket', (MID, y, AX + .2575), (.06, .05, .005), M['steel_dark'], bevel=0) for y in BELTS]
+haul += kit.stand('Haul-off stand', HAUL[0] - .10, HAUL[1] + .10, -.15, .19, AX - .32, M, post=.06, front_tie=True)
+haul += [kit.decal('plate_line', (MID, -.2005, AX - .30), .055),
+         kit.box('Haul-off box post', (HAUL[1] + .02, -.07, AX + .30), (.04, .04, .05), M['paint_dark'], bevel=.003),
+         kit.box('Haul-off operator box', (HAUL[1] + .02, -.08, AX + .415), (.17, .09, .19), M['paint'], bevel=.010, segments=2),
+         kit.box('Haul-off display bezel', (HAUL[1] + .02, -.127, AX + .445), (.13, .008, .08), M['black'], bevel=.002),
+         kit.box('Haul-off display', (HAUL[1] + .02, -.132, AX + .445), (.112, .003, .062), M['screen'], bevel=0),
+         kit.box('Haul-off stop plate', (HAUL[1] + .067, -.126, AX + .365), (.042, .004, .042), M['estop_base'], bevel=0)]
+haul += [kit.cylinder('Haul-off button', (HAUL[1] - .025 + .046 * k, -.131, AX + .365), .011, .012, 'Y', M[key], segments=16)
+         for k, key in enumerate(('lamp_green', 'black', 'estop'))]
 GUIDE_X, GUIDE_Y, GUIDE_R = (HAUL[0] + .03, HAUL[1] - .03), .13, .009
 for x in GUIDE_X:                                   # the upper belt carriage slides on two rear guide columns
     haul.append(kit.cylinder('Upper belt guide column', (x, GUIDE_Y, AX + .16), GUIDE_R, .20, 'Z', M['chrome'], segments=16))
-haul += legs('Haul-off leg', HAUL[0] + .05, HAUL[1] - .05, AX - .32, .13)
 kit.join(haul, 'HaulOffFrame')
 Z_BELT = {'Lower': AX - STRAW_R - PULLEY_R - .002, 'Upper': AX + STRAW_R + PULLEY_R + .002}
 upper = []                                          # parts on the upper belt carriage (closed pose)
@@ -255,38 +321,66 @@ kit.join([kit.cylinder('Rotor hub', (0, 0, 0), .025, .19, 'X', M['steel'], segme
           kit.box('Rotor counterweight', (0, 0, .035), (.17, .024, .02), M['steel_dark'], bevel=.002)], 'CutterRotor_body').parent = rotor
 kit.spin(rotor, 'cutter', TURNS['cutter'], FRAMES, sign=-1)
 rotor['cut_frames'] = [round(k * FRAMES / TURNS['cutter']) for k in range(TURNS['cutter'])]
+COVER = ROTOR_Z + .10
 cutter = [kit.box('Bed knife', (CUT_X - .008, 0, AX - STRAW_R - .006), (.012, .17, .012), M['steel_dark'], bevel=.001),
           kit.box('Inlet bushing block', (CUT_X - .05, 0, AX), (.02, .17, .03), M['steel'], bevel=.002),
-          kit.box('Cutter base', (CUT_X, 0, AX - .06), (.20, .26, .09), M['paint'], bevel=.006),
-          kit.cylinder('Cutter servo motor', (CUT_X, .21, ROTOR_Z), .045, .14, 'Y', M['paint_accent']),
-          kit.cylinder('Cutter coupling', (CUT_X, .125, ROTOR_Z), .025, .03, 'Y', M['warning']),
-          kit.box('Cutter top cover', (CUT_X, 0, ROTOR_Z + .10), (.22, .26, .015), M['paint'], bevel=.004),
-          kit.guard_panel('Cutter guard', CUT_X - .11, CUT_X + .11, AX - .015, ROTOR_Z + .095, -.13, M)]
+          kit.box('Cutter bed', (CUT_X, 0, AX - .06), (.22, .27, .09), M['paint'], bevel=.006),
+          *kit.machine_base('Cutter base', CUT_X - .15, CUT_X + .15, -.17, .30, AX - .105, M),
+          kit.cylinder('Cutter coupling', (CUT_X, .135, ROTOR_Z), .025, .03, 'Y', M['warning'], segments=24),
+          kit.box('Cutter servo flange', (CUT_X, .152, ROTOR_Z), (.10, .012, .10), M['steel'], bevel=.002),
+          kit.box('Cutter servo motor', (CUT_X, .215, ROTOR_Z), (.088, .115, .088), M['black'], bevel=.008, segments=2),
+          kit.box('Cutter servo encoder', (CUT_X, .290, ROTOR_Z), (.080, .036, .080), M['steel_dark'], bevel=.006),
+          kit.cylinder('Cutter servo plug', (CUT_X, .262, ROTOR_Z + .052), .012, .024, 'Z', M['steel'], segments=16),
+          kit.cable('Cutter servo cable', [(CUT_X, .262, ROTOR_Z + .062), (CUT_X + .02, .28, ROTOR_Z + .11), (CUT_X + .10, .33, ROTOR_Z - .02), (CUT_X + .10, .29, AX - .105)], M['rubber'], .007),
+          kit.box('Cutter servo bracket', (CUT_X, .152, (AX - .105 + ROTOR_Z - .05) / 2), (.10, .012, ROTOR_Z - .05 - AX + .105), M['steel'], bevel=.002),
+          kit.box('Cutter top cover', (CUT_X, 0, COVER), (.24, .29, .016), M['paint'], bevel=.005),
+          kit.guard_panel('Cutter guard', CUT_X - .11, CUT_X + .11, AX - .015, ROTOR_Z + .095, -.134, M, frame=.022),
+          kit.cylinder('Cutter guard knob', (CUT_X + .098, -.156, AX + .07), .011, .016, 'Y', M['black'], segments=16)]
 for y in (-.105, .105):
-    cutter.append(kit.box('Rotor bearing block', (CUT_X, y, ROTOR_Z), (.07, .03, .07), M['steel_dark'], bevel=.004))
-    cutter.append(kit.box('Cutter side plate', (CUT_X, y + (.013 if y > 0 else -.013), (AX - .015 + ROTOR_Z + .095) / 2),
-                          (.22, .006, ROTOR_Z + .11 - AX), M['paint'], bevel=.002))
+    cutter += [kit.box('Rotor bearing block', (CUT_X, y, ROTOR_Z), (.06, .03, .06), M['steel_dark'], bevel=.004),
+               kit.box('Rotor bearing post', (CUT_X, y, (AX - .015 + ROTOR_Z - .03) / 2), (.05, .020, ROTOR_Z - .015 - AX), M['steel'], bevel=.002)]
+cutter.append(kit.box('Cutter rear wall', (CUT_X, .130, (AX - .015 + ROTOR_Z + .095) / 2), (.22, .006, ROTOR_Z + .11 - AX), M['paint'], bevel=.002))
+cutter += [kit.box('Cutter corner post', (CUT_X + dx, y, (AX - .015 + ROTOR_Z + .095) / 2), (.014, .014, ROTOR_Z + .11 - AX), M['paint'], bevel=.002)
+           for dx in (-.103, .103) for y in (-.112, .120)]
+cutter += [kit.decal('crush', (CUT_X - .045, -.1352, AX - .062), .10), kit.box('Cutter stop plate', (CUT_X + .065, -.137, AX - .062), (.046, .004, .046), M['estop_base'], bevel=0),
+           kit.cylinder('Cutter stop', (CUT_X + .065, -.147, AX - .062), .015, .018, 'Y', M['estop'], segments=20)]
 for y in LANES:
     cutter.append(kit.ring('Inlet bushing', CUT_X - .062, CUT_X - .038, STRAW_R + .0003, .006, (y, AX), M['brass'], segments=16))
-cutter += legs('Cutter leg', CUT_X - .08, CUT_X + .08, AX - .105, .11)
-# Exit tray, chute and collection bin; the pieces' path runs STRAW_R + 1.5 mm above the tray and chute plates.
+# Exit tray, chute and collection tote; the pieces' path runs STRAW_R + 1.5 mm above the tray and chute plates.
 LIFT = STRAW_R + .0015
 slope = math.atan2(AX - CHUTE_END[1], CHUTE_END[0] - TRAY_END)
+drop = LIFT / math.cos(slope)
 # Kit meshes are built around the world origin, so the chute is made there, then tilted and placed.
-chute = kit.box('Discharge chute', (0, 0, 0), (math.hypot(CHUTE_END[0] - TRAY_END, AX - CHUTE_END[1]), .22, .003), M['stainless'], bevel=0)
-chute.rotation_euler.y = slope
-chute.location = ((TRAY_END + CHUTE_END[0]) / 2, 0, (AX + CHUTE_END[1]) / 2 - LIFT / math.cos(slope))
-cutter += [kit.box('Exit tray', ((CUT_X + .02 + TRAY_END) / 2, 0, AX - LIFT), (TRAY_END - CUT_X - .02, .20, .003), M['stainless'], bevel=0),
-           chute,
-           kit.box('Collection bin floor', (CUT_X + .98, 0, .05), (.42, .42, .01), M['paint_dark'], bevel=0)]
-for x, y, sx, sy in ((CUT_X + .77, 0, .006, .42), (CUT_X + 1.19, 0, .006, .42), (CUT_X + .98, -.21, .42, .006), (CUT_X + .98, .21, .42, .006)):
-    cutter.append(kit.box('Collection bin wall', (x, y, .33), (sx, sy, .56), M['paint_accent'], bevel=0))
-for k in range(24):                               # straws already collected, lying in two loose layers
-    pile = kit.ring('Collected straw', -CUT / 2, CUT / 2, STRAW_IN, STRAW_R, (0, 0), M['straw'], segments=10)
-    pile.location = (CUT_X + .98 + .05 * math.sin(k * 2.4), -.18 + .015 * (k % 12) + .004 * (k // 12), .06 + STRAW_R + .006 * (k // 12))
-    pile.rotation_euler.z = .25 * math.sin(k * 1.7)
+for part, y, z, size in (('Discharge chute', 0, 0, (.22, .003)), ('Discharge chute lip', -.110, .022, (.003, .045)), ('Discharge chute lip', .110, .022, (.003, .045))):
+    chute = kit.box(part, (0, y, z), (math.hypot(CHUTE_END[0] - TRAY_END, AX - CHUTE_END[1]), *size), M['stainless'], bevel=0)
+    chute.rotation_euler.y = slope
+    chute.location = ((TRAY_END + CHUTE_END[0]) / 2, 0, (AX + CHUTE_END[1]) / 2 - drop)
+    cutter.append(chute)
+TX = (CUT_X + .02 + TRAY_END) / 2
+cutter.append(kit.box('Exit tray', (TX, 0, AX - LIFT), (TRAY_END - CUT_X - .02, .20, .003), M['stainless'], bevel=0))
+cutter += [kit.box('Exit tray lip', (TX + .05, y, AX + .010), (TRAY_END - CUT_X - .12, .003, .03), M['stainless'], bevel=0) for y in (-.100, .100)]
+cutter += kit.stand('Exit tray stand', TRAY_END - .19, TRAY_END - .035, -.085, .085, AX - LIFT - .002, M, post=.035, front_tie=True)
+cutter += [kit.between('Discharge chute strut', (TRAY_END - .035, y, .60), (TRAY_END + .27, y, AX - .27 * math.tan(slope) - drop - .006), .009, M['paint_dark'], segments=12) for y in (-.085, .085)]
+# Collection tote on a trolley, with straws already collected lying in loose layers
+BIN = (CUT_X + .98, .365)                               # tote centre (x) and floor height
+cutter.append(kit.box('Collection tote floor', (BIN[0], 0, BIN[1] - .004), (.42, .42, .008), M['tote'], bevel=0))
+for dx, dy, sx, sy in ((-.21, 0, .008, .42), (.21, 0, .008, .42), (0, -.21, .42, .008), (0, .21, .42, .008)):
+    cutter += [kit.box('Collection tote wall', (BIN[0] + dx, dy, BIN[1] + .12), (sx, sy, .245), M['tote'], bevel=0),
+               kit.box('Collection tote rim', (BIN[0] + dx * 1.02, dy * 1.02, BIN[1] + .238), (sx + .016, sy + .016, .018), M['tote'], bevel=.003),
+               kit.box('Trolley rail', (BIN[0] + dx * .86, dy * .86, BIN[1] - .022), (max(sx * .86, .03), max(sy * .86, .03), .028), M['stainless'], bevel=.002)]
+cutter.append(kit.box('Trolley shelf', (BIN[0], 0, .165), (.40, .40, .016), M['stainless'], bevel=.003))
+for dx in (-.18, .18):
+    for dy in (-.18, .18):
+        cutter += [kit.box('Trolley post', (BIN[0] + dx, dy, (.11 + BIN[1] - .01) / 2), (.028, .028, BIN[1] - .12), M['stainless'], bevel=.002),
+                   kit.box('Trolley castor fork', (BIN[0] + dx, dy, .092), (.040, .034, .044), M['steel'], bevel=.003),
+                   kit.cylinder('Trolley castor', (BIN[0] + dx, dy, .042), .042, .026, 'Y', M['rubber'], segments=18)]
+cutter.append(kit.tube_path('Trolley handle', [(BIN[0] + .19, -.18, BIN[1] - .03), (BIN[0] + .27, -.18, BIN[1] + .30), (BIN[0] + .28, -.10, BIN[1] + .40), (BIN[0] + .28, .10, BIN[1] + .40), (BIN[0] + .27, .18, BIN[1] + .30),
+                                             (BIN[0] + .19, .18, BIN[1] - .03)], .010, M['stainless'], resolution=4, bevel_resolution=2))
+for k in range(48):
+    pile = kit.ring('Collected straw', -CUT / 2, CUT / 2, STRAW_IN, STRAW_R, (0, 0), M['straw'], segments=8)
+    pile.location = (BIN[0] + .08 * math.sin(k * 2.4), -.18 + .023 * (k % 16) + .007 * (k // 16), BIN[1] + STRAW_R + .006 * (k // 16))
+    pile.rotation_euler.z = .35 * math.sin(k * 1.7)
     cutter.append(pile)
-cutter += legs('Exit tray leg', TRAY_END - .02, TRAY_END - .02, AX - STRAW_R - .004, .08, count=1)
 bpy.context.view_layer.update()                   # the chute and the pile carry object rotations into the join
 kit.join(cutter, 'RotaryCutter')
 
@@ -335,9 +429,11 @@ kit.ride('MeltMarker', melt, 12, kit.path_length(melt) / 12, 2 * kit.path_length
 surface = [Vector((TIP + .02, LANES[0] - STRAW_R - .0008, AX)), Vector((CUT_X - .06, LANES[0] - STRAW_R - .0008, AX))]
 kit.ride('StrawMark', surface, math.ceil(kit.path_length(surface) / .5), .5, TRAVEL, M['polymer_marker'], .0025, FRAMES)
 
-# Operator station and cabinet
-kit.cabinet('Control cabinet', (ext['x_rear'] - .2, .45, 0), (ext['x_rear'] + .6, .85, 1.90), M)
-kit.stack_light('Stack light', (ext['x_rear'] + .2, .65, 1.90), M)
+# Operator station, cabinet and services behind the line
+kit.cabinet('Control cabinet', (ext['x_rear'] - .2, .95, 0), (ext['x_rear'] + .7, 1.35, 1.95), M)
+kit.stack_light('Stack light', (ext['x_rear'] + .1, 1.15, 1.95), M)
+kit.dryer('Resin dryer', ext['throat_x'] + .15, .98, M, ext['hopper_ports'])
+kit.plant_services('Plant services', ext['x_rear'] - .3, END + .1, 1.78, M, drops=(2.30, 5.15))
 kit.hmi_pedestal('Operator panel', (ext['x_rear'] + .3, -.70, 0), (ext['x_rear'] + .3, -.70, 1.42), M)
 
 kit.bake_linear()
@@ -431,33 +527,8 @@ META = {
              'sources': 'output/research/pha-equipment-realism-20261017/pack-b-answer-notes.md'},
 }
 
-floor = kit.floor('Floor', ext['x_rear'] - .3, END + .2, -.9, 1.0, M)
-kit.studio_world(.8, 'studio.exr')
-release = kit.hold_closed([nip], extra + [first])     # the poster shows the running line
-sc.frame_set(round(FRAMES * .5))
-bpy.context.view_layer.update()
-camera = kit.ortho_camera('Line camera', (centre[0] + 5, -10, 5.4), (centre[0], 0, .85), 8)
-orientation = camera.rotation_euler.to_matrix()
-right, up = orientation.col[0], orientation.col[1]
-corners = [obj.matrix_world @ Vector(c) for obj in sc.objects if obj.type == 'MESH' and obj is not floor and not obj.hide_render
-           for c in obj.bound_box]
-xs, ys = [p.dot(right) for p in corners], [p.dot(up) for p in corners]
-camera.location += right * ((min(xs) + max(xs)) / 2 - camera.location.dot(right)) + up * ((min(ys) + max(ys)) / 2 - camera.location.dot(up))
-camera.data.ortho_scale = max(max(xs) - min(xs), (max(ys) - min(ys)) * 16 / 9) * 1.06
-kit.area_light('Key light', (centre[0] - 2.5, -5, 6), (centre[0], 0, .8), 1500, 6)
-kit.area_light('Rim light', (centre[0] + 2.5, 4, 5), (centre[0], 0, .8), 650, 5, (.9, .95, 1))
-kit.render_still(OUT / 'straw-motion-poster.png', 1280, 720, samples=48)
-release()
-for obj in [floor, camera] + [o for o in sc.objects if o.type == 'LIGHT']:
-    bpy.data.objects.remove(obj, do_unlink=True)
-sc.frame_set(0)
-sc['motion_scope'] = 'Teaching rig; Pack B teaching dimensions, no OEM drawing, process setpoint or sizing design.'
-sc['motion_controls'] = json.dumps(META['controls'], ensure_ascii=False)
-bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'straw-motion.blend'), compress=True)
-kit.export_glb(OUT / 'straw-motion.glb')
-META['blender'] = bpy.app.version_string
-META['groups'] = sorted({obj.get('motion_group') for obj in sc.objects if obj.get('motion_group')})
-(OUT / 'straw-motion.json').write_text(json.dumps(META, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+kit.floor('Floor', ext['x_rear'] - .3, END + .2, -.9, 1.45, M)
+kit.publish(OUT, META, round(FRAMES * .5), 'head', 'Teaching rig; Pack B teaching dimensions, no OEM drawing, process setpoint or sizing design.',
+            [nip], extra + [first])
 lines.write_manifest()
 print('STRAW_EXPORT_OK', flush=True)

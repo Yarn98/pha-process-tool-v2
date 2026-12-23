@@ -39,11 +39,11 @@
     "straw: signed screw rotation matches the helix and conveys toward the die (+X)",
     "straw: belt runs and bath guide pulleys touching the straws move downstream; drum speed = 1000 v / (pi d)",
     "straw: four lanes at 40 mm pitch, 6 mm OD; the knife passes below the straws moving downstream once per turn as each 200 mm piece is cut; five cuts per 5 s loop",
-    "All seven rigs: embedded geometry, finite transforms and all configured motion groups"
+    "7 of 7 rigs: embedded geometry, finite transforms and all configured motion groups"
   ],
   "models": {
     "extrusion": {
-      "objects": 173,
+      "objects": 204,
       "motion_groups": [
         "cutter",
         "feed",
@@ -73,7 +73,7 @@
       ]
     },
     "compounding": {
-      "objects": 144,
+      "objects": 170,
       "motion_groups": [
         "cutter",
         "flow",
@@ -132,7 +132,7 @@
       "rotor_knife_gap_mm": 0.39
     },
     "sheet": {
-      "objects": 163,
+      "objects": 197,
       "motion_groups": [
         "flow",
         "gap",
@@ -167,7 +167,7 @@
       ]
     },
     "castfilm": {
-      "objects": 122,
+      "objects": 151,
       "motion_groups": [
         "dancer",
         "flow",
@@ -204,7 +204,7 @@
       ]
     },
     "blownfilm": {
-      "objects": 435,
+      "objects": 466,
       "motion_groups": [
         "flow",
         "haul",
@@ -245,7 +245,7 @@
       }
     },
     "blowmolding": {
-      "objects": 49,
+      "objects": 87,
       "motion_groups": [
         "air",
         "flow",
@@ -261,17 +261,17 @@
         {
           "node": "Extruder screw",
           "axis": "X",
-          "helix_phase_slope": 255.3499695782084,
+          "helix_phase_slope": 255.3499695504902,
           "rotation_radians_per_frame": -0.2617993950843811,
           "total_radians": -75.39822387695312,
-          "fixed_azimuth_crest_step": 0.0010252572009968358,
+          "fixed_azimuth_crest_step": 0.0010252572011081272,
           "feed_axis_sign": 1,
           "scope": "geometry direction only; not material velocity"
         }
       ]
     },
     "straw": {
-      "objects": 200,
+      "objects": 232,
       "motion_groups": [
         "cutter",
         "flow",

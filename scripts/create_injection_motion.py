@@ -156,10 +156,16 @@ for side in (-1, 1):
 base.append(span('Clamp base pan', (-.30, -BEAM_Y[1], .08), (X_BASE[1], BEAM_Y[1], .36), M['paint_dark'], bevel=.008))
 base.append(span('Clamp base end wall', (X_BASE[1] - .08, -BEAM_Y[0], .08), (X_BASE[1], BEAM_Y[0], BED - .06), M['paint_dark']))
 for x0, x1 in ((-2.50, -1.90), (-1.80, -1.20), (-1.10, -.50)):
-    base.append(kit.louvre_panel('Hydraulic unit louvre', x0, x1, .22, BED - .14, -.503, M))
-base.append(cyl('Oil filler cap', (-2.45, .32, BED + .02), .045, .04, 'Z', M['black']))
-base.append(box('Oil level gauge', (-2.05, -.503, .50), (.06, .008, .16), M['smoked'], bevel=.002))
-for x in (-2.55, -1.45, -.40, .75, 2.10):
+    base.append(kit.louvre_panel('Hydraulic unit louvre', x0, x1, .16, BED - .10, -.503, M))
+base += [cyl('Oil filler cap', (-2.45, .32, BED + .02), .045, .04, 'Z', M['black']),
+         box('Oil level gauge', (-1.85, -.506, .46), (.035, .014, .17), M['smoked'], bevel=.003),
+         box('Oil level frame', (-1.85, -.503, .46), (.05, .010, .20), M['steel'], bevel=.003),
+         box('Rating plate bracket', (-.42, -.503, .60), (.13, .008, .10), M['steel'], bevel=.002),
+         kit.decal('plate_press', (-.42, -.507, .60), .115),
+         kit.decal('general', (-.42, -.500, .40), .10), kit.decal('crush', (1.62, -.430, .58), .16)]
+for x0, x1 in ((.90, 1.45), (1.55, 2.15)):                    # covers of the clamp drive and the lubrication pump
+    base.append(kit.louvre_panel('Clamp base cover', x0, x1, .13, .50, -.436, M, slots=7))
+for x in (-2.55, -1.45, -.40, 1.05, 2.10):
     for y in (-.42, .42):
         base.append(kit.leveling_mount('Leveling mount', (x, y, 0), M))
 # Part-drop chute through the base recess to a tote on the operator side.
@@ -171,8 +177,17 @@ for side in (-1, 1):
     base[-1].rotation_euler.x = math.radians(20)
 base_obj = join(base, 'Machine base')
 kit.boolean_cut(base_obj, (.45, -.43, .42), (.62, .2, .26), M['paint_dark'])
-join([span('Parts tote', (.15, -1.02, .02), (.75, -.62, .30), M['black'], bevel=.01),
-      span('Tote inner', (.18, -.99, .05), (.72, -.65, .31), M['rubber'], bevel=0)], 'Parts tote')
+tote = [span('Parts tote floor', (.15, -1.02, .02), (.75, -.62, .04), M['hose_blue'], bevel=.003)]
+for lo, hi in (((.15, -1.02, .02), (.75, -1.005, .30)), ((.15, -.635, .02), (.75, -.62, .30)),
+               ((.15, -1.02, .02), (.165, -.62, .30)), ((.735, -1.02, .02), (.75, -.62, .30))):
+    tote.append(span('Parts tote wall', lo, hi, M['hose_blue'], bevel=.003))
+tote += [span('Parts tote rim', (.13, -1.04, .275), (.77, -1.015, .305), M['hose_blue'], bevel=.004),
+         span('Parts tote rim', (.13, -.625, .275), (.77, -.60, .305), M['hose_blue'], bevel=.004)]
+for i, (x, y, turn) in enumerate(((.27, -.90, .3), (.45, -.74, -.5), (.62, -.88, .9), (.40, -.90, 1.3), (.60, -.73, .1), (.27, -.74, -.8))):
+    lid = box('Collected lid', (0, 0, 0), (PART['z'], PART['y'], .012), M['polymer'], bevel=.004)
+    lid.rotation_euler, lid.location = (.10 * (-1) ** i, .12 * math.sin(i * 2.1), turn), (x, y, .058 + .017 * (i // 3))
+    tote.append(lid)
+join(tote, 'Parts tote')
 
 # ------------------------------------------------------------------ clamp unit
 holes = [(sy * TIE_C, AX + sz * TIE_C) for sy in (-1, 1) for sz in (-1, 1)]
@@ -216,6 +231,17 @@ clamp_cyl, _rod = kit.hydraulic_cylinder('Clamp cylinder', (REAR_PLATEN[1] + .45
                                          .12, .05, M, rod_length=.01)
 bpy.data.objects.remove(_rod, do_unlink=True)
 clamp_static.append(clamp_cyl)
+END = REAR_PLATEN[1] + .45                               # clamp cylinder end cap, its valve block and pressure lines
+clamp_static += [box('Clamp valve block', (END - .08, -.24, BED + .10), (.26, .16, .14), M['steel_dark'], bevel=.006),
+                 box('Clamp valve block foot', (END - .08, -.30, BED + .02), (.30, .20, .03), M['paint_dark'], bevel=.004)]
+for i, x in enumerate((END - .15, END - .02)):
+    clamp_static += [box('Solenoid valve', (x, -.24, BED + .215), (.055, .13, .055), M['paint_mid'], bevel=.005),
+                     box('Solenoid', (x, -.335, BED + .215), (.045, .06, .045), M['black'], bevel=.006),
+                     cyl('Solenoid plug', (x, -.335, BED + .250), .012, .03, 'Z', M['black'], segments=12)]
+    port = Vector((REAR_PLATEN[1] + (.06 if i == 0 else .38), 0, AX + .15))
+    clamp_static += [kit.hexagon('Clamp line fitting', port, .045, .04, 'Z', M['steel']),
+                     kit.tube_path('Clamp pressure line', [port + Vector((0, 0, .02)), port + Vector((0, -.03, .10)), (port.x, -.20, AX + .16), (x, -.26, BED + .42), (x, -.21, BED + .25)],
+                                   .014, M['rubber'], resolution=6)]
 
 # Mold A (fixed half) with an operator-side cutaway exposing sprue, runner and cavity.
 CUT_Z = (AX - .23, AX + .03)
@@ -267,7 +293,7 @@ kit.boolean_cut(mold_b, (sum(MOLD_B) / 2, -.15, sum(CUT_Z) / 2), (.26, .30, CUT_
 mov.append(mold_b)
 for y in (-.15, .15):
     for z in (MOLD_Z[1] - .05, MOLD_Z[0] + .05):
-        mov.append(ring('Mold guide bushing', MOLD_B[0], MOLD_B[0] + .07, .014, .024, (y, z), M['brass'], segments=16))
+        mov.append(ring('Mold guide bushing', MOLD_B[0] - .0006, MOLD_B[0] + .07, .014, .024, (y, z), M['brass'], segments=16))
 mov.append(cyl('Mold B water fitting', (MOLD_B[0] + .05, MOLD_HALF_W + .02, AX + .16), .012, .04, 'Y', M['brass'], segments=12))
 ej_body, _rod = kit.hydraulic_cylinder('Ejector cylinder', (MOVING_PLATEN[1] + EJECTOR_CYL, 0, AX), (MOVING_PLATEN[1], 0, AX),
                                        .055, .025, M, rod_length=.01, ports=True)
@@ -348,12 +374,15 @@ inj.append(ring('Nozzle', BARREL[1] + .08, -.006, .004, .024, (0, AX), M['steel'
 inj.append(cyl('Nozzle tip', (-.004, 0, AX), .016, .008, 'X', M['steel'], radius2=.011))
 inj.append(kit.heater_band('Nozzle heater', -.09, .024, .06, M['ceramic'], M['steel_dark'], (0, AX),
                            arc=REAR_HALF, cap_mat=M['section']))
+DUCT_Y = .245                                          # wiring raceway behind the barrel, carried by the feed throat
+inj += [span('Barrel wiring duct', (THROAT[1] - .06, DUCT_Y - .025, AX + .035), (-.32, DUCT_Y + .025, AX + .10), M['paint_mid'], bevel=.004),
+        span('Wiring duct arm', (THROAT[1] - .05, .08, AX + .05), (THROAT[1] - .02, DUCT_Y, AX + .075), M['paint_dark'], bevel=.002)]
 for xc, zone in ZONES:
     for dx in (-.055, .055):
         inj.append(kit.heater_band('Heater band ' + zone, xc + dx, R_HEATER, .09, M['heater'], M['steel_dark'], (0, AX),
                                    arc=REAR_HALF, cap_mat=M['section']))
     inj.append(kit.between('Thermocouple ' + zone, (xc, 0, AX + R_BARREL), (xc, 0, AX + .14), .005, M['copper'], segments=8))
-    inj.append(kit.hose('Heater cable ' + zone, (xc, .02, AX + .14), (xc - .1, .22, AX + .30), .006, M['cable'], sag=-.02))
+    inj.append(kit.cable('Heater cable ' + zone, [(xc, 0, AX + .13), (xc, .02, AX + .19), (xc - .02, .16, AX + .18), (xc - .02, DUCT_Y, AX + .10)], M['cable'], .005))
 inj.append(ring('Heat shroud', BARREL[0] + .02, BARREL[1] - .04, R_SHROUD, R_SHROUD + .004, (0, AX), M['steel_dark'],
                 arc=REAR_HALF, cap_mat=M['section']))
 throat = span('Feed throat', (THROAT[0], -.09, AX - .08), (THROAT[1], .09, AX + .08), M['cast'], bevel=.008)
@@ -363,19 +392,34 @@ for z, mat in ((AX - .035, 'hose_blue'), (AX + .035, 'hose_red')):
     inj.append(kit.hose('Throat water hose', (HOPPER_X, .12, z), (HOPPER_X - .40, .45, BED + .15), .009, M[mat], sag=.05))
 hopper, ports = kit.drying_hopper('Drying hopper', HOPPER_X, 0, AX + .08, M, radius=.17)
 inj.append(hopper)
-inj.append(kit.hose('Dry air supply', ports['inlet'], (HOPPER_X - .55, .75, 1.2), .026, M['rubber'], sag=.15))
-inj.append(kit.hose('Dry air return', ports['return'], (HOPPER_X - .60, .75, 1.6), .026, M['rubber'], sag=.1))
-inj.append(kit.hose('Material conveying line', ports['loader'], (HOPPER_X - .35, .6, 2.45), .02, M['smoked'], sag=-.1))
+# Drying set carried by the hopper: blower, heater box and controller on a bracket behind it, short air hoses.
+blower = Vector(ports['inlet']) + Vector((.16, .12, -.06))
+inj += [box('Dryer bracket', blower + Vector((-.02, .06, -.115)), (.34, .20, .012), M['paint_dark'], bevel=.003),
+        kit.between('Dryer bracket arm', blower + Vector((-.10, -.02, -.125)), (HOPPER_X, .10, AX + .20), .014, M['paint_dark'], segments=12),
+        box('Dryer heater box', blower + Vector((-.10, .06, .02)), (.16, .22, .26), M['paint'], bevel=.010, segments=2),
+        box('Dryer controller', blower + Vector((-.10, -.055, .08)), (.10, .014, .07), M['black'], bevel=.003),
+        box('Dryer controller screen', blower + Vector((-.10, -.064, .085)), (.07, .003, .035), M['screen'], bevel=0),
+        cyl('Dryer blower', blower + Vector((.08, .06, -.02)), .09, .08, 'Y', M['paint_mid'], segments=32),
+        cyl('Dryer blower motor', blower + Vector((.08, .15, -.02)), .055, .12, 'Y', M['paint_accent'], segments=26),
+        kit.tube_path('Dry air supply', [ports['inlet'], Vector(ports['inlet']) + Vector((0, .09, 0)), blower + Vector((-.10, .10, .20)), blower + Vector((-.10, .06, .14))],
+                      .028, M['rubber'], resolution=8),
+        kit.tube_path('Dry air return', [ports['return'], Vector(ports['return']) + Vector((0, .10, 0)), blower + Vector((.12, .10, .30)), blower + Vector((.08, .06, .06))],
+                      .028, M['rubber'], resolution=8)]
+_bin, lance = kit.material_bin('Material bin', HOPPER_X - .46, .80, M, ports['loader'])
+inj.append(lance)                                        # the hose follows the hopper; the lance stands free in the open bin
 for y in (-.20, .20):
     body, _rod = kit.hydraulic_cylinder('Injection cylinder', (FRONT_PLATE[0], y, AX), (PISTON_PLATE[1] + .04, y, AX), .065, .028, M,
                                         rod_length=.01)
     bpy.data.objects.remove(_rod, do_unlink=True)
     inj.append(body)
+    for x in (FRONT_PLATE[0] - .06, PISTON_PLATE[1] + .10):
+        inj.append(kit.tube_path('Injection pressure line', [(x, y, AX + .065), (x, y, AX + .13), (x - .05, y + math.copysign(.12, y), AX + .02), (x - .10, y + math.copysign(.10, y), SLED_Z[1])],
+                                 .012, M['rubber'], resolution=6))
 HOOD = (X_BASE[0] + .10, PISTON_PLATE[0] - .02)
 inj.extend([span('Injection hood top', (HOOD[0], -.36, AX + .27), (HOOD[1], .36, AX + .29), M['paint'], bevel=.006),
             span('Injection hood rear', (HOOD[0], .34, SLED_Z[1]), (HOOD[1], .36, AX + .29), M['paint'], bevel=.004),
             span('Hood accent stripe', (HOOD[0], -.37, AX + .245), (HOOD[1], -.355, AX + .27), M['paint_accent'], bevel=0),
-            box('Hood warning label', (HOOD[0] + .2, -.362, AX + .2), (.06, .003, .05), M['warning'], bevel=0)])
+            kit.guard_panel('Injection guard', HOOD[0], HOOD[1], SLED_Z[1] + .02, AX + .27, -.35, M, handle=True, frame=.03, depth=.02, label='crush')])
 for y in (-.32, .32):
     body, rod = kit.hydraulic_cylinder('Nozzle touch cylinder', (THROAT[0], y, AX - .1), (-.42, y, AX - .1), .038, .018, M,
                                        rod_length=.25)
@@ -419,7 +463,7 @@ gz0, gz1 = BED + .04, BED + 1.15                    # gate height 1.11 m (C 0.9-
 GATE_X = (FIXED_PLATEN[0] - .03, .98)               # sliding gate width 1.18 m (C 1.0-1.3)
 GUARD_END = X_BASE[1] - .14
 for y, handle in ((-.48, True), (.48, False)):
-    guards.append(kit.guard_panel('Clamp safety gate', *GATE_X, gz0, gz1, y, M, handle=handle, frame=.045))
+    guards.append(kit.guard_panel('Clamp safety gate', *GATE_X, gz0, gz1, y, M, handle=handle, frame=.045, label='crush'))
     guards.append(kit.guard_panel('Toggle guard', GATE_X[1], GUARD_END, gz0, gz1, y, M, frame=.045))
 for x in GATE_X[0], GUARD_END:
     guards.append(span('Guard end post', (x - .02, -.50, gz0), (x + .02, .50, gz0 + .04), M['paint']))
@@ -428,23 +472,29 @@ guards += [span('Top guard cross rail', (x - .02, -.48, gz1 - .02), (x + .02, .4
            for x in (GATE_X[0], GATE_X[1], GUARD_END)]
 guards.append(span('Top guard window', (GATE_X[0] + .02, -.46, gz1 - .004), (GUARD_END - .02, .46, gz1 + .002), M['glass'], bevel=0))
 guards.append(kit.guard_panel('Purge guard front', -.47, FIXED_PLATEN[0] - .03, AX - .16, AX + .2, -.2, M, frame=.02, depth=.02))
+guards.append(kit.decal('hot', (-.40, -.2045, AX + .13), .10))
 guards.append(span('Purge guard top', (-.47, -.2, AX + .19), (FIXED_PLATEN[0] - .03, .2, AX + .2), M['smoked'], bevel=0))
 guards.append(kit.stack_light('Stack light', (GATE_X[0] + .08, -.44, gz1 + .02), M))
-guards.append(box('Safety gate label', (.25, -.497, gz1 - .30), (.08, .003, .07), M['warning'], bevel=0))
+guards.append(span('Gate track', (GATE_X[0] - .02, -.505, gz0 - .035), (GUARD_END, -.455, gz0 - .005), M['steel'], bevel=.003))
+guards += [cyl('Gate roller', (x, -.49, gz0 - .012), .022, .014, 'Y', M['rubber'], segments=20) for x in (GATE_X[0] + .12, GATE_X[1] - .12)]
 join(guards, 'Safety guards')
 # 12-15 inch portrait controller beside the fixed platen, screen centre 1.45 m (C).
 kit.hmi_pedestal('Operator HMI', (-.32, -1.0, 0), (-.32, -1.02, 1.45), M, width=.34, height=.40)
 
 # ------------------------------------------------------------- utilities, floor
-util = [kit.cabinet('Electrical cabinet', (-2.45, .51, .08), (-1.20, .80, 1.20), M)]
+util = [kit.cabinet('Electrical cabinet', (-2.60, 1.12, 0), (-1.60, 1.52, 1.95), M)]
 util.append(span('Water manifold panel', (-.12, .52, BED + .12), (.12, .56, AX + .22), M['paint_dark']))
 for i, z in enumerate((BED + .22, BED + .32, BED + .42, BED + .52)):
     util.append(cyl('Flow regulator', (-.06 if i % 2 else .06, .575, z), .02, .05, 'Y', M['smoked'], segments=16))
 for z, mat in ((AX + .16, 'hose_blue'), (AX + .10, 'hose_red')):
     util.append(kit.hose('Mold A hose', (.09, MOLD_HALF_W + .04, z), (.0, .56, z - .2), .011, M[mat], sag=.08))
-util.append(kit.tube_path('Cable tray run', [(-2.4, .53, 1.22), (-1.0, .53, 1.22), (-.5, .53, BED + .15)], .02, M['cable']))
+for i, z in enumerate((BED + .22, BED + .42)):
+    util.append(kit.tube_path('Plant water hose', [(.0 + .13 * (i - 1) + .05, 1.43, .65), (.05 + .13 * (i - 1), 1.10, .42), (.04, .80, z - .06), (.04, .60, z)], .014,
+                              M['hose_red' if i else 'hose_blue'], resolution=8))
+util.append(span('Cable duct', (-2.40, .52, .06), (-1.70, 1.12, .13), M['steel_dark'], bevel=.004))
 join(util, 'Utilities')
-kit.floor('Floor', X_BASE[0] - .1, X_BASE[1] + .1, -1.05, .85, M)
+kit.plant_services('Plant services', X_BASE[0] - .1, X_BASE[1] + .1, 1.78, M, drops=(.05,))
+kit.floor('Floor', X_BASE[0] - .1, X_BASE[1] + .1, -1.15, 1.45, M)
 
 # ---------------------------------------------------------- shot (part, runner)
 GATE = Vector((PART['x'][0], 0, PART['gate_z']))
@@ -728,12 +778,6 @@ META = {
 rig['pha_machine'] = json.dumps(META, ensure_ascii=False)
 
 # ----------------------------------------------------------------- render/export
-sc.frame_set(int(5.5 * FPS))
-kit.studio_world(.8, 'studio.exr')
-kit.ortho_camera('Inspection camera', (VIEW_T[0] + 4.2, -7.6, VIEW_T[2] + 3.6), VIEW_T, 7.0)
-kit.area_light('Key light', (-1.5, -4.0, 5.0), (0, 0, 1.0), 900, 4)
-kit.area_light('Rim light', (3.5, 3.0, 4.0), (0, 0, 1.2), 450, 3, (.9, .95, 1))
-kit.render_still(OUT / 'injection-motion-poster.png', 1280, 640, samples=64)
 sc.frame_set(0)
 bpy.ops.object.select_all(action='DESELECT')
 rig.select_set(True)
@@ -754,4 +798,9 @@ metadata = {'generator': 'Blender ' + bpy.app.version_string, 'fps': FPS, 'durat
                            'axial injection and hold with cushion', 'nozzle touch and optional sprue break',
                            'mould opening/ejector/part drop through the base chute to a tote']}
 (OUT / 'injection-motion.json').write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+sc.frame_set(int(5.5 * FPS))
+view, mold = META['view'], META['focus']['mold']
+kit.render_in_hall([(OUT / 'injection-motion-poster.png', *kit.player_view(view['target'], view['span'], 2, view['position']), 1280, 640, 0),
+                    (OUT / 'render' / 'injection.webp', *kit.player_view(mold['target'], view['span'], 1600 / 900, mold['position'], mold['zoom'] * .8), 1600, 900, 4)],
+                   VIEW_T[0])
 print('INJECTION_MOTION_EXPORT_OK', flush=True)
