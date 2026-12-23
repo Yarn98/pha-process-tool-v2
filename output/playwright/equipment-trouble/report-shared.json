@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "checks": [
+    "Diagnosis tab opens the example on its machine and back; phone layout, focus and mode changes hold",
+    "Without 3D the written example still answers its levers",
+    "Without the hall images the plain studio keeps the machine and its examples",
+    "English guidance carries no Korean text"
+  ]
+}
