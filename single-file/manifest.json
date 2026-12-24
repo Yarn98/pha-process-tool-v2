@@ -1,9 +1,9 @@
 {
   "format": 1,
   "artifact": "single-file/PHA-Process-Single.html",
-  "bytes": 90488568,
-  "sha256": "155aeeb437daadf2b32a155681d939398bc565de97e1fa50e09b7171a364f369",
-  "source_sha256": "f7f864474d3b9014b64657bda061a078373045ac6f16fb40fa350044c7e66d02",
+  "bytes": 90495315,
+  "sha256": "44b34156458c5da5478e3bace483eb4f1a4df22eee5779e281b81f14a5e7c883",
+  "source_sha256": "4af3700cdaec3439cce9c4d5f30c7518a1859240bc3e3798647daa1b4b67dc7f",
   "hash_basis": "SHA-256 of UTF-8 text normalized to LF; binary bytes unchanged. Artifact bytes and hash use LF.",
   "embedded_assets": 171,
   "embedded_glbs": 26,
@@ -1205,22 +1205,22 @@
       "path": "equipment-models.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 110535,
-      "sha256": "70fb7ba516f19b2bea17873c1089b9cc9338fb24b4717f0547d6cc5286c91672"
+      "bytes": 110248,
+      "sha256": "23a472bb67857a939e442d6bc79bcb179fc3d4b31dad9cc693f53c4f20adb0fb"
     },
     {
       "path": "equipment-motion.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 41481,
-      "sha256": "a93f9e271f985f4e585afce752c00980e8ba093a7c12139b3f91be08d561bc5e"
+      "bytes": 41171,
+      "sha256": "a75fca74dce852999fa37e94811b837997a47444a96da9b83e4c9efa62fe6961"
     },
     {
       "path": "equipment-study.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 14293,
-      "sha256": "59922e3a48bec150cdca7f6f1b0b538fcfe91cfc4492710abcd23b88d0e72795"
+      "sha256": "55c0ef3a270c4013bf34097d75a6b0b345a7e13e5d7e5f5039a83189ae923291"
     },
     {
       "path": "equipment-trouble-data.js",
@@ -1241,7 +1241,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 16710,
-      "sha256": "c7a2479f20bdec5367a60a13610721f55968098d5fb2a312663943289fe2493e"
+      "sha256": "255a6a52cd2bdb4c744acbaf283f070ff4f923f74c39eb3d231ec5c372eaaebf"
     },
     {
       "path": "flash-guide-data.js",
@@ -1261,15 +1261,15 @@
       "path": "flash-guide.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 26424,
-      "sha256": "ec70dda1aecdcd63b878696a922534bf3cf46ca1d247219fdf215cd43d3a9ff8"
+      "bytes": 26751,
+      "sha256": "2afe765f56e7f03acf5ed23fd12e0ca1f1f121c6cdfabab3434532a401fe46de"
     },
     {
       "path": "flash-mold-viewer.js",
       "role": "module",
       "encoding": "utf8-lf",
       "bytes": 3913,
-      "sha256": "e065544c6b58d69732fe91effc89ffdd3babb42d887b37d752c392b63ab3665a"
+      "sha256": "b0621d65b3be322fcf9dc9baf764c6d77c4a6cd7ac2fb5e18b01bfffd24f39cf"
     },
     {
       "path": "glossary.js",
@@ -1311,28 +1311,28 @@
       "role": "entry",
       "encoding": "utf8-lf",
       "bytes": 334783,
-      "sha256": "252fe462bf58a6f94c9596d7a03ef5c5df2378aceaaca604c2f831a7dacbd738"
+      "sha256": "e4177b5e79f715bc5557c169521ffcd24106579464c1ec632702ae7af86e5d38"
     },
     {
       "path": "injection-motion.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 32753,
-      "sha256": "ecd75e9eb9eff718414b959f42541ddd483cacbc7b092b1b3d9d9322829e6d2a"
+      "bytes": 32630,
+      "sha256": "259de05be6da3c590daf662c51460024cab7cceca72162fbe035e8a70267334f"
     },
     {
       "path": "machine-surfaces.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 29082,
-      "sha256": "97d5cad406edbdd64bace825d255d70f1a75d1e04a8a92ff9449314609a30fcc"
+      "sha256": "69e3cbffdf28613fd9df06437b1dcba58f74d0ef93f123e4d8254f6896373fc9"
     },
     {
       "path": "machine-viewer.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 30445,
-      "sha256": "b8beeae2059a9cb66ba8aea478bb8190e79e701c999eb95d1815463dac82804d"
+      "bytes": 36565,
+      "sha256": "aabecda46bbc4b7b38a79fb406881ab4d5489cc4a8bb6127d4f73c4f5ce89d30"
     },
     {
       "path": "overrides.css",
@@ -1345,8 +1345,8 @@
       "path": "package.json",
       "role": "build-contract",
       "encoding": "utf8-lf",
-      "bytes": 2089,
-      "sha256": "84524cb5b209408c3b306a2e6549d5a52528bc635312feced39d6228191537f2"
+      "bytes": 2143,
+      "sha256": "ca391043bd7e4aea6b346b4723af3c12bb63ca2f6c024fe5871dcd6fc3220b6b"
     },
     {
       "path": "pha-integration.js",
@@ -1359,8 +1359,8 @@
       "path": "process-atlas.css",
       "role": "stylesheet",
       "encoding": "utf8-lf",
-      "bytes": 37296,
-      "sha256": "db9687749e4c6b58acb00a5f3c2034bdc975d9542231487d4141cb5bee94f289"
+      "bytes": 38192,
+      "sha256": "92cfd61e299504079546a0a68a4ec58b3ed76ee0e2187c42cac85cbdaa479aea"
     },
     {
       "path": "process-atlas.js",
@@ -1429,8 +1429,8 @@
       "path": "troubleshooting-viewer.js",
       "role": "module",
       "encoding": "utf8-lf",
-      "bytes": 10320,
-      "sha256": "350cd64eb16e48df921b2e50011970dbefb2a3fe2da4459ab3cbb7fa00841b91"
+      "bytes": 10305,
+      "sha256": "7e9e2c693dd885d65f0d769fbe1c29df8dbbf748167681fc77c4fd70739c0d23"
     },
     {
       "path": "troubleshooting-visuals-data.js",
@@ -1450,8 +1450,8 @@
       "path": "troubleshooting-visuals.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 25655,
-      "sha256": "4b8ba5537a25fd953b45abbe54fa283e7b74047d5614d683249b1079e4a7cc64"
+      "bytes": 25799,
+      "sha256": "3bde6cd49b16453db83bbb4b0d24b55643defc1935450e03fe7921945b962c8f"
     },
     {
       "path": "vendor/chart-4.4.0/LICENSE",
@@ -1549,7 +1549,7 @@
       "role": "classic-script",
       "encoding": "utf8-lf",
       "bytes": 6811,
-      "sha256": "a44e9b75eca12d6e1e3fcfb5d3e69f53baf9ae943e555c8c319c14ee5adba95c"
+      "sha256": "d738a13147e0372639f60ee18184e747932437de39fdf86785e3ec393f70b3a1"
     },
     {
       "path": "workspace.css",
