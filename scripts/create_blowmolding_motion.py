@@ -556,7 +556,7 @@ T = TIMELINE
 META = {
     'id': 'blowmolding', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/blowmolding-motion-poster.png', 'model': 'assets/equipment/blowmolding-motion.glb',
-    'center': centre, 'span': [X_H + 1.3 - ext['x_rear'] + .3, 2.95], 'zoom': [.7, 14],
+    'center': centre, 'span': [X_H + 1.3 - ext['x_rear'] + .3, 2.95],
     'controls': [control('parison', '패리슨 토출 진행', 'Parison extrusion progress', 100, '%', [0, LOOP]),
                  control('mold', '금형 개방량', 'Mold opening', 100, '%', [LOOP, T['capture'][0]]),
                  control('pin', '블로우 핀 삽입량', 'Blow pin insertion', 100, '%', T['pin_in']),

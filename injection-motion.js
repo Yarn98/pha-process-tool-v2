@@ -4,9 +4,8 @@
   'use strict';
   const viewer=()=>window.PHAMachineViewer;
   // Shares the service worker's precached asset version (sw.js ASSET_V).
-  const VERSION='?v=40',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
+  const VERSION='?v=41',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
   // Timing, strokes, part path and views come from the GLB (MachineControls.pha_machine).
-  const ZOOM=[.8,4];
   let STARTS=[0,4,6,10],DURATION=14,meta=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const state={time:1.2,speed:1,playing:!reduced.matches,phase:0,ready:false,visible:false,frames:0,mode:'cycle',focus:'all'};
@@ -236,16 +235,16 @@
       kind:'injection',locale,playing:()=>state.playing&&state.mode==='cycle',
       zones:()=>meta?.heat?heatZones().filter((zone,i,all)=>all.findIndex(other=>other.field===zone.field)===i).map(zone=>({label:zone.label[locale==='en'?1:0],value:String(document.getElementById('f_'+zone.field)?.value??'').trim()||null})):[],
       enter(){resume=state.playing;leaveStudy();if(state.mode==='manual')leaveManual();if(state.ready)studyPanel?.showModel();},
-      leave(){if(!runtime)return;state.playing=resume;viewer().zoomRange(runtime,ZOOM);focusView(state.focus);update();schedule();},
+      leave(){if(!runtime)return;state.playing=resume;focusView(state.focus);update();schedule();},
       cue(item){
         const [a,b]=meta.steps.find(row=>row[4]==='ejector');state.time=a+(b-a)*.92;state.playing=false;
-        viewer().zoomRange(runtime,[ZOOM[0],24]);viewer().aim(runtime,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
+        viewer().aim(runtime,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
       },
       redraw(){if(runtime&&state.ready){paint();schedule();}}
     };
   }
   async function create(){
-    const stage=await viewer().createStage({onContextLost:()=>fallback(),zoom:ZOOM});
+    const stage=await viewer().createStage({onContextLost:()=>fallback()});
     try{
       stage.controls.addEventListener('change',()=>{if(!canRun())paintSoon();});
       const gltf=await stage.loader.loadAsync(MODEL);
@@ -293,7 +292,7 @@
       <div class="motion-toolbar"><button type="button" data-motion="play" disabled>${t('재생','Play')}</button><label>${t('재생 속도','Playback speed')} <select data-motion="speed" aria-label="${t('설명 재생 속도','Illustration playback speed')}" disabled><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><button type="button" data-motion="manual" aria-pressed="false" disabled>${t('직접 조작','Manual controls')}</button><label>${t('관찰 부위','View')} <select data-motion="focus" aria-label="${t('관찰 부위','Inspection area')}" disabled><option value="all">${t('전체','Whole machine')}</option><option value="screw">${t('스크류','Screw')}</option><option value="mold">${t('금형·취출','Mold & ejector')}</option></select></label><button type="button" data-motion="front" disabled>${t('측면 보기','Side view')}</button><button type="button" data-motion="view" disabled>${t('시점 초기화','Reset view')}</button><button type="button" data-motion="heat" aria-pressed="false" disabled>${t('온도 표시','Temperatures')}</button><span class="motion-phase"></span></div>
       <label class="motion-progress">${t('공정 진행 위치','Cycle position')}<input type="range" min="0" max="100" step="0.1" data-motion="progress" aria-label="${t('공정 진행 위치','Cycle position')}" disabled></label>
       <figure class="motion-cycle" hidden><div class="cycle-host"></div><figcaption>${t('장비별 사이클 단계 · 가로축은 재생 시간(초) · 누르거나 끌면 그 시점으로 이동','Cycle by actuator · horizontal axis in playback seconds · press or drag to jump there')}</figcaption></figure>
-      <p class="motion-hint">${t('정상 연속 사이클: 14초 재생 = 예시 30초 사이클, 다음 샷 계량은 냉각 중 진행 · 드래그 회전 · 휠/두 손가락 확대 · 초록색은 수지 · 단계 선택 시 일시정지','Steady cycle: 14 s playback = 30 s example cycle; next-shot dosing runs during cooling · Drag to rotate · Wheel/pinch to zoom · Green is polymer · Stage selection pauses playback')}</p>
+      <p class="motion-hint">${t('정상 연속 사이클: 14초 재생 = 예시 30초 사이클, 다음 샷 계량은 냉각 중 진행 · 초록색은 수지 · 단계 선택 시 일시정지','Steady cycle: 14 s playback = 30 s example cycle; next-shot dosing runs during cooling · Green is polymer · Stage selection pauses playback')}<br>${viewer().cameraHint(locale)}</p>
       <div class="motion-heat" hidden><div class="heat-head"><strong>${t('배럴·노즐·금형 온도 (입력한 설정값)','Barrel, nozzle and mould temperatures (entered set points)')}</strong><label>${t('배럴 1 위치','Barrel 1 is at')} <select data-heat="order" aria-label="${t('배럴 1 위치','Barrel 1 position')}"><option value="hopper">${t('호퍼 쪽','Hopper end')}</option><option value="nozzle">${t('노즐 쪽','Nozzle end')}</option></select></label></div><ol class="heat-zones"></ol><div class="heat-scale"></div><p class="heat-note">${t('공정 조건에 입력한 설정값을 존별 색으로 표시합니다. 배럴 설정값이며 실제 용융온도나 실측값이 아닙니다. 참고 범위는 선택한 그레이드의 근거 또는 사용자 수정 범위이고, 굵은 테두리는 범위 밖, 빗금은 미입력입니다. 배럴 1이 어느 쪽인지는 장비마다 다르므로 현장 표기에 맞춰 선택하세요.','Colours show the set points entered under process conditions. They are barrel set points, not melt or measured temperatures. Reference bands come from the selected grade source or your edits; a heavy outline marks values outside the band and hatching marks missing values. Machines number barrel zones from different ends, so match your site convention.')}</p></div>
       <div class="motion-manual" hidden><p class="motion-manual-intro">${t('계량 완료 상태입니다. 후퇴량을 100→0%로 줄여 스크류를 전진시키고, 금형을 연 뒤 취출하세요.','The shot is metered. Move the screw forward (retraction 100→0%) to fill, then open the mold and eject.')}</p><div class="motion-axes">${[
         ['screw','스크류 후퇴량','Screw retraction',100,.1],['rotation','스크류 회전각','Screw rotation',720,1],['mold','금형 개방량','Mold opening',100,.1],['ejector','이젝터 전진량','Ejector advance',100,.1]
@@ -307,7 +306,7 @@
     try{
       if(!loading)loading=create();await loading;
       if(current!==token||!host?.isConnected)return;
-      host.querySelector('.motion-viewport').appendChild(runtime.renderer.domElement);
+      viewer().mountView(runtime,host.querySelector('.motion-viewport'),locale);
       runtime.renderer.domElement.setAttribute('aria-label',t('수지 이동, 스크류 회전·전진, 토글 형체와 금형 개폐·취출을 보여주는 3D 애니메이션','3D animation of polymer flow, screw rotation/advance, toggle clamping, mold opening and ejection'));
       host.querySelector('.motion-viewport').hidden=false;host.querySelector('.motion-poster').hidden=true;
       host.querySelector('.motion-load').hidden=true;host.dataset.motionState='ready';
@@ -369,7 +368,7 @@
     const world=name=>{const n=runtime?.model.getObjectByName(name);return n?n.getWorldPosition(new runtime.THREE.Vector3()).toArray():null;};
     const tip=(name,length)=>{const n=runtime?.model.getObjectByName(name);return n?n.localToWorld(new runtime.THREE.Vector3(length,0,0)).toArray():null;};
     return {
-      ...state,manual:{...manual},target:{...target},meta,camera:runtime?{zoom:viewer().zoomOf(runtime),target:runtime.controls.target.toArray()}:null,
+      ...state,manual:{...manual},target:{...target},meta,camera:runtime?{zoom:viewer().zoomOf(runtime),target:runtime.controls.target.toArray(),position:runtime.camera.position.toArray()}:null,
       clips:runtime?[...runtime.groups].map(([name,group])=>({name,duration:group.duration,tracks:group.tracks})):[],
       quality:runtime?{level:runtime.governor.level,cost:runtime.governor.cost}:null,
       heat:{on:heat.on,order:heat.order,zones:runtime?.heat?Object.fromEntries(runtime.heat.keys.map(key=>{const mesh=runtime.model.getObjectByName('PHAHeat_'+key);return [key,mesh?{visible:mesh.visible,color:'#'+mesh.material.color.getHexString(),hatched:!!mesh.material.map,outline:!!mesh.children[0]?.visible,parent:mesh.parent?.name}:null];})):null},

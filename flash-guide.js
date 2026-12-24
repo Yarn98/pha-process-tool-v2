@@ -1,7 +1,7 @@
 /* Source-linked flash guidance. Choices explain observations; no machine setpoints are predicted. */
 (function (global) {
   'use strict';
-  const V = '?v=40', ASSET = './assets/flash-control/';
+  const V = '?v=41', ASSET = './assets/flash-control/';
   const state = { location: 'unknown', timing: 'unknown', thermal: 'none', progress: .82, opening: .55, onset: 'fill', normal: false, modelOpen: false };
   const trial = { checks: new Set(), baseline: '', change: '', observed: '' };
   let lang = 'ko', viewer = null, loading = false, failed = false, generation = 0, playing = false, raf = 0, lastTime = 0;
@@ -54,7 +54,7 @@
         <label for="fg-onset">${esc(t('모형의 발생 시점 예시', 'Illustrated onset'))}</label><select id="fg-onset"><option value="fill" ${state.onset === 'fill' ? 'selected' : ''}>${esc(t('충전 중 누출', 'Leak during filling'))}</option><option value="pack" ${state.onset === 'pack' ? 'selected' : ''}>${esc(t('보압 중 누출', 'Leak during packing'))}</option></select>
         <label for="fg-progress">${esc(t('충전 → 보압', 'Filling → packing'))} <output id="fg-phase-label"></output></label><input class="fg-motion-input" id="fg-progress" type="range" min="0" max="100" step="1" value="${Math.round(state.progress * 100)}">
         <label for="fg-opening">${esc(t('금형 펼쳐 보기 · 모형', 'Mold open view · model'))} <output id="fg-opening-label">${Math.round(state.opening * 100)}%</output></label><input class="fg-motion-input" id="fg-opening" type="range" min="0" max="100" step="1" value="${Math.round(state.opening * 100)}">
-        <div class="fg-tools"><button type="button" id="fg-play">${esc(t('동작 재생', 'Play motion'))}</button><button type="button" data-fg-camera="reset">${esc(t('시점 초기화', 'Reset view'))}</button><button type="button" data-fg-camera="detail">${esc(t('틈 확대해 보기', 'Inspect gap'))}</button><button type="button" data-fg-camera="left" aria-label="${esc(t('왼쪽으로 회전', 'Orbit left'))}">↶</button><button type="button" data-fg-camera="right" aria-label="${esc(t('오른쪽으로 회전', 'Orbit right'))}">↷</button></div>
+        <div class="fg-tools"><button type="button" id="fg-play">${esc(t('동작 재생', 'Play motion'))}</button><button type="button" data-fg-camera="reset">${esc(t('시점 초기화', 'Reset view'))}</button><button type="button" data-fg-camera="detail">${esc(t('틈 확대해 보기', 'Inspect gap'))}</button><button type="button" data-fg-camera="left" aria-label="${esc(t('왼쪽으로 회전', 'Orbit left'))}">↶</button><button type="button" data-fg-camera="right" aria-label="${esc(t('오른쪽으로 회전', 'Orbit right'))}">↷</button><button type="button" data-fg-camera="up" aria-label="${esc(t('시점 높이기', 'Raise the view'))}">▲</button><button type="button" data-fg-camera="down" aria-label="${esc(t('시점 낮추기', 'Lower the view'))}">▼</button></div>
         <p class="fg-caption">${esc(t('단계와 틈 두께는 이해를 위한 과장 표현입니다. 진행률은 시간·충전 체적·유동 해석값이 아니며 선택만으로 실제 원인을 판정하지 않습니다.', 'Stages and gap thickness are illustrative and exaggerated. Progress is not time, filled volume or a flow simulation; selections do not establish the real cause.'))}</p>
       </div></div></details>`;
   }
@@ -117,7 +117,7 @@
       if (current !== generation) { instance.dispose(); return; }
       viewer = instance; viewer.active = active(); updateModel(); viewer.frame();
       host.classList.add('fg-ready');
-      el('fg-model-status').textContent = t('드래그 회전 · 두 손가락 확대 · 슬라이더로 동작 조작', 'Drag to orbit · pinch to zoom · move the sliders to inspect');
+      el('fg-model-status').textContent = t('드래그 회전 · 오른쪽 버튼/두 손가락 이동 · 휠/두 손가락 벌려 확대 · 슬라이더로 동작 조작', 'Drag to orbit · right-drag or two fingers to move · wheel/pinch to zoom · move the sliders to inspect');
     } catch (_) {
       instance?.dispose();
       if (current !== generation) return;

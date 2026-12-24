@@ -18,10 +18,6 @@ window.PHAEquipmentModels = {
       8.955,
       2.4
     ],
-    "zoom": [
-      0.7,
-      12
-    ],
     "controls": [
       {
         "key": "screw",
@@ -531,10 +527,6 @@ window.PHAEquipmentModels = {
     "span": [
       8.6,
       2.5
-    ],
-    "zoom": [
-      0.7,
-      14
     ],
     "controls": [
       {
@@ -1306,10 +1298,6 @@ window.PHAEquipmentModels = {
       7.109,
       2.4
     ],
-    "zoom": [
-      0.7,
-      12
-    ],
     "controls": [
       {
         "key": "screw",
@@ -1914,10 +1902,6 @@ window.PHAEquipmentModels = {
       6.975,
       2.6
     ],
-    "zoom": [
-      0.7,
-      12
-    ],
     "controls": [
       {
         "key": "screw",
@@ -2509,10 +2493,6 @@ window.PHAEquipmentModels = {
       5.06
     ],
     "heightRatio": 0.62,
-    "zoom": [
-      0.7,
-      12
-    ],
     "controls": [
       {
         "key": "screw",
@@ -3243,10 +3223,6 @@ window.PHAEquipmentModels = {
       4.37,
       2.95
     ],
-    "zoom": [
-      0.7,
-      14
-    ],
     "controls": [
       {
         "key": "parison",
@@ -3860,10 +3836,6 @@ window.PHAEquipmentModels = {
     "span": [
       11.47,
       2.4
-    ],
-    "zoom": [
-      0.7,
-      18
     ],
     "controls": [
       {

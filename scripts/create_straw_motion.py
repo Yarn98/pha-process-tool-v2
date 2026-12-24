@@ -491,7 +491,7 @@ STARTUP, CONTROLS = kit.startup(
 META = {
     'id': 'straw', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/straw-motion-poster.png', 'model': 'assets/equipment/straw-motion.glb',
-    'center': centre, 'span': [END - ext['x_rear'] + .6, 2.4], 'zoom': [.7, 18],
+    'center': centre, 'span': [END - ext['x_rear'] + .6, 2.4],
     'controls': CONTROLS, 'startup': STARTUP,
     'views': [{'key': 'all', 'label': ['전체 라인', 'Whole line'], 'center': centre, 'zoom': 1},
               kit.camera_view('screw', ['스크류·배럴 단면', 'Screw & barrel cutaway'], (-.9, 0, AX), (1.2, -6.0, 5.2), 3.0),

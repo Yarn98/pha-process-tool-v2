@@ -46,6 +46,8 @@ try{
       for(const id of ids){
         await panel.locator(`[data-trouble-id="${id}"]`).click();
         let state=await trouble(page);
+        const view=await page.evaluate(id=>PHAEquipmentTroubleData.scenarios.find(item=>item.id===id).view,id),seen=await player(page,kind);
+        assert.ok(Math.abs(seen.zoom/view.zoom-1)<.001&&seen.target.every((v,i)=>Math.abs(v-view.center[i])<.001),id+' is framed as authored '+JSON.stringify(seen));
         assert.equal(state.id,id);assert.equal(state.effect,true,id+' has a 3D effect');assert.equal(state.shown,1,id+' shows the full fault');
         assert.equal(await panel.locator('.trouble-state').getAttribute('data-tone'),'fault');
         await host.locator('.motion-viewport').screenshot({path:resolve(out,`${kind}-${id}.png`)});

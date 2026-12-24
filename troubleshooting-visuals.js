@@ -1,7 +1,7 @@
 /* Symptom imagery and explanation, connected to the reviewed KB by stable ID. */
 (() => {
   'use strict';
-  const VERSION='?v=40',data=window.PHATroubleVisualData;
+  const VERSION='?v=41',data=window.PHATroubleVisualData;
   if(!data?.entries?.length)return;
   const entries=new Map(data.entries.map(entry=>[entry.kb_id,entry]));
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,9 +72,9 @@
       <div class="ts-model-viewport" data-model-state="idle" role="img" aria-label="${txt('회전·확대 가능한 3D. 아래 버튼으로 시점을 조작할 수 있습니다.','Rotatable 3D view. Use the buttons below to control the camera.')}" id="tsModelViewport"><img id="tsModelPoster" src="${asset(modelPoster())}" alt="${escape(modelCaption())}"><p id="tsModelStatus" role="status">${txt('3D 불러오는 중…','Loading 3D…')}</p></div>
       ${current.ventModel?`<div class="vent-model-legend"><span class="vent-atm"><i aria-hidden="true"></i>${txt('ATM · 원료 쪽 공기 배출','ATM · feed-side air relief')}</span><span class="vent-vac"><i aria-hidden="true"></i>${txt('VAC · 용융수지 탈기','VAC · melt degassing')}</span><span class="vent-melt"><i aria-hidden="true"></i>${txt('수지 이동 · 설명용','Resin movement · illustrative')}</span></div>`:''}
       <p class="ts-model-caption" id="tsModelCaption" aria-live="polite">${escape(modelCaption())}</p>
-      <div class="ts-camera-tools" role="group" aria-label="${txt('시점 조작','Camera controls')}">${[['left','왼쪽','Left'],['right','오른쪽','Right'],['in','확대','Zoom in'],['out','축소','Zoom out'],['reset','전체','Fit view'],...(current.ventModel?[['atm','대기 벤트','ATM vent'],['seal','씰 구간','Seal region'],['vac','진공 벤트','VAC vent']]:[['detail','제품 확대','Part detail']]),...(current.entry.family==='straw'&&!current.context?[['end','끝단 보기','End view']]:[])].map(([key,ko,en])=>`<button type="button" data-ts-camera="${key}" disabled>${txt(ko,en)}</button>`).join('')}</div>
+      <div class="ts-camera-tools" role="group" aria-label="${txt('시점 조작','Camera controls')}">${[['left','왼쪽','Left'],['right','오른쪽','Right'],['up','위','Up'],['down','아래','Down'],['in','확대','Zoom in'],['out','축소','Zoom out'],['reset','전체','Fit view'],...(current.ventModel?[['atm','대기 벤트','ATM vent'],['seal','씰 구간','Seal region'],['vac','진공 벤트','VAC vent']]:[['detail','제품 확대','Part detail']]),...(current.entry.family==='straw'&&!current.context?[['end','끝단 보기','End view']]:[])].map(([key,ko,en])=>`<button type="button" data-ts-camera="${key}" disabled>${txt(ko,en)}</button>`).join('')}</div>
       ${moves?`<div class="ts-motion-controls"><button type="button" data-ts-play aria-pressed="false" disabled>${txt('재생','Play')}</button><label for="tsModelPhase">${txt('설명용 장면 진행','Educational sequence')} <output id="tsPhaseValue">${Math.round(current.phase*100)}%</output></label><input id="tsModelPhase" type="range" min="0" max="100" step="1" value="${Math.round(current.phase*100)}" disabled><span id="tsPhaseLabel" aria-live="polite"></span></div>`:''}
-      <p class="ts-visual-scope">${txt('드래그: 회전 · 휠/두 손가락: 확대. 색·변형·재생 시간은 설명용이며 공정 조건이나 유동·결정화 해석 결과가 아닙니다.','Drag to rotate; scroll or pinch to zoom. Colour, deformation and timing are illustrative, not process settings or flow/crystallization predictions.')}</p>`;
+      <p class="ts-visual-scope">${txt('드래그: 회전 · 오른쪽 버튼/두 손가락 드래그: 이동 · 휠/두 손가락 벌리기: 확대. 색·변형·재생 시간은 설명용이며 공정 조건이나 유동·결정화 해석 결과가 아닙니다.','Drag to rotate; right-drag or use two fingers to move; scroll or pinch to zoom. Colour, deformation and timing are illustrative, not process settings or flow/crystallization predictions.')}</p>`;
   }
   function paragraph(value){return Array.isArray(value)?'<ul>'+value.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>':'<p>'+escape(value)+'</p>';}
   function flowPanel(item){

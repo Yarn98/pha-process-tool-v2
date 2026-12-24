@@ -366,7 +366,7 @@ STARTUP['held'] = {'feed': (profile_end + .002 - SAW_X0) / CUT}
 META = {
     'id': 'extrusion', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/extrusion-motion-poster.png', 'model': 'assets/equipment/extrusion-motion.glb',
-    'center': centre, 'span': [RUNOUT[1] - ext['x_rear'] + .6, 2.4], 'zoom': [.7, 12],
+    'center': centre, 'span': [RUNOUT[1] - ext['x_rear'] + .6, 2.4],
     'controls': CONTROLS, 'startup': STARTUP,
     # Close-ups look down into the operator-side cutaway or along the downstream equipment (like the injection machine).
     'views': [{'key': 'all', 'label': ['전체 라인', 'Whole line'], 'center': centre, 'zoom': 1},

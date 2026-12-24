@@ -1,7 +1,7 @@
 /* Local Blender GLB player for seven educational process lines; the stage comes from machine-viewer.js. */
 (function(){
   'use strict';
-  const VERSION='?v=40',viewer=()=>window.PHAMachineViewer;
+  const VERSION='?v=41',viewer=()=>window.PHAMachineViewer;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),saved=new Map(),cache=new Map();
   let host=null,meta=null,state=null,asset=null,engine=null,enginePending=null,onStage=()=>{};
   let locale='ko',token=0,raf=0,lastTick=0,unwatch=null,studyPanel=null,pendingPaint=0,chart=null,chartWidth=0,trouble=null;
@@ -330,17 +330,17 @@
       kind:meta.id,locale,playing:()=>state.playing&&state.mode==='cycle',
       zones:()=>(meta.heat?.zones||[]).filter((zone,i,all)=>all.findIndex(other=>other.field===zone.field)===i).map(zone=>({label:zone.label?text(zone.label):zone.field,value:String(heatRead(zone.field)).trim()||null})),
       enter(){resume=state.playing;leaveStudy();if(state.mode==='manual')state.mode='cycle';if(state.ready)studyPanel?.showModel();},
-      leave(){if(!engine||!rigOnStage())return;state.playing=resume;viewer().zoomRange(engine,meta.zoom||[.7,6]);resetView(state.focus);update();schedule();},
+      leave(){if(!engine||!rigOnStage())return;state.playing=resume;resetView(state.focus);update();schedule();},
       cue(item){
         if(item.time!=null){state.time=item.time*meta.duration;state.playing=false;}else if(!reduced.matches)state.playing=true;
-        viewer().zoomRange(engine,[.7,140]);viewer().aim(engine,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
+        viewer().aim(engine,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
       },
       redraw(){if(engine&&rigOnStage()&&state.ready){paint();schedule();}}
     };
   }
   async function ensureEngine(){
     if(engine)return;
-    enginePending||=viewer().createStage({zoom:[.7,6],polar:[.20,Math.PI/1.98],onContextLost:()=>fallback()});
+    enginePending||=viewer().createStage({onContextLost:()=>fallback()});
     const stage=await enginePending;
     if(engine)return;
     stage.controls.addEventListener('change',()=>{if(!canRun())paintSoon();});
@@ -395,7 +395,7 @@
     host.dataset.motionState='loading';
     host.innerHTML=`<div class="motion-load" role="status">${t('움직이는 설비 불러오는 중…','Loading the animated equipment…')}</div><img class="motion-poster" src="${meta.poster+VERSION}" width="1280" height="720" alt="${t('내부 구조와 수지 경로를 보여주는 설비 개념도','Equipment concept showing internal mechanisms and the polymer path')}"><div class="motion-viewport" hidden></div>
       <div class="motion-toolbar"><button type="button" data-eq="play" disabled>${t('재생','Play')}</button><label>${t('재생 속도','Playback speed')}<select data-eq="speed" aria-label="${t('설명 재생 속도','Illustration playback speed')}" disabled><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><button type="button" data-eq="manual" aria-pressed="false" disabled>${t('직접 조작','Manual controls')}</button><label>${t('관찰 부위','View')}<select data-eq="focus" aria-label="${t('관찰 부위','Inspection area')}" disabled>${meta.views.map(view=>'<option value="'+view.key+'">'+text(view.label)+'</option>').join('')}</select></label><button type="button" data-eq="side" disabled>${t('측면 보기','Side view')}</button><button type="button" data-eq="view" disabled>${t('시점 초기화','Reset view')}</button>${meta.heat?'<button type="button" data-eq="heat" aria-pressed="false" disabled>'+t('온도 표시','Temperatures')+'</button>':''}<span class="motion-phase"></span></div>
-      <label class="motion-progress">${timeline}<input type="range" data-eq="progress" min="0" max="100" step=".1" aria-label="${timeline}" disabled></label><p class="motion-hint">${t('드래그 회전 · 휠/두 손가락 확대 · ','Drag to rotate · Wheel/pinch to zoom · ')}${meta.amberFlow?t('호박색 고리는 흐름 방향 표시','Amber rings mark the flow direction'):t('밝은 초록 점은 흐름 방향 표시','Bright green markers show flow direction')}</p>
+      <label class="motion-progress">${timeline}<input type="range" data-eq="progress" min="0" max="100" step=".1" aria-label="${timeline}" disabled></label><p class="motion-hint">${viewer().cameraHint(locale)} · ${meta.amberFlow?t('호박색 고리는 흐름 방향 표시','Amber rings mark the flow direction'):t('밝은 초록 점은 흐름 방향 표시','Bright green markers show flow direction')}</p>
       ${meta.lanes?'<figure class="motion-cycle" hidden><div class="cycle-host"></div><figcaption>'+t('장비별 사이클 단계 · 가로축은 재생 시간(초) · 누르거나 끌면 그 시점으로 이동','Cycle by actuator · horizontal axis in playback seconds · press or drag to jump there')+'</figcaption></figure>':''}
       ${meta.heat?'<div class="motion-heat" hidden><div class="heat-head"><strong>'+text(meta.heat.title)+'</strong></div><ol class="heat-zones"></ol><div class="heat-scale"></div><p class="heat-note">'+text(meta.heat.note)+'</p></div>':''}
       <div class="motion-manual" hidden><p class="motion-manual-intro">${meta.startup?text(meta.startup.intro):meta.id==='blowmolding'?t('패리슨 토출 → 금형 닫힘 → 핀 삽입 → 팽창 → 핀 복귀 → 금형 개방 순서로 조작하세요.','Extrude the parison → close the mold → insert the pin → inflate → retract the pin → open the mold.'):t('부품별로 회전·이동을 멈춰 관찰하거나 위치를 직접 바꿔보세요.','Inspect individual mechanisms at rest or adjust their positions directly.')}</p>${meta.startup?'<div class="motion-next"></div>':''}<div class="motion-axes">${meta.controls.map(control=>'<label class="motion-axis"><span>'+text(control.label)+'<output aria-live="off" data-eq-value="'+control.key+'"></output></span><input type="range" data-eq-axis="'+control.key+'" min="0" max="'+control.max+'" step="'+control.step+'" aria-label="'+text(control.label)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-eq="reset" disabled>${t('초기 위치','Reset model')}</button><small>${t('각도·%는 모형 위치입니다. 실제 RPM·속도·생산 설정값이 아닙니다.','Angles and % are model positions, not real RPM, speeds or production settings.')}</small></div></div>
@@ -408,9 +408,7 @@
       if(asset?.model)engine.scene.remove(asset.model);asset=loaded;engine.scene.add(asset.model);viewer().show(engine,asset.model,asset.setting);
       await viewer().warm(engine,asset.model);engine.governor.reset();if(current!==token||!host?.isConnected)return;
       trimCache();state.ready=true;
-      // Real-scale rigs (32 mm twin screws, 80 mm feed rolls) need closer inspection than the teaching-scale lines.
-      engine.framing.zoom=meta.zoom||[.7,6];
-      host.querySelector('.motion-viewport').appendChild(engine.renderer.domElement);host.querySelector('.motion-viewport').hidden=false;host.querySelector('.motion-poster').hidden=true;host.querySelector('.motion-load').hidden=true;host.dataset.motionState='ready';
+      viewer().mountView(engine,host.querySelector('.motion-viewport'),locale);host.querySelector('.motion-viewport').hidden=false;host.querySelector('.motion-poster').hidden=true;host.querySelector('.motion-load').hidden=true;host.dataset.motionState='ready';
       engine.renderer.domElement.setAttribute('aria-label',t('설비 부품과 수지 이동을 보여주는 조작 가능한 3D 모델','Interactive 3D equipment model showing mechanisms and polymer movement'));
       host.querySelectorAll('button,input,select').forEach(element=>element.disabled=false);
       studyPanel?.refresh();
@@ -474,7 +472,7 @@
   if(['localhost','127.0.0.1'].includes(location.hostname))window.__phaEquipmentTest=()=>({
     ...window.PHAEquipmentMotion.getState(),cached:[...cache.keys()],groups:asset?Object.fromEntries([...asset.groups].map(([key,group])=>[key,{duration:group.duration,tracks:group.tracks}])):{},
     nodes:asset?Object.fromEntries(Object.entries(asset.members).map(([group,nodes])=>[group,nodes.map(node=>({name:node.name,position:node.position.toArray(),world:node.getWorldPosition(new engine.THREE.Vector3()).toArray(),rotation:node.quaternion.toArray(),scale:node.scale.toArray(),visible:node.visible,morph:node.morphTargetInfluences||null}))])):{},
-    camera:engine?{zoom:viewer().zoomOf(engine),target:engine.controls.target.toArray()}:null,
+    camera:engine?{zoom:viewer().zoomOf(engine),target:engine.controls.target.toArray(),position:engine.camera.position.toArray()}:null,
     quality:engine?{level:engine.governor.level,cost:engine.governor.cost}:null,
     heat:{on:!!state?.heatOn,zones:asset?.heat?Object.fromEntries(asset.heat.keys.map(key=>{const mesh=asset.model.getObjectByName('PHAHeat_'+key);return [key,mesh?{visible:mesh.visible,color:'#'+mesh.material.color.getHexString(),hatched:!!mesh.material.map,outline:!!mesh.children[0]?.visible,parent:mesh.parent?.name}:null];})):null},
     chart:chart?{now:[...document.querySelectorAll('.tabpage.active .cycle-bar.is-now title')].map(el=>el.textContent)}:null,

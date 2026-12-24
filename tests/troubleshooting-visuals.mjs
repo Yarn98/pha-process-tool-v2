@@ -35,7 +35,7 @@ try{
       await page.locator('[data-ts-normal]').check();assert.deepEqual((await state(page)).visibleGroups,[c.normal+(c.default_section?'_section':'_full')]);
       await page.locator('[data-ts-normal]').uncheck();
       if(c.section){await page.locator('[data-ts-section]').check();assert.deepEqual((await state(page)).visibleGroups,[c.state+'_section']);await page.locator('[data-ts-section]').uncheck();}
-      const before=(await state(page)).camera;await page.locator('[data-ts-camera="left"]').click();assert.notDeepEqual((await state(page)).camera,before);await page.locator('[data-ts-camera="reset"]').click();
+      const before=(await state(page)).camera;await page.locator('[data-ts-camera="left"]').click();assert.notDeepEqual((await state(page)).camera,before);await page.locator('[data-ts-camera="up"]').click();assert.ok((await state(page)).camera[1]>before[1],'the view can be raised');await page.locator('[data-ts-camera="reset"]').click();
       if(c.default_section)await page.locator('[data-ts-section]').check();
       await page.locator('#tsModelViewport').screenshot({path:resolve(out,c.id+'.png')});
       snapshots.push({id:c.id,modelState:(await state(page)).modelState,visibleGroups:(await state(page)).visibleGroups});
@@ -101,7 +101,7 @@ try{
   const oc=await browser.newContext({viewport:{width:1280,height:1000},reducedMotion:'reduce'}),op=await app(oc);
   await op.evaluate(()=>localStorage.setItem('ts-visual-retention-fixture','preserve'));
   await op.evaluate(async()=>{await navigator.serviceWorker.ready;});
-  await op.waitForFunction(async()=>{const cache=await caches.open('pha-cache-v40-equipment');const keys=await cache.keys();return keys.some(k=>k.url.includes('thermoforming.glb?v=40'))&&keys.some(k=>k.url.includes('troubleshooting-viewer.js?v=40'));},{},{timeout:60000});
+  await op.waitForFunction(async()=>{const cache=await caches.open('pha-cache-v41-equipment');const keys=await cache.keys();return keys.some(k=>k.url.includes('thermoforming.glb?v=41'))&&keys.some(k=>k.url.includes('troubleshooting-viewer.js?v=41'));},{},{timeout:60000});
   await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await op.locator('.tab[data-tab="ts"]').click();await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await oc.setOffline(true);await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await op.locator('.tab[data-tab="ts"]').click();
   for(const entry of data.entries){await open(op,entry.kb_id,'model');await ready(op);assert.ok((await state(op)).compatible);await close(op);}

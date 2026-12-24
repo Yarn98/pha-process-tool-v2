@@ -137,6 +137,8 @@ try {
   await range(page, '#injectionMotion [data-axis=rotation]', 91); await range(page, '#injectionMotion [data-axis=screw]', 0);
   await page.waitForFunction(() => Math.abs(PHAInjectionMotion.getState().manual.screw) < .001 && Math.abs(PHAInjectionMotion.getState().manual.rotation - 91) < .001);
   assert.notEqual(hash(await injection.locator('canvas').screenshot()), hash(injectionBefore)); await screenshot(page, 'injection-file');
+  const viewBefore = hash(await injection.locator('canvas').screenshot()); await injection.locator('[data-view=up]').click(); await injection.locator('[data-view=up]').click();
+  assert.notEqual(hash(await injection.locator('canvas').screenshot()), viewBefore, 'the view can be raised in the file edition');
   await page.evaluate(() => switchTab('compounding')); const compounding = page.locator('.tabpage.active [data-equipment-model=compounding]');
   await compounding.scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('.tabpage.active [data-equipment-model=compounding]')?.dataset.motionState === 'ready');
   await compounding.locator('[data-eq=manual]').click(); const compoundingBefore = await compounding.locator('canvas').screenshot();

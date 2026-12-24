@@ -15,6 +15,18 @@
 
 배경, 표면 무늬, 라벨은 모두 이 저장소의 스크립트로 만들었으며 외부 소재를 내려받지 않았습니다. 설비는 특정 제조사의 도면이 아닌 설명용 모형입니다.
 
+### 시점 조작
+
+처음에는 회전 각도, 확대 배율, 회전 중심이 설비마다 제한되어 시점의 높이를 바꾸기 어려웠습니다. 지금은 8개 설비가 같은 규칙을 씁니다.
+
+- 바로 위(90°)에서 바닥 12 cm 높이까지 어느 방향으로도 회전합니다. 바닥 아래로는 내려가지 않습니다.
+- 시점을 위아래와 옆으로 이동합니다. 회전 중심은 설비 주변 1 m 안에 머물러 설비를 놓치지 않습니다.
+- 휠은 가리킨 부품 앞 10 cm까지 다가가며 부품을 뚫고 지나가지 않습니다. 부품을 더블클릭하면 그곳이 회전 중심이 됩니다.
+- 화면 오른쪽 아래 버튼으로도 같은 조작을 할 수 있습니다(휴대폰, 터치패드, 키보드).
+- 불량 모형과 플래시 금형 모형에도 이동과 위·아래 버튼을 넣었습니다.
+
+조작표는 [README](../README.md)에 있고, `npm run test:camera`가 8개 설비와 손가락 조작을 검사합니다.
+
 ## 2. 트러블 예제
 
 | 설비 | 예제 |
@@ -48,7 +60,7 @@
 | `scripts/pha_blender_kit.py`, `scripts/create_<설비>_motion.py` | 공통 부품과 설비별 모델 |
 | `scripts/pha_factory_hall.py`, `scripts/create_studio_assets.py`, `scripts/create_surface_textures.py` | 공장 배경, 조명, 표면 무늬, 라벨 |
 | `scripts/pack_equipment_renders.py` | 정지 이미지와 모델의 일치 여부를 기록(모델보다 오래된 이미지는 거부) |
-| `machine-surfaces.js`, `machine-viewer.js` | 재질·배경·후처리, 화질 조절 |
+| `machine-surfaces.js`, `machine-viewer.js` | 재질·배경·후처리, 화질 조절, 시점 조작 |
 | `equipment-trouble-data.js` | 예제 23개의 문구, 조작 방향, 시점 |
 | `equipment-trouble-fx.js` | 3D 결함 표현 |
 | `equipment-trouble.js` | 조작 패널, 경광등, 조작반 |

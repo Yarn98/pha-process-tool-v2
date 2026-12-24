@@ -18,6 +18,7 @@
     "test:kinematics": "node --test tests/equipment-kinematics.test.cjs",
     "test:study": "node tests/equipment-study.mjs",
     "test:trouble": "node --test tests/equipment-trouble.test.cjs && node tests/equipment-trouble.mjs",
+    "test:camera": "node tests/equipment-camera.mjs",
     "test:ts-visuals": "node --test tests/troubleshooting-visuals.test.cjs && node tests/troubleshooting-visuals.mjs",
     "check:ts-visuals": "node scripts/sync-troubleshooting-visuals.cjs --check",
     "check:vent-guide": "node scripts/sync-vent-guide.cjs --check",

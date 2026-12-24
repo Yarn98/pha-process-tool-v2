@@ -427,7 +427,7 @@ centre = [(ext['x_rear'] + X_LAST) / 2, .85, 0]
 META = {
     'id': 'sheet', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/sheet-motion-poster.png', 'model': 'assets/equipment/sheet-motion.glb',
-    'center': centre, 'span': [X_LAST - ext['x_rear'] + .5, 2.4], 'zoom': [.7, 12],
+    'center': centre, 'span': [X_LAST - ext['x_rear'] + .5, 2.4],
     'controls': CONTROLS, 'startup': STARTUP,
     # The stack close-up looks almost square-on so the S-wrap reads in one plane.
     'views': [{'key': 'all', 'label': ['전체 라인', 'Whole line'], 'center': centre, 'zoom': 1},

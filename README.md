@@ -61,6 +61,7 @@ npm run test:equipment
 npm run test:kinematics
 npm run test:study
 npm run test:trouble
+npm run test:camera
 npm run check:kb
 npm run check:ts-visuals
 npm run test:ts-visuals
@@ -137,10 +138,10 @@ S1000P, A1000P, CA1180P, CB0104A, CB0400A, CA1165A, CA1670P, CA1680P, CA1270P의
 | index.html | 셸·기존 계산/기록/My AI |
 | process-evidence.js | 원문 참고 데이터·물리 계산·범위 상태 |
 | process-atlas.js / .css | 단계 설명·출처 패널·형상 예시 |
-| machine-viewer.js / vendor/three-0.185.1/ | 공용 3D 스테이지·프레임 거버너·온도 오버레이·사이클 차트, 로컬 3D 렌더러 |
+| machine-viewer.js / vendor/three-0.185.1/ | 공용 3D 스테이지·자유 시점·프레임 거버너·온도 오버레이·사이클 차트, 로컬 3D 렌더러 |
 | injection-motion.js | 사출기 GLB 재생·단계 이동·온도 지도·사이클 차트 |
 | hmi-panel.js / troubleshooting-tree.js / grade-compare.js | HMI형 입력 화면, 증상→조치 판단 흐름, 그레이드 비교 차트 |
-| equipment-motion.js / equipment-models.js | 나머지 7개 공정의 부품별 조작·동작 그룹·관찰 시점. 회전수·절단날·확대 범위·블로우 시퀀스는 설비 메타데이터에서 읽음 |
+| equipment-motion.js / equipment-models.js | 나머지 7개 공정의 부품별 조작·동작 그룹·관찰 시점. 회전수·절단날·블로우 시퀀스는 설비 메타데이터에서 읽음 |
 | equipment-study.js / equipment-kinematics.js | 8종 설비의 실사 렌더/3D 전환, 단위가 명확한 계산과 선택 기구 동작 |
 | equipment-trouble.js / -data.js / -fx.js | 트러블 예제 조작 패널, 23개 예제의 문구·조작 방향·시점, 3D 결함 표현 |
 | machine-surfaces.js | 표면 재질·공장 배경·후처리와 결함 표현용 셰이더 |
@@ -185,6 +186,17 @@ blender --background --factory-startup --python scripts/create_injection_motion.
 
 7개 라인 모두 조사 팩(Pack B)의 교육용 치수로 실제 비율에 맞춰 다시 제작했습니다(조사 노트: `output/research/pha-equipment-realism-20261017/`). 스트로는 D50 압출기 → 4열 튜브 헤드 → 진공 사이징조 → 4 m 냉각 수조 → 벨트 인취 → 회전 커터 라인입니다(12 m/min, 200 mm). 이전에 차용한 Straw Optimizer v2 원본은 출처 기록으로 `assets/equipment/sources/`에 남겼습니다.
 
+모든 설비의 **시점**은 자유롭게 움직입니다. 바로 위에서 내려다보거나 바닥 가까이에서 올려다볼 수 있고, 라인을 따라 이동하거나 부품 10 cm 앞까지 다가갈 수 있습니다.
+
+| 동작 | 마우스 | 손가락 | 화면 버튼 |
+|---|---|---|---|
+| 상하좌우 회전 | 드래그 | 한 손가락 드래그 | ◀ ▲ ▼ ▶ |
+| 위아래·옆으로 이동 | 오른쪽 버튼 드래그 | 두 손가락 드래그 | **이동**을 켜고 드래그 또는 ◀ ▲ ▼ ▶ |
+| 확대·축소 | 휠(가리킨 부품 쪽으로) | 벌리기·오므리기 | ＋ － |
+| 부품을 중심으로 | 더블클릭 | - | - |
+
+처음 화면으로 돌아가려면 **시점 초기화**를 누릅니다.
+
 모든 설비에 **온도 표시**가 있습니다. 공정 조건 양식(압출·시트·캐스트·블로운·블로우) 또는 패널 입력칸(컴파운딩·스트로)의 설정값을 3D 존에 색으로 칠하고, 빗금은 미입력, 굵은 테두리는 참고 범위 밖입니다. 스트로는 CB0400A 자료와 비교합니다. 블로우 성형에는 장비별 **사이클 차트**가 있고, 형체·셔틀·블로우 핀 실린더 로드가 움직이는 부품에 연결됩니다. 관찰 부위마다 근접 시점이 있습니다. 압출·스트로·컴파운딩·시트·캐스트·블로운의 **직접 조작**은 예열 후 기동 순서를 연습하는 모형입니다. 압출해 인취까지 넣고, 실린더로 인취·닙·갭·에어 나이프를 닫고, 이송한 뒤 첫 절단이나 권취를 합니다. 앞 단계가 끝나야 다음 단계가 열리며, 실린더 로드는 움직이는 부품에 붙어 함께 움직입니다. 블로운 필름에는 반결정성 PHA용 **열풍 에어링**(블로어·풍량 스위치·인라인 히터·단열 호스·PID·과열 차단, 사내 기준 60 °C)을 넣었습니다([조사](docs/research/pha-blown-film-hot-air-ring-20261017.md)). [전체 설비의 조작·출처·검증 기록](docs/ALL_EQUIPMENT_MOTION_20260906.md), [실제 비율 재제작](docs/REALISTIC_EQUIPMENT_HMI_20261017.md), [사출기 수준 맞춤](docs/INJECTION_LEVEL_LINES_20261017.md), [기동 순서·인터록](docs/STARTUP_SEQUENCE_LINES_20261017.md).
 
 ```powershell
@@ -204,7 +216,7 @@ blender --background --factory-startup --python-exit-code 1 --python tests/blend
 
 이력·배치·템플릿·물성은 브라우저 로컬 저장소에, 일부 사진은 IndexedDB와 별도 localStorage 갤러리에 저장합니다. 기기 간 자동 동기화되지 않습니다. JSON/CSV로 백업하세요. 업데이트를 위해 웹사이트 데이터를 지우면 현장 기록도 삭제될 수 있습니다.
 
-서비스워커는 HTML network-first, 버전 자산 precache를 사용합니다. v=40 / pha-cache-v40-equipment. 첫 정상 로드와 캐시 준비 후 로컬 자료·8개 기존 설비·16개 결함 모형 및 새 두 벤트 모형의 3D 조작·계산을 사용할 수 있습니다. 외부 TARS API와 CDN Chart.js는 오프라인에서 제한됩니다. file://보다 로컬 HTTP 실행을 권장합니다.
+서비스워커는 HTML network-first, 버전 자산 precache를 사용합니다. v=41 / pha-cache-v41-equipment. 첫 정상 로드와 캐시 준비 후 로컬 자료·8개 기존 설비·16개 결함 모형 및 새 두 벤트 모형의 3D 조작·계산을 사용할 수 있습니다. 외부 TARS API와 CDN Chart.js는 오프라인에서 제한됩니다. file://보다 로컬 HTTP 실행을 권장합니다.
 
 기존 체크리스트·시험 로그는 유지합니다. 의미가 바뀐 컴파운딩 체크 두 항목은 새 키를 사용하며, 이전 완료 표시는 과거 기록으로 남깁니다.
 

@@ -807,7 +807,7 @@ STARTUP, CONTROLS = kit.startup(
 META = {
     'id': 'compounding', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/compounding-motion-poster.png', 'model': 'assets/equipment/compounding-motion.glb',
-    'center': [2.45, .95, 0], 'span': [8.6, 2.5], 'zoom': [.7, 14],
+    'center': [2.45, .95, 0], 'span': [8.6, 2.5],
     'controls': CONTROLS, 'startup': STARTUP,
     'views': [{'key': 'all', 'label': ['전체 라인', 'Whole line'], 'center': [2.45, .95, 0], 'zoom': 1},
               kit.camera_view('screw', ['스크류·배럴 단면', 'Screws & barrel cutaway'], (.64, 0, AX), (1.0, -5.0, 5.2), 6),

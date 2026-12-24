@@ -30,8 +30,11 @@
   }
   // Long enough to keep a 7 m line from bulging, short enough to read as a photograph taken in the hall.
   const FOV=30;
-  /* One WebGL stage per player. options: exposure, onContextLost, zoom:[min,max], polar:[min,max]. The machine stands
-     in the rendered factory hall; without its assets (offline, blocked) the plain studio keeps the model usable. */
+  // Free camera: closest and farthest view (metres; share of the fitted distance), height above the floor and room
+  // around the machine for the orbit centre (metres), and one press of a view button (radians; share of the picture).
+  const NEAREST=.1,FARTHEST=.6,ABOVE_FLOOR=.12,AROUND=1,TURN=Math.PI/15,SHIFT=.12;
+  /* One WebGL stage per player. options: exposure, onContextLost. The machine stands in the rendered factory hall;
+     without its assets (offline, blocked) the plain studio keeps the model usable. */
   async function createStage(options={}){
     const {THREE,GLTFLoader,OrbitControls}=await modules();
     const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -60,12 +63,11 @@
       scene.add(key,key.target);
       const camera=new THREE.PerspectiveCamera(FOV,2,.05,80);
       const controls=new OrbitControls(camera,renderer.domElement);
-      const [minPolar,maxPolar]=options.polar||[.30,Math.PI/2.05];
-      Object.assign(controls,{enablePan:false,enableZoom:true,enableDamping:false,minPolarAngle:minPolar,maxPolarAngle:maxPolar});
+      controls.minDistance=NEAREST;
       renderer.domElement.setAttribute('role','img');
       renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();options.onContextLost?.();});
-      return {THREE,renderer,scene,camera,controls,keyLight:key,ground,hall,studio,finish,software,loader:new GLTFLoader(),
-        framing:{base:10,zoom:options.zoom||[.8,4]}};
+      const stage={THREE,renderer,scene,camera,controls,keyLight:key,ground,hall,studio,finish,software,loader:new GLTFLoader(),framing:{base:10},subject:null};
+      freeCamera(stage);return stage;
     }catch(error){renderer.dispose();throw error;}
   }
   // Shadow flags and the Blender metadata contract (MachineControls.pha_machine) of a loaded GLB.
@@ -95,6 +97,7 @@
     Object.assign(keyLight.shadow.camera,{left:-reach,right:reach,top:reach,bottom:-reach,near:.1,far:reach*5});
     keyLight.shadow.camera.updateProjectionMatrix();keyLight.target.updateMatrixWorld();
     const floorY=Math.min(0,box.min.y);
+    stage.subject={root,floor:floorY,room:new THREE.Box3(new THREE.Vector3(box.min.x-AROUND,floorY,box.min.z-AROUND),box.max.clone().addScalar(AROUND))};
     if(!studio){ground.position.set(center.x,box.min.y-.002,center.z);ground.scale.set(size.x*1.6+2,size.z*2.4+2,1);return;}
     const half=new THREE.Vector2(size.x/2,size.z/2),uniforms=ground.userData.uniforms;
     setting.contact||=surfaces().contactShadow(THREE,stage.renderer,root,center,half);
@@ -129,12 +132,8 @@
     const {camera,controls,framing}=stage,ratio=width/height,zoom=zoomOf(stage);
     camera.aspect=ratio;camera.updateProjectionMatrix();
     framing.base=Math.max(spanY,spanX/ratio)*pad/(2*Math.tan(FOV*Math.PI/360));
-    controls.minDistance=framing.base/framing.zoom[1];controls.maxDistance=framing.base/framing.zoom[0];
+    controls.maxDistance=framing.base/FARTHEST;
     if(camera.position.distanceToSquared(controls.target)>0)aim(stage,{zoom});
-  }
-  // Limits of the zoom, e.g. wider while a small defect is inspected.
-  function zoomRange(stage,range){
-    const {controls,framing}=stage;framing.zoom=range;controls.minDistance=framing.base/range[1];controls.maxDistance=framing.base/range[0];controls.update();
   }
   // Look at `target` from the direction of `position`; omitted parts keep the current view.
   function aim(stage,{target,position,zoom=1}){
@@ -143,6 +142,93 @@
     controls.target.copy(centre);camera.position.copy(centre).addScaledVector(direction,framing.base/zoom);
     controls.update();
   }
+  /* The visitor may look from any side and height, move along the line and close in on a part. The camera only stays
+     above the floor and its orbit centre stays around the machine. */
+  function freeCamera(stage){
+    const {THREE,camera,controls,renderer}=stage,canvas=renderer.domElement,follow=controls.update.bind(controls),correction=new THREE.Vector3();
+    // The lowest direction that keeps the camera above the floor at its present distance.
+    const holdFloor=()=>{
+      const drop=(stage.subject.floor+ABOVE_FLOOR-controls.target.y)/Math.max(NEAREST,camera.position.distanceTo(controls.target));
+      controls.maxPolarAngle=Math.acos(Math.min(1,Math.max(-1,drop)));
+    };
+    controls.update=delta=>{
+      if(!stage.subject)return follow(delta);
+      holdFloor();
+      const changed=follow(delta),{min,max}=stage.subject.room;
+      correction.copy(controls.target).clamp(min,max).sub(controls.target);
+      controls.target.add(correction);camera.position.add(correction);
+      // Zooming out or moving down may have brought the camera to the floor.
+      holdFloor();return follow()||changed;
+    };
+    let wheeled=-Infinity;
+    // Before OrbitControls handles the same event: zoom in on what the pointer shows, zoom out from the view centre.
+    canvas.addEventListener('wheel',event=>{
+      const closer=event.deltaY<0;controls.zoomToCursor=closer;controls.zoomSpeed=1.8;
+      if(closer&&event.timeStamp-wheeled>250)reachFor(stage,event);
+      wheeled=event.timeStamp;
+    },{capture:true,passive:true});
+    canvas.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='touch'&&!event.isPrimary){controls.zoomToCursor=false;controls.zoomSpeed=1;reachFor(stage,event);}
+    },true);
+    canvas.addEventListener('dblclick',event=>{
+      const point=surfaceAt(stage,event);if(!point)return;
+      const {forward,depth}=depthOf(stage,point);
+      controls.target.copy(point);camera.position.copy(point).addScaledVector(forward,-depth);controls.update();
+    });
+  }
+  // The part under the pointer; panes and see-through film do not count.
+  function surfaceAt(stage,event){
+    const {THREE,camera,renderer,subject}=stage,area=renderer.domElement.getBoundingClientRect(),solid=[];
+    if(!subject)return null;
+    subject.root.traverseVisible(node=>{if(node.isMesh&&!node.material.transparent)solid.push(node);});
+    const caster=new THREE.Raycaster();
+    caster.setFromCamera(new THREE.Vector2((event.clientX-area.left)/area.width*2-1,1-(event.clientY-area.top)/area.height*2),camera);
+    return caster.intersectObjects(solid,false)[0]?.point||null;
+  }
+  function depthOf(stage,point){
+    const {THREE,camera}=stage,forward=camera.getWorldDirection(new THREE.Vector3());
+    return {forward,depth:point.clone().sub(camera.position).dot(forward)};
+  }
+  // Bring the orbit centre to the depth of the part under the pointer without changing the picture, so that zooming
+  // ends in front of that part instead of passing through it.
+  function reachFor(stage,event){
+    const point=surfaceAt(stage,event);if(!point)return;
+    const {forward,depth}=depthOf(stage,point),centre=stage.camera.position.clone().addScaledVector(forward,depth);
+    if(depth>NEAREST&&stage.subject.room.containsPoint(centre))stage.controls.target.copy(centre);
+  }
+  const VIEW_BUTTONS=[['left','◀','왼쪽으로 돌기','왼쪽으로 이동','Turn left','Move left'],['up','▲','시점 높이기','위로 이동','Raise the view','Move up'],
+    ['down','▼','시점 낮추기','아래로 이동','Lower the view','Move down'],['right','▶','오른쪽으로 돌기','오른쪽으로 이동','Turn right','Move right'],
+    ['in','＋','확대','확대','Zoom in','Zoom in'],['out','－','축소','축소','Zoom out','Zoom out']];
+  /* Put the picture into a player's viewport together with its view buttons: the same moves for a finger, a touch pad
+     or the keyboard. The switch makes dragging and the arrows shift the view instead of turning it. */
+  function mountView(stage,viewport,locale){
+    const {THREE,controls,renderer}=stage,canvas=renderer.domElement,en=locale==='en',pad=document.createElement('div');
+    pad.className='view-pad';pad.setAttribute('role','group');pad.setAttribute('aria-label',en?'Camera view':'시점 조작');
+    pad.innerHTML=`<button type="button" data-view="shift">${en?'Move':'이동'}</button>`+VIEW_BUTTONS.map(([key,sign])=>`<button type="button" data-view="${key}">${sign}</button>`).join('');
+    const shifting=()=>controls.mouseButtons.LEFT===THREE.MOUSE.PAN;
+    const label=()=>{
+      const on=shifting(),toggle=pad.firstElementChild;
+      toggle.setAttribute('aria-pressed',String(on));toggle.title=en?'Drag moves the view instead of turning it':'끌 때 회전 대신 시점을 이동';
+      viewport.classList.toggle('is-shifting',on);
+      for(const [key,,...names] of VIEW_BUTTONS){
+        const button=pad.querySelector(`[data-view="${key}"]`),name=names[(en?2:0)+(on?1:0)];button.setAttribute('aria-label',name);button.title=name;
+      }
+    };
+    const move={left:[1,0],right:[-1,0],up:[0,1],down:[0,-1]};
+    pad.onclick=event=>{
+      const key=event.target.closest('button')?.dataset.view;if(!key)return;
+      controls.zoomToCursor=false;
+      if(key==='shift'){
+        const on=!shifting();controls.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;label();
+      }else if(key==='in')controls.dollyIn(.8);else if(key==='out')controls.dollyOut(.8);
+      else if(shifting())controls.pan(move[key][0]*SHIFT*canvas.clientWidth,move[key][1]*SHIFT*canvas.clientHeight);
+      else{controls.rotateLeft(move[key][0]*TURN);controls.rotateUp(move[key][1]*TURN);}
+    };
+    label();viewport.replaceChildren(canvas,pad);
+  }
+  const cameraHint=locale=>locale==='en'
+    ?'Drag to turn, also up and down · Right-drag or two fingers to move · Wheel/pinch to zoom · Double-click a part to centre it'
+    :'드래그: 상하좌우 회전 · 오른쪽 버튼/두 손가락 드래그: 이동 · 휠/두 손가락 벌리기: 확대 · 더블클릭: 그 부품을 중심으로';
   // Resize + visibility observation for a player host; returns a disconnect function.
   function watch(host,{onResize,onVisible,threshold=.02}){
     const resize=new ResizeObserver(()=>onResize()),visible=new IntersectionObserver(entries=>onVisible(!!entries[0]?.isIntersecting),{threshold});
@@ -431,5 +517,5 @@
     }
     return {render,setTime,dispose(){container.textContent='';svg=null;heads=[];bars=[];stages=[];}};
   }
-  window.PHAMachineViewer={createStage,prepareModel,settle,show,groupClips,fitFrame,aim,zoomRange,zoomOf,watch,disposeModel,createGovernor,warm,createHeatOverlay,heatGradient,heatReference,heatRows,heatScales,heatValues,renderHeatPanel,createCycleChart};
+  window.PHAMachineViewer={createStage,prepareModel,settle,show,groupClips,fitFrame,aim,zoomOf,mountView,cameraHint,watch,disposeModel,createGovernor,warm,createHeatOverlay,heatGradient,heatReference,heatRows,heatScales,heatValues,renderHeatPanel,createCycleChart};
 })();

@@ -18,7 +18,7 @@ export class TroubleshootingViewer{
     this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     this.renderer.domElement.setAttribute('aria-hidden','true');container.prepend(this.renderer.domElement);
     this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(38,1,.02,250);
-    this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=false;this.controls.enablePan=false;
+    this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=false;
     this.controls.addEventListener('change',()=>this.draw());
     this.scene.add(new THREE.HemisphereLight(0xfffaee,0x596453,1.4));
     const key=new THREE.DirectionalLight(0xfff5db,2.2);key.position.set(-4,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.1,far:45});key.shadow.normalBias=.02;this.scene.add(key);
@@ -94,7 +94,8 @@ export class TroubleshootingViewer{
     this.floor.position.y=this.bounds(false).min.y-.06;
     this.frameSize=size;this.frameBox=bounds.clone();
     if(end){center.x=bounds.max.x;this.frameSize=new THREE.Vector3(1.6,Math.max(size.y,1),Math.max(size.z,1));this.frameBox=new THREE.Box3().setFromCenterAndSize(center,this.frameSize);}
-    this.controls.target.copy(center);
+    // The view may be moved along the model, but not away from it.
+    this.controls.target.copy(center);this.controls.cursor.copy(center);this.controls.maxTargetRadius=this.frameSize.length()*.6;
     this.direction=(end?new THREE.Vector3(10,2.3,2.4):new THREE.Vector3(6,4,9)).normalize();
     this.fitDistance=0;this.resize(true);this.controls.update();this.draw();
   }
@@ -113,7 +114,7 @@ export class TroubleshootingViewer{
         fit=Math.max(fit,p.z+Math.abs(p.y)/tan,p.z+Math.abs(p.x)/(tan*this.camera.aspect));
       }
       const distance=fit*1.14;
-      this.fitDistance=distance;this.controls.minDistance=distance*.48;this.controls.maxDistance=distance*3;
+      this.fitDistance=distance;this.controls.minDistance=distance*.2;this.controls.maxDistance=distance*3;
       this.camera.position.copy(this.controls.target).add(direction.clone().multiplyScalar(distance*zoom));this.controls.update();
     }
     this.draw();
@@ -121,11 +122,10 @@ export class TroubleshootingViewer{
   cameraAction(action){
     if(['atm','vac','seal'].includes(action)){this.frame(action);return;}
     if(action==='reset'||action==='detail'||action==='end'){this.frame(action==='detail'||action==='end',action==='end');return;}
-    const offset=this.camera.position.clone().sub(this.controls.target);
-    if(action==='in'||action==='out')offset.multiplyScalar(action==='in'?.82:1.22);
-    else offset.applyAxisAngle(new THREE.Vector3(0,1,0),(action==='left'?-1:1)*Math.PI/8);
-    offset.clampLength(this.controls.minDistance,this.controls.maxDistance);
-    this.camera.position.copy(this.controls.target).add(offset);this.controls.update();this.draw();
+    const turn=Math.PI/8;
+    if(action==='in')this.controls.dollyIn(.82);else if(action==='out')this.controls.dollyOut(.82);
+    else if(action==='up'||action==='down')this.controls.rotateUp(action==='up'?turn:-turn);
+    else this.controls.rotateLeft(action==='left'?turn:-turn);
   }
   draw(){if(this.destroyed||!this.active||!this.inView||document.hidden||!this.container.clientWidth)return;this.floor.visible=this.camera.position.y>this.floor.position.y+.1;this.renderer.render(this.scene,this.camera);this.frames++;}
   snapshot(){

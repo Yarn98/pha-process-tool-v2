@@ -848,7 +848,7 @@ centre = [(ext['x_rear'] + X_W + .3) / 2, round(MODEL_TOP / 2, 3), 0]
 META = {
     'id': 'blownfilm', 'duration': LOOP, 'frames': [0, FRAMES],
     'poster': 'assets/equipment/blownfilm-motion-poster.png', 'model': 'assets/equipment/blownfilm-motion.glb',
-    'center': centre, 'span': [X_W + .3 - ext['x_rear'] + .4, round(MODEL_TOP + .2, 3)], 'heightRatio': .62, 'zoom': [.7, 12],
+    'center': centre, 'span': [X_W + .3 - ext['x_rear'] + .4, round(MODEL_TOP + .2, 3)], 'heightRatio': .62,
     'controls': CONTROLS, 'startup': STARTUP,
     'views': [{'key': 'all', 'label': ['전체 라인', 'Whole line'], 'center': centre, 'zoom': 1},
               kit.camera_view('screw', ['스크류·배럴 단면', 'Screw & barrel cutaway'], (-.6, 0, AX), (1.2, -6.0, 5.2), 3.4),
