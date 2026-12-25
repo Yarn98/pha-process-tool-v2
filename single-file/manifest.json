@@ -1,9 +1,9 @@
 {
   "format": 1,
   "artifact": "single-file/PHA-Process-Single.html",
-  "bytes": 90482751,
-  "sha256": "dd80d017398a44afa437f6ea31092cd7b75522c2ab4720faca9c56c27d15165d",
-  "source_sha256": "2bd94e52b36d33179a38e8563b6b4b71fdeb5abcf4b7e946652ffdb52019dc20",
+  "bytes": 90482941,
+  "sha256": "87292b86be83141e778fe3c84a6ff67bc20eb5aa6e0a234f2f883c55116db03e",
+  "source_sha256": "240a9d2b9ec6c4f339c82c5d767397aae4f63707557212f6a0b4e51cda8a8f8f",
   "hash_basis": "SHA-256 of UTF-8 text normalized to LF; binary bytes unchanged. Artifact bytes and hash use LF.",
   "embedded_assets": 171,
   "embedded_glbs": 26,
@@ -1331,8 +1331,8 @@
       "path": "machine-viewer.js",
       "role": "classic-script",
       "encoding": "utf8-lf",
-      "bytes": 36565,
-      "sha256": "aabecda46bbc4b7b38a79fb406881ab4d5489cc4a8bb6127d4f73c4f5ce89d30"
+      "bytes": 36755,
+      "sha256": "113876b2418d7c4f585e846fd92b4a1398c33d8f72c2671db40f4a743773e19a"
     },
     {
       "path": "overrides.css",

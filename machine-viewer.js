@@ -83,7 +83,9 @@
   function settle(stage,root){
     const {THREE}=stage,box=new THREE.Box3();
     root.updateMatrixWorld(true);
-    root.traverse(node=>{if(node.isMesh&&!/^(Floor|PHAHeat)/.test(node.name))box.expandByObject(node);});
+    // Measured from the vertices: a joined part that keeps a slanted rotation has a far larger bounding box, and the
+    // whole line would stand above a floor placed under that box.
+    root.traverse(node=>{if(node.isMesh&&!/^(Floor|PHAHeat)/.test(node.name))box.expandByObject(node,true);});
     const display=stage.studio?surfaces().dress(THREE,root,stage.studio):null;
     // Signs and name plates are one shared label image: without it they would be blank stickers.
     if(!stage.studio)root.traverse(node=>{if(node.isMesh&&/^Decal/.test(node.material.name))node.visible=false;});
