@@ -1,4 +1,4 @@
-/* Symptom-first troubleshooting navigator (window.PHATroubleTree).
+/* Symptom-first troubleshooting navigator.
    Left: the reviewed KB entries grouped by process (same filter and search as the cards below).
    Right: a decision flow for the chosen symptom, built only from that entry's reviewed fields — stop
    conditions, diagnostics, likely causes, actions after diagnosis and recurrence review. The decision
@@ -68,5 +68,4 @@
     render();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach);else attach();
-  window.PHATroubleTree={render,getState:()=>({...state,visible:!!host&&!host.hidden})};
 })();

@@ -15,6 +15,8 @@
     return (typeof LANG !== 'undefined' && LANG === 'en') ? en : ko;
   }
 
+  const CHECKLIST_KEY = 'straw_checklist';
+
   /* ─────────────────────────────────────────
    * DOM helpers
    * ───────────────────────────────────────── */
@@ -159,7 +161,8 @@
 
         cb.addEventListener('change', toggle);
         row.addEventListener('click', (e) => {
-          if (e.target !== cb) {
+          // The label already toggles the box; only the rest of the row needs help.
+          if (e.target === row) {
             cb.checked = !cb.checked;
             toggle();
           }

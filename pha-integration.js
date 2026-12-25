@@ -192,16 +192,6 @@
     const process = processEl.value || '';
     const showStraw  = ['extrusion', 'sheet', 'blownfilm', 'castfilm'].includes(process);
     const isPlaBlend = /^CA\d/.test(grade) || /PLA/i.test(grade);
-    const tempInfo   = getTemperatureSuggestion(grade);
-
-    let panel = el('guideLinks');
-    if (!panel) {
-      panel = document.createElement('div');
-      panel.id = 'guideLinks';
-      const anchor = el('dynamicFields');
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(panel, anchor);
-      else { const proc = el('proc'); if (proc) proc.appendChild(panel); }
-    }
 
     const strawBtn = showStraw
       ? '<button class="btn secondary guide-links-btn" onclick="switchTab(\'straw\')">' +
@@ -216,16 +206,7 @@
         '</div>'
       : '';
 
-    let tempRow = '';
-    if (tempInfo.barrelPeak || tempInfo.dryTemp) {
-      const parts = [];
-      if (tempInfo.barrelPeak) parts.push(t('배럴 피크 권장: ' + tempInfo.barrelPeak + '°C', 'Barrel peak suggested: ' + tempInfo.barrelPeak + '°C'));
-      if (tempInfo.dryTemp && tempInfo.dryTime) parts.push(t('건조: ' + tempInfo.dryTemp + '°C × ' + tempInfo.dryTime + 'h', 'Dry: ' + tempInfo.dryTemp + '°C × ' + tempInfo.dryTime + 'h'));
-      if (parts.length) tempRow = '<div class="guide-links-temp">' + parts.join(' · ') + '</div>';
-      tempInfo.warnings.forEach(function (w) { tempRow += '<div class="guide-links-warn">' + w + '</div>'; });
-    }
-
-    panel.innerHTML =
+    el('guideLinks').innerHTML =
       '<div class="guide-links-panel">' +
         '<div class="guide-links-row">' +
           '<span class="guide-links-label">' + t('관련 가이드','Related Guides') + '</span>' +
@@ -236,7 +217,6 @@
           strawBtn +
         '</div>' +
         plaNotice +
-        tempRow +
       '</div>';
   }
 
@@ -246,28 +226,9 @@
     registry: PHA_MATERIAL_REGISTRY,
 
     getSelectedGrade:   function () { return (typeof $ === 'function' && $('grade'))   ? $('grade').value   : null; },
-    getSelectedProcess: function () { return (typeof $ === 'function' && $('process')) ? $('process').value : null; },
     getMaterialInfo:    function (grade) { return PHA_MATERIAL_REGISTRY[grade] || null; },
     getTempSuggestion:  function (grade) { return getTemperatureSuggestion(grade); },
     classifyForCompounding: function (grade) { return autoClassifyGrade(grade); },
-
-    goToCompounding: function (presetData) {
-      if (typeof switchTab === 'function') switchTab('compounding');
-      if (presetData && typeof window._cgApplyPreset === 'function') {
-        setTimeout(function () { window._cgApplyPreset(presetData); }, 150);
-      }
-    },
-
-    goToStraw: function () {
-      if (typeof switchTab === 'function') switchTab('straw');
-    },
-
-    getGuideRecommendation: function (grade, process) {
-      const straw = ['extrusion', 'sheet', 'blownfilm', 'castfilm'].includes(process);
-      const notes = autoClassifyGrade(grade).warnings.slice();
-      if (straw) notes.unshift(t(process + ' 공정 → 스트로 가이드 권장', process + ' process → Straw guide recommended'));
-      return { compounding: true, straw: straw, notes: notes };
-    },
   };
 
   /* ── Expose globals ───────────────────────────────────────────────────── */
@@ -280,12 +241,6 @@
 
   window.addEventListener('load', function () {
     updateGuideLinks();
-
-    // Safety-net listeners — rebuildForm calls window.updateGuideLinks()
-    // whenever it is exposed; these cover any edge-case direct DOM changes.
-    var g = el('grade'),   p = el('process');
-    if (g) g.addEventListener('change', updateGuideLinks);
-    if (p) p.addEventListener('change', updateGuideLinks);
 
     // Auto-classify when switching to compounding tab
     document.querySelectorAll('.tab, .mtb-item, #morePopover button').forEach(function (btn) {

@@ -331,5 +331,4 @@
   }
   window.addEventListener('pha-language-change', () => { if (host) { readInputs(); render(); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach); else attach();
-  window.PHACrystalPanel = { attach, render, run, buildInput, parseCurves };
 })();

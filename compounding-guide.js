@@ -162,7 +162,7 @@ function initCompoundingGuide() {
   _cgBindGlossary(container, ko);
   Object.entries(entered).forEach(([id,value])=>{if(document.getElementById(id))document.getElementById(id).value=value;});
   if(previousLayout)document.getElementById('cg-layout').value=previousLayout;
-  _cgInitST1Events();
+  cgUpdateComposition();
   if(previousTab>=0)cgShowTab(previousTab);
   _cgRenderDoeChecklist();
   _cgRenderTrialLog();
@@ -327,10 +327,6 @@ function _cgBuildST1(ko) {
   `;
 }
 
-function _cgInitST1Events() {
-  cgUpdateComposition();
-}
-
 function cgUpdateComposition() {
   const inputs = document.querySelectorAll('.cg-comp-input');
   if (!inputs.length) return;
@@ -338,7 +334,7 @@ function cgUpdateComposition() {
   const ko = (typeof LANG !== 'undefined' ? LANG : 'ko') === 'ko';
 
   let hardTotal = 0, softTotal = 0, fillerTotal = 0;
-  let a1000p = 0, s1000p = 0, p3hb = 0, talc = 0, otherFiller = 0;
+  let a1000p = 0, s1000p = 0, p3hb = 0;
 
   inputs.forEach(inp => {
     const val = inp.value==='' ? 0 : Number(inp.value);
@@ -346,11 +342,10 @@ function cgUpdateComposition() {
     const name = inp.dataset.name;
     if (phase === 'hard')   { hardTotal   += val; if (name === 'S1000P') s1000p = val; if (name === 'P3HB') p3hb = val; }
     if (phase === 'soft')   { softTotal   += val; if (name === 'A1000P') a1000p = val; }
-    if (phase === 'filler') { fillerTotal += val; if (name === 'Talc') talc = val; if (name === 'Other Filler') otherFiller = val; }
+    if (phase === 'filler') fillerTotal += val;
   });
 
   const total = hardTotal + softTotal + fillerTotal;
-  const nonTalcFiller = fillerTotal - talc;
 
   // Sum display
   const sumEl = document.getElementById('cg_sum_val');
@@ -470,23 +465,10 @@ function cgUpdateComposition() {
   }
 }
 
-/**
- * Returns a CSS-only colored bar for temperature visualization.
- * Red/orange ≥160°C, blue ≤150°C, gray for 25°C (room temp).
- */
 function _cgBuildST2(ko) {
   const data=window.PHA_TROUBLESHOOTING_DATA||window.tsData||[];
   const selected=data.filter(d=>['compounding','extrusion'].includes(d.process));
   return '<h3>'+(ko?'원인 후보와 조건부 조치':'Possible causes and conditional actions')+'</h3>'+selected.map(d=>'<details class="card"><summary>'+_cgEsc(ko?d.symptom_ko:d.symptom)+'</summary><p>'+_cgEsc(ko?d.diagnostics_ko:d.diagnostics)+'</p><ul>'+(ko?d.quick_fixes_ko:d.quick_fixes).map(s=>'<li>'+_cgEsc(s)+'</li>').join('')+'</ul><p>'+_cgEsc((ko?d.root_fixes_ko:d.root_fixes).join(' '))+'</p><p class="atlas-note"><strong>'+(ko?'복귀·중단: ':'Revert / stop: ')+'</strong>'+_cgEsc(ko?d.stop_conditions_ko:d.stop_conditions)+'</p></details>').join('');
-}
-
-function cgToggleSym(id) {
-  const body  = document.getElementById(`cg_sym_body_${id}`);
-  const arrow = document.getElementById(`cg_sym_arrow_${id}`);
-  if (!body) return;
-  const open = body.style.display !== 'none';
-  body.style.display  = open ? 'none' : 'block';
-  if (arrow) arrow.style.transform = open ? '' : 'rotate(180deg)';
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -767,6 +749,3 @@ function _cgEsc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
-
-// Expose globally for cross-module use
-if (typeof window !== 'undefined') window._cgEsc = _cgEsc;

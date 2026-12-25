@@ -469,7 +469,6 @@
     });
   }
 
-  window.PHA_GLOSSARY_STORAGE_KEY = STORAGE_KEY;
   window.GLOSSARY_PHA = GLOSSARY_PHA;
   window.glossAttach = glossAttach;
   window.glossFirstInRoot = glossFirstInRoot;

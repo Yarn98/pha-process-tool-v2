@@ -177,6 +177,14 @@ try{
     await page.evaluate(()=>switchTab('compounding'));assert.equal(await page.locator('#cg-tab-2').isVisible(),true);
     return {compoundingTab:2,strawTab:1};
   });
+  await check('Straw checkpoints follow a click on their text and survive a language switch',async()=>{
+    await page.evaluate(()=>{switchTab('straw');document.querySelectorAll('#strawGuideContainer .flash-tab')[3].click();});
+    await page.locator('#straw-cl-ck0 label').click();await page.locator('#straw-cb-ck5').click();
+    const checked=()=>page.evaluate(()=>[...document.querySelectorAll('#straw .checklist-checkbox')].filter(box=>box.checked).map(box=>box.id));
+    assert.deepEqual(await checked(),['straw-cb-ck0','straw-cb-ck5']);
+    await page.evaluate(()=>setLanguage(LANG==='ko'?'en':'ko'));assert.deepEqual(await checked(),['straw-cb-ck0','straw-cb-ck5'],'saved checkpoints are lost on re-render');
+    return {textToggles:true,saved:true};
+  });
   await page.evaluate(()=>switchTab('ts'));
   const entry=await page.evaluate(()=>PHATroubleVisualData.entries.find(e=>e.cases.length>1&&e.equipment));
   await check('Keyboard focus remains on the selected troubleshooting case after rerender',async()=>{
