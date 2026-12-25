@@ -99,16 +99,16 @@ async function contentContract(page) {
     processes: [...document.querySelector('#process').options].map(option => [option.value, option.textContent]),
     knowledge: window.PHA_TROUBLESHOOTING_DATA.map(item => [item.id, item.review_version]),
     visualCount: window.PHATroubleVisualData.entries.length,
-    flashTabs: [...document.querySelectorAll('#flash [role=tab]')].map(button => button.textContent.trim()), chartVersion: Chart.version }));
+    calculators: [...document.querySelectorAll('#calc .card>h4')].map(title => title.textContent.trim()), chartVersion: Chart.version }));
 }
 async function calculator(page) {
-  await page.evaluate(() => { switchTab('flash'); showFlashTab(2); });
+  await page.evaluate(() => { switchTab('calc'); });
   await page.fill('#flash-p-avg', '980.665'); await page.fill('#flash-a-proj', '1');
   await page.locator('[onclick="calculateFlashClampTonnage()"]:visible').click();
   const value = await page.locator('#flash-clamp-value').innerText(); assert.equal(value, '1.0 tf'); return value;
 }
 async function flashModel(page) {
-  await page.evaluate(() => { switchTab('flash'); showFlashTab(0); });
+  await page.evaluate(() => { switchTab('flash'); });
   if (!(await page.locator('#fg-model-details').evaluate(details => details.open))) await page.locator('#fg-model-details>summary').click();
   await page.waitForFunction(() => PHAFlashGuide.snapshot().model || PHAFlashGuide.snapshot().failed); return page.evaluate(() => PHAFlashGuide.snapshot());
 }
@@ -183,18 +183,18 @@ try {
   assert.match(await page.locator('#tsv-panel-guide').innerText(), /vacuum/i); await page.keyboard.press('Escape');
   record('Vent guide retains both screw layouts, four symptom cards, bilingual explanations and moving screw/flow geometry');
 
-  await page.evaluate(() => { switchTab('flash'); showFlashTab(6); }); await page.locator('#flash-tab-6 [onclick="addProcessLogEntry()"]').click();
+  await page.evaluate(() => { switchTab('log'); }); await page.locator('#log [onclick="addProcessLogEntry()"]').click();
   const row = page.locator('#processLogBody tr').first(); await row.locator('[onchange*="injectionPressure"]').fill('777'); await row.locator('textarea').fill('portable record fixture'); await row.locator('textarea').press('Tab');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('processLog'))[0].note), 'portable record fixture');
   await page.evaluate(() => localStorage.setItem('single-file-retention-fixture', 'retain')); await page.reload({ waitUntil: 'load' }); await unlock(page);
-  await page.evaluate(() => { switchTab('flash'); showFlashTab(6); }); assert.equal(await page.locator('#processLogBody textarea').first().inputValue(), 'portable record fixture');
+  await page.evaluate(() => { switchTab('log'); }); assert.equal(await page.locator('#processLogBody textarea').first().inputValue(), 'portable record fixture');
   assert.equal(await page.evaluate(() => processChart.data.labels.length), 1); assert.equal(await page.evaluate(() => localStorage.getItem('single-file-retention-fixture')), 'retain');
-  const downloadPromise = page.waitForEvent('download'); await page.locator('#flash-tab-6 .btn-export-log').click(); const download = await downloadPromise;
+  const downloadPromise = page.waitForEvent('download'); await page.locator('#log .btn-export-log').click(); const download = await downloadPromise;
   assert.match(await readFile(await download.path(), 'utf8'), /portable record fixture/); await locale(page, 'ko'); assert.equal(await page.locator('#processLogBody textarea').first().inputValue(), 'portable record fixture');
   record('Real log editing, reload, language changes, Chart.js graph and CSV export preserve isolated records');
 
   for (const width of [390, 320]) { await page.setViewportSize({ width, height: 900 }); for (const language of ['ko', 'en']) {
-    await locale(page, language); await page.evaluate(() => { switchTab('flash'); showFlashTab(0); }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
+    await locale(page, language); await page.evaluate(() => { switchTab('flash'); }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
     await ventGuide(page); assert.equal(await page.locator('#tsVisualDialog').evaluate(dialog => dialog.scrollWidth > dialog.clientWidth + 2), false);
     if (width === 320 && language === 'ko') await screenshot(page, 'vent-mobile-file'); await page.keyboard.press('Escape');
   } }

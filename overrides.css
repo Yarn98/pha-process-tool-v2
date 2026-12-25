@@ -449,15 +449,6 @@ tr:hover { background: var(--paper-2) !important; }
 }
 .chart-toggle-btn.active { background: var(--ink) !important; color: var(--paper) !important; }
 
-/* ── 21. Filter + template containers (remove blue accent strip). */
-.filter-container, .template-container {
-  background: var(--paper-2) !important;
-  border: var(--hair) solid var(--rule) !important;
-  border-left: var(--stroke) solid var(--ink) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
 /* ── 22. Mobile tab bar: paper, not pure white. */
 .mobile-tab-bar {
   background: var(--paper) !important;
@@ -492,7 +483,6 @@ tr:hover { background: var(--paper-2) !important; }
        bleed through more specific selectors. */
 [class]:where(.btn, .tab, .flash-tab, .card, .container,
                .chart-container,
-               .filter-container, .template-container,
                .log-container, .calculator) {
   box-shadow: none !important;
   text-shadow: none !important;

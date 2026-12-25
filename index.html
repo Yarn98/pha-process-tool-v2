@@ -172,13 +172,11 @@
   .btn-clear-log:hover{background:#4b5563}
   .log-empty{text-align:center;padding:40px;color:#6b7280;font-style:italic}
   .log-timestamp{color:#6b7280;font-size:12px;font-style:italic}
-  .batch-event-sheet{position:sticky;bottom:12px;z-index:15;margin:20px 0;background:#fff;border:1px solid #d8d0be;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.08);overflow:hidden}
-  .batch-event-summary{display:flex;flex-direction:column;gap:4px;padding:14px 16px;cursor:pointer;background:linear-gradient(135deg,#ede7d8,#f5f1e8);list-style:none}
-  .batch-event-summary::-webkit-details-marker{display:none}
+  .batch-event-sheet{margin:20px 0;background:#fff;border:1px solid #d8d0be;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.08);overflow:hidden}
+  .batch-event-summary{display:flex;flex-direction:column;gap:4px;padding:14px 16px;cursor:pointer;background:#f3f6f5}
   .batch-event-summary strong{color:#1a1814;font-size:14px}
   .batch-event-summary span{font-size:12px;color:#6b7280}
   .batch-event-body{padding:16px;background:#fff}
-  .batch-event-notice{margin-bottom:14px;padding:10px 12px;border-radius:8px;background:#faf7ee;color:#5b5447;font-size:13px;border:1px solid #d8d0be}
   .batch-event-kind-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
   .batch-event-kind-btn,.batch-event-action-btn,.batch-event-photo-btn{min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid #b8af99;background:#fff;color:#1a1814;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .2s}
   .batch-event-kind-btn.active{background:#2c5d3f;color:#f5f1e8;border-color:#2c5d3f}
@@ -206,19 +204,16 @@
   .batch-event-empty{padding:10px 12px;border-radius:8px;background:#faf7ee;color:#757065;font-size:13px;border:1px dashed #d8d0be}
   .batch-event-section[hidden]{display:none !important}
   @media (min-width: 768px){
-    .batch-event-sheet{position:static}
     .batch-event-kind-row{grid-template-columns:repeat(5,minmax(0,1fr))}
     .batch-event-grid{grid-template-columns:1.2fr .8fr}
   }
   /* Search/Filter Styles */
-  .filter-container{background:white;padding:15px;border-radius:8px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
   .filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .filter-input{flex:1;min-width:200px;padding:10px;border:2px solid #ced4da;border-radius:5px;font-size:14px;color:#212529;background:#fff}
   .filter-input:focus{outline:none;border-color:#1e3c72;box-shadow:0 0 0 2px rgba(30,60,114,.1)}
   .btn-filter{padding:10px 20px;background:#1e3c72;color:white;border:none;border-radius:5px;cursor:pointer;font-weight:bold}
   .btn-filter:hover{background:#2a5298}
   /* Template Styles */
-  .template-container{background:#f0f7ff;padding:15px;border-radius:8px;margin-bottom:20px;border-left:4px solid #1e3c72}
   .template-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
   .btn-template{padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:5px;cursor:pointer;font-size:13px;font-weight:600}
   .btn-template:hover{background:#2563eb}
@@ -256,23 +251,23 @@
     .log-header{flex-direction:column;align-items:stretch}
   }
 </style>
-<link rel="stylesheet" href="./tokens.css?v=43">
-<link rel="stylesheet" href="./overrides.css?v=43">
+<link rel="stylesheet" href="./tokens.css?v=44">
+<link rel="stylesheet" href="./overrides.css?v=44">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5D3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=43" defer></script>
+<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=44" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.185.1/build/three.module.js"}}</script>
-<script src="process-evidence.js?v=43"></script>
-<script src="navigation.js?v=43"></script>
-<link rel="stylesheet" href="process-atlas.css?v=43">
-<link rel="stylesheet" href="crystallization-panel.css?v=43">
-<link rel="stylesheet" href="troubleshooting-visuals.css?v=43">
-<link rel="stylesheet" href="vent-guide.css?v=43">
-<link rel="stylesheet" href="flash-guide.css?v=43">
-<link rel="stylesheet" href="workspace.css?v=43">
+<script src="process-evidence.js?v=44"></script>
+<script src="navigation.js?v=44"></script>
+<link rel="stylesheet" href="process-atlas.css?v=44">
+<link rel="stylesheet" href="crystallization-panel.css?v=44">
+<link rel="stylesheet" href="troubleshooting-visuals.css?v=44">
+<link rel="stylesheet" href="vent-guide.css?v=44">
+<link rel="stylesheet" href="flash-guide.css?v=44">
+<link rel="stylesheet" href="workspace.css?v=44">
 </head>
 <body class="app-locked">
 <a class="skip-link" href="#mainContent">본문 바로가기 / Skip to content</a>
@@ -452,6 +447,9 @@
       </div>
     </section>
 
+    <!-- Process log: rendered by renderProcessLogPage() -->
+    <section id="log" class="tabpage"></section>
+
     <!-- Analysis -->
     <section id="ana" class="tabpage">
       <div style="margin:24px 0"><h3><span data-i18n="ana_head">추이 분석</span></h3></div>
@@ -473,12 +471,19 @@
 
     <!-- Calculators -->
     <section id="calc" class="tabpage">
-      <h2 data-ui="calcTitle">공정 KPI 계산기</h2>
+      <h2 data-ui="calcTitle">계산기</h2>
       <nav id="calcNav" aria-label="계산기 바로가기">
         <button type="button" data-jump="residence" data-ui="residence">체류시간</button>
         <button type="button" data-jump="cooling" data-ui="cooling">냉각시간</button>
         <button type="button" data-jump="film" data-ui="film">필름 두께</button>
+        <button type="button" data-jump="clampForce" data-ui="clampForce">형체력</button>
+        <button type="button" data-jump="cavityPressure" data-ui="cavityPressure">캐비티 압력</button>
+        <button type="button" data-jump="runnerShear" data-ui="runnerShear">러너 전단률</button>
+        <button type="button" data-jump="packingPressure" data-ui="packingPressure">보압 환산</button>
+        <button type="button" data-jump="shotWeight" data-ui="shotWeight">샷 중량</button>
+        <button type="button" onclick="switchTab('straw')" data-ui="strawRate">스트로 생산속도</button>
       </nav>
+      <div class="calc-grid">
       <div class="card" id="residence">
         <h4 data-ui="residence">체류시간</h4>
         <div class="row">
@@ -517,6 +522,8 @@
         <div class="hint">기본식: <code>t ≈ (Q/ρ) / (π·D_die·BUR·v)</code> (µm 변환 포함). 선택적으로 갭 기반 <code>t0=g</code>, <code>DDR=v / v_exit</code> 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다.</div>
         <div class="row"><div class="group"><button class="btn primary" onclick="calcBlownFilm()">계산</button></div><div class="group"><div id="bf_out" class="muted">결과: -</div></div></div>
       </div>
+      <div id="moldCalculators"></div>
+      </div>
     </section>
 
     <!-- Materials DB -->
@@ -547,6 +554,9 @@
       <input id="mat_file" type="file" accept="application/json,.json" style="display:none">
     </section>
 
+    <!-- Evidence: rendered by flash-guide.js -->
+    <section id="sources" class="tabpage"></section>
+
     <!-- Photos Tab -->
     <section id="photos" class="tabpage">
       <h3 style="margin:8px 0"><span data-i18n="photos_head">Photo Manager</span></h3>
@@ -557,31 +567,8 @@
       <div id="photoGrid" class="photos"></div>
     </section>
 
-    <!-- Flash Control Tab -->
-    <section id="flash" class="tabpage">
-      <h2 data-i18n="flash_title" style="color:var(--ink);margin-bottom:20px">PHA 플래시 제어</h2>
-      <p data-i18n="flash_desc" style="font-size:1.1em;color:var(--muted);margin-bottom:20px">불량 위치와 발생 단계를 확인하고, 근거와 시험 결과로 다음 조치를 정합니다.</p>
-
-      <div class="flash-tabs" role="tablist" aria-label="Flash guide">
-        <button type="button" class="flash-tab active" id="flash-nav-0" role="tab" aria-controls="flash-tab-0" aria-selected="true" data-i18n="flash_t0" onclick="showFlashTab(0)">결함 알아보기</button>
-        <button type="button" class="flash-tab" id="flash-nav-1" role="tab" aria-controls="flash-tab-1" aria-selected="false" tabindex="-1" data-i18n="flash_t1" onclick="showFlashTab(1)">점검·조정 순서</button>
-        <button type="button" class="flash-tab" id="flash-nav-2" role="tab" aria-controls="flash-tab-2" aria-selected="false" tabindex="-1" data-i18n="flash_t2" onclick="showFlashTab(2)">계산 도구</button>
-        <button type="button" class="flash-tab" id="flash-nav-3" role="tab" aria-controls="flash-tab-3" aria-selected="false" tabindex="-1" data-i18n="flash_t3" onclick="showFlashTab(3)">사출기 동작</button>
-        <button type="button" class="flash-tab" id="flash-nav-4" role="tab" aria-controls="flash-tab-4" aria-selected="false" tabindex="-1" data-i18n="flash_t4" onclick="showFlashTab(4)">시험 체크리스트</button>
-        <button type="button" class="flash-tab" id="flash-nav-5" role="tab" aria-controls="flash-tab-5" aria-selected="false" tabindex="-1" data-i18n="flash_t5" onclick="showFlashTab(5)">원인별 해결</button>
-        <button type="button" class="flash-tab" id="flash-nav-6" role="tab" aria-controls="flash-tab-6" aria-selected="false" tabindex="-1" data-i18n="flash_t6" onclick="showFlashTab(6)">공정 로그</button>
-        <button type="button" class="flash-tab" id="flash-nav-7" role="tab" aria-controls="flash-tab-7" aria-selected="false" tabindex="-1" data-i18n="flash_t7" onclick="showFlashTab(7)">근거·사용법</button>
-      </div>
-
-      <div class="flash-content active" id="flash-tab-0" role="tabpanel" aria-labelledby="flash-nav-0"></div>
-      <div class="flash-content" id="flash-tab-1" role="tabpanel" aria-labelledby="flash-nav-1" hidden></div>
-      <div class="flash-content" id="flash-tab-2" role="tabpanel" aria-labelledby="flash-nav-2" hidden></div>
-      <div class="flash-content" id="flash-tab-3" role="tabpanel" aria-labelledby="flash-nav-3" hidden></div>
-      <div class="flash-content" id="flash-tab-4" role="tabpanel" aria-labelledby="flash-nav-4" hidden></div>
-      <div class="flash-content" id="flash-tab-5" role="tabpanel" aria-labelledby="flash-nav-5" hidden></div>
-      <div class="flash-content" id="flash-tab-6" role="tabpanel" aria-labelledby="flash-nav-6" hidden></div>
-      <div class="flash-content" id="flash-tab-7" role="tabpanel" aria-labelledby="flash-nav-7" hidden></div>
-    </section>
+    <!-- Flash checks: the whole page comes from flash-guide.js -->
+    <section id="flash" class="tabpage"></section>
 
     <!-- Compounding Guide -->
     <section id="compounding" class="tabpage">
@@ -933,9 +920,6 @@ const I18N = {
       tpl_saved:"템플릿이 저장되었습니다.",tpl_applied:"템플릿이 적용되었습니다.",tpl_deleted:"템플릿이 삭제되었습니다.",tpl_invalid:"올바른 번호를 입력하세요.",
       add_log_first:"먼저 로그를 추가해주세요.",weight_applied:"무게 데이터가 최신 로그에 적용되었습니다!",
       photo_too_big:"파일이 너무 큽니다 (최대 5MB)",photo_added:"사진이 추가되었습니다.",
-      flash_title:"PHA 플래시 제어",
-      flash_desc:"불량 위치와 발생 단계를 확인하고, 근거와 시험 결과로 다음 조치를 정합니다.",
-      flash_t0:"결함 알아보기",flash_t1:"점검·조정 순서",flash_t2:"계산 도구",flash_t3:"사출기 동작",
       flash_t4:"시험 체크리스트",flash_t5:"원인별 해결",flash_t6:"공정 로그",flash_t7:"근거·사용법",
       myai:{title:"My AI",intro:"LM Studio, Cerebras, OpenAI, Grok 또는 OpenAI-compatible API를 연결해 이 PHA 공정 앱의 계산기·데이터·가이드를 tool-calling으로 실행합니다. 설정과 대화는 이 브라우저에만 저장됩니다.",backend:"백엔드",lmUrl:"LM Studio 주소",model:"모델",test:"연결 테스트",unchecked:"미확인",lmNote:"PC에서는 localhost를 그대로 쓸 수 있습니다. 핸드폰/배포 HTTPS 페이지에서는 Cloudflare Tunnel 또는 Tailscale HTTPS 주소를 사용하세요.",apiProvider:"편집할 API 제공자",apiKey:"API 키",hybridBackends:"Hybrid 활성 백엔드",hybridChars:"이 글자 수 초과 시 클라우드/API",hybridKeywords:"복잡 요청 키워드",storageTitle:"개인 키와 기기 저장",storageNote:"API 키는 각 사용자가 직접 발급·관리합니다. 이 앱은 서버에 키를 저장하지 않으며, 아래 토글이 켜진 경우에만 현재 브라우저/기기의 localStorage에 저장합니다. 공용 기기에서는 끄고 사용 후 삭제하세요.",storeKeys:"API 키를 이 기기에 저장",storeKeysOn:"API 키 저장 켜짐 — 현재 브라우저/기기 localStorage에 저장됩니다.",storeKeysOff:"API 키 저장 꺼짐 — 입력한 키는 현재 페이지 세션에서만 사용되고 새로고침 후 사라질 수 있습니다.",deleteKeys:"저장된 API 키 삭제",deleteChat:"대화 기록 삭제",resetData:"My AI 데이터 초기화",deleteKeysOk:"API 키를 삭제했습니다.",deleteChatOk:"대화 기록을 삭제했습니다.",resetDataOk:"My AI 설정과 대화 기록을 초기화했습니다.",confirmDeleteKeys:"저장된 API 키를 삭제할까요?",confirmDeleteChat:"이 브라우저의 My AI 대화 기록을 삭제할까요?",confirmResetData:"이 브라우저의 My AI 설정, API 키, 동기화 코드, 대화 기록을 모두 초기화할까요?",allowControl:"앱 기능 제어 허용",personality:"어시스턴트 성격",advanced:"고급 · 검색 보강 · 커스텀 tool",searchUrl:"web_search 엔드포인트",customTools:"커스텀 tool",addTool:"tool 추가",sync:"기기 동기화 코드",syncNote:"내보내기 코드는 API 키 저장 토글이 켜진 경우에만 키를 포함합니다. 타인에게 공유하지 마세요.",export:"내보내기",copy:"복사",import:"가져오기",quickTab:"현재 탭 설명",quickResidence:"체류시간 계산",quickMaterial:"소재 정보",clearChat:"대화 초기화",send:"보내기",stop:"중지",idle:"대기 중",ready:"설정됨",incomplete:"미완성",testing:"테스트 중...",connected:"연결됨",failed:"실패",requesting:"요청 중...",toolRunning:"tool 실행: ",busy:"응답 대기 중입니다.",error:"오류",emptyResponse:"(빈 응답)",copyMsg:"복사",copiedMsg:"복사됨",startPrompt:"백엔드를 설정하고 대화를 시작하세요. 예: S1000P 물성과 권장 온도 알려줘.",inputPlaceholder:"구어체로 입력하세요. 예: 홀드업 2.5 L, 밀도 1100, 처리량 15 kg/h 체류시간은?",chatCleared:"대화 기록을 지웠습니다.",importOk:"설정을 가져왔습니다.",syncExported:"설정 코드를 만들었습니다.",syncParseFailed:"동기화 코드 해석 실패: ",syncStaged:"링크에 동기화 코드가 있습니다. 설정에서 확인 후 Import를 눌러 적용하세요 — API 키·앱 제어·커스텀 백엔드가 포함될 수 있습니다.",stopped:"중지됨.",toolLimit:"tool 호출 한도({max}) 초과",fallback:"실패 → {next} 폴백",singleBackendHint:"연결 실패 — endpoint/API 키를 확인하거나 Hybrid로 바꾸면 다른 백엔드로 폴백할 수 있습니다.",modelHint:"모델 (비우면 서버 첫 모델 자동)",cbUrl:"Cerebras API base URL",cbNote:"Cerebras 또는 Cloudflare AI Gateway의 OpenAI-호환 endpoint를 입력합니다. 키는 이 브라우저에만 저장됩니다.",subTitle:"구독형/API AI",hybridNote:"간단한 tool 호출·짧은 질문은 선택된 LM Studio를 우선 사용하고, 길거나 복잡한 요청은 준비된 클라우드/API 백엔드로 자동 분배합니다. 실패 시 다음 백엔드로 폴백합니다.",loadModels:"모델 불러오기",modelList:"모델 목록",loadingModels:"모델 불러오는 중…",models:"개 모델",modelsFallback:"추천 목록을 불러왔습니다",currentModel:"현재 입력값"}
   },
@@ -951,74 +935,35 @@ const I18N = {
       tpl_saved:"Template saved.",tpl_applied:"Template applied.",tpl_deleted:"Template deleted.",tpl_invalid:"Please enter a valid number.",
       add_log_first:"Please add a log entry first.",weight_applied:"Weight data applied to latest log!",
       photo_too_big:"File too large (max 5MB)",photo_added:"Photo added.",
-      flash_title:"PHA Flash Control",
-      flash_desc:"Identify the defect location and onset, then choose the next action from evidence and trial results.",
-      flash_t0:"Identify the defect",flash_t1:"Checks & adjustments",flash_t2:"Calculation tools",flash_t3:"Injection motion",
       flash_t4:"Trial checklist",flash_t5:"Cause-specific actions",flash_t6:"Process log",flash_t7:"Sources & use",
       myai:{title:"My AI",intro:"Connect LM Studio, Cerebras, OpenAI, Grok, or any OpenAI-compatible API and let the model call this PHA process app's calculators, data, and guide tools. Settings and chat stay in this browser only.",backend:"Backend",lmUrl:"LM Studio URL",model:"Model",test:"Test connection",unchecked:"Unchecked",lmNote:"On desktop you can use localhost. From a phone or deployed HTTPS page, use a Cloudflare Tunnel or Tailscale HTTPS URL.",apiProvider:"API provider to edit",apiKey:"API key",hybridBackends:"Hybrid enabled backends",hybridChars:"Use cloud/API over this length",hybridKeywords:"Complex-request keywords",storageTitle:"Personal keys and device storage",storageNote:"Each user creates and manages their own API key. This app does not store keys on a server; keys are saved only to this browser/device localStorage when the toggle below is on. Keep it off on shared devices and delete data after use.",storeKeys:"Save API keys on this device",storeKeysOn:"API key saving is on. Keys are stored in this browser/device localStorage.",storeKeysOff:"API key saving is off. Entered keys are used for this page session only and may disappear after reload.",deleteKeys:"Delete saved API keys",deleteChat:"Delete chat history",resetData:"Reset My AI data",deleteKeysOk:"API keys deleted.",deleteChatOk:"Chat history deleted.",resetDataOk:"My AI settings and chat history reset.",confirmDeleteKeys:"Delete saved API keys?",confirmDeleteChat:"Delete this browser's My AI chat history?",confirmResetData:"Reset this browser's My AI settings, API keys, sync code, and chat history?",allowControl:"Allow app control",personality:"Assistant personality",advanced:"Advanced · search and custom tools",searchUrl:"web_search endpoint",customTools:"Custom tools",addTool:"Add tool",sync:"Device sync code",syncNote:"Exported codes include API keys only when Save API keys is on. Do not share them.",export:"Export",copy:"Copy",import:"Import",quickTab:"Current tab",quickResidence:"Residence time",quickMaterial:"Material info",clearChat:"Clear chat",send:"Send",stop:"Stop",idle:"Idle",ready:"Ready",incomplete:"Incomplete",testing:"Testing...",connected:"Connected",failed:"Failed",requesting:"Requesting...",toolRunning:"Running tool: ",busy:"Waiting for response.",error:"Error",emptyResponse:"(empty response)",copyMsg:"Copy",copiedMsg:"Copied",startPrompt:"Configure a backend and start chatting. Example: explain S1000P material data and recommended temperatures.",inputPlaceholder:"Ask naturally. Example: residence time for hold-up 2.5 L, density 1100, throughput 15 kg/h?",chatCleared:"Chat history cleared.",importOk:"Settings imported.",syncExported:"Settings code created.",syncParseFailed:"Could not parse sync code: ",syncStaged:"A sync code was found in the link. Review it in Settings and press Import to apply — it may include API keys, app control, and a custom backend.",stopped:"Stopped.",toolLimit:"Tool round limit ({max}) exceeded",fallback:"failed -> fallback to {next}",singleBackendHint:"Connection failed. Check endpoint/API key, or switch to Hybrid to allow fallback.",modelHint:"Model (blank = server's first model)",cbUrl:"Cerebras API base URL",cbNote:"Use Cerebras directly or a Cloudflare AI Gateway OpenAI-compatible endpoint. The key is stored only in this browser.",subTitle:"Subscription / API AI",hybridNote:"Short tool calls and questions prefer the selected LM Studio; long or complex requests route to a ready cloud/API backend, falling back automatically on failure.",loadModels:"Load models",modelList:"Model list",loadingModels:"Loading models…",models:"models",modelsFallback:"Loaded suggested list",currentModel:"current"}
   }
 };
-const FLASH_BATCH_CONTEXT_BANNER = {
-  ko: `
-    <div id="batchContextBanner" class="calc-recommendation" style="border-left-color:var(--accent);background:var(--paper-2);">
-      <h4 style="color:#2C5D3F;">현재 배치 세션</h4>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
-        배치 ID와 4HB 조성 JSON을 먼저 연결한 뒤 <strong>배치 시작</strong>을 누르면, 이후 추가되는 공정 로그가 같은 세션에 묶입니다.
-      </p>
-      <div style="display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto auto;gap:10px;align-items:end;">
-        <div>
-          <label for="batchIdInput" style="display:block;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-family:'JetBrains Mono',monospace;">배치 ID</label>
-          <input type="text" id="batchIdInput" placeholder="예: 20260419-A" style="width:100%;padding:8px 10px;border:1px solid #D8D0BE;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:13px;background:#FAF7EE;" onchange="updateBatchContext({ batch_id: this.value.trim() })">
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-family:'JetBrains Mono',monospace;">조성 JSON</label>
-          <input type="file" id="compositionFile" accept=".json,application/json" style="display:none" onchange="loadCompositionFromFile(this.files?.[0])">
-          <button type="button" onclick="document.getElementById('compositionFile').click()" style="padding:8px 14px;background:#1A1814;color:#F5F1E8;border:0;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">조성 불러오기</button>
-        </div>
-        <button type="button" id="startBatchSessionBtn" style="padding:8px 14px;background:#2C5D3F;color:#F5F1E8;border:0;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">배치 시작</button>
-        <button type="button" id="endBatchSessionBtn" hidden style="padding:8px 14px;background:#1A1814;color:#F5F1E8;border:0;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">배치 종료</button>
-        <button type="button" id="batchContextClear" onclick="clearBatchContext()" style="padding:8px 14px;background:transparent;color:#1A1814;border:1px solid #B8AF99;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">초기화</button>
-        <div id="batchContextSummary" style="grid-column:1/-1;padding:10px 12px;background:#FAF7EE;border:1px solid #D8D0BE;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#3A352D;min-height:36px;display:flex;align-items:center;">
-          <span style="color:var(--muted);">아직 시작된 배치 세션이 없습니다. 필요하면 조성을 먼저 불러온 뒤 배치를 시작하세요.</span>
-        </div>
+const batchBannerHtml = t => `
+    <div id="batchContextBanner" class="calc-recommendation batch-banner">
+      <h3>${t('현재 배치', 'Current batch')}</h3>
+      <p class="hint">${t('<strong>배치 시작</strong> 뒤에 추가한 공정 로그와 이벤트는 이 배치에 묶입니다. 4HB 조성 JSON은 필요할 때만 연결하세요.', 'Log rows and events added after <strong>Start batch</strong> belong to this batch. Link a 4HB composition JSON only if you need it.')}</p>
+      <div class="batch-banner-fields">
+        <div><label for="batchIdInput">${t('배치 ID', 'Batch ID')}</label><input type="text" id="batchIdInput" autocomplete="off" placeholder="${t('예: 20260419-A', 'e.g. 20260419-A')}" onchange="updateBatchContext({ batch_id: this.value.trim() })"></div>
+        <div><label for="batchOperatorInput">${t('작업자 (선택)', 'Operator (optional)')}</label><input type="text" id="batchOperatorInput" autocomplete="off" placeholder="${t('이니셜', 'Initials')}" onchange="updateBatchContext({ operator: this.value.trim() })"></div>
+        <button type="button" id="startBatchSessionBtn" class="btn primary">${t('배치 시작', 'Start batch')}</button>
+        <button type="button" id="endBatchSessionBtn" class="btn primary" hidden>${t('배치 종료', 'End batch')}</button>
+        <input type="file" id="compositionFile" accept=".json,application/json" hidden onchange="loadCompositionFromFile(this.files?.[0])">
+        <button type="button" class="btn secondary" onclick="document.getElementById('compositionFile').click()">${t('조성 JSON 연결', 'Link composition JSON')}</button>
+        <button type="button" id="batchContextClear" class="btn secondary" onclick="clearBatchContext()">${t('초기화', 'Clear')}</button>
       </div>
+      <p id="batchSessionMessage" class="batch-message" role="status"></p>
+      <div id="batchContextSummary"></div>
     </div>
-  `,
-  en: `
-    <div id="batchContextBanner" class="calc-recommendation" style="border-left-color:var(--accent);background:var(--paper-2);">
-      <h4 style="color:#2C5D3F;">Current batch session</h4>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
-        Stage the batch ID and 4HB composition JSON first, then click <strong>Start batch</strong> so new process-log rows stay attached to the same session.
-      </p>
-      <div style="display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto auto;gap:10px;align-items:end;">
-        <div>
-          <label for="batchIdInput" style="display:block;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-family:'JetBrains Mono',monospace;">Batch ID</label>
-          <input type="text" id="batchIdInput" placeholder="e.g. 20260419-A" style="width:100%;padding:8px 10px;border:1px solid #D8D0BE;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:13px;background:#FAF7EE;" onchange="updateBatchContext({ batch_id: this.value.trim() })">
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-family:'JetBrains Mono',monospace;">Composition JSON</label>
-          <input type="file" id="compositionFile" accept=".json,application/json" style="display:none" onchange="loadCompositionFromFile(this.files?.[0])">
-          <button type="button" onclick="document.getElementById('compositionFile').click()" style="padding:8px 14px;background:#1A1814;color:#F5F1E8;border:0;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">Load composition</button>
-        </div>
-        <button type="button" id="startBatchSessionBtn" style="padding:8px 14px;background:#2C5D3F;color:#F5F1E8;border:0;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">Start batch</button>
-        <button type="button" id="endBatchSessionBtn" hidden style="padding:8px 14px;background:#1A1814;color:#F5F1E8;border:0;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">End batch</button>
-        <button type="button" id="batchContextClear" onclick="clearBatchContext()" style="padding:8px 14px;background:transparent;color:#1A1814;border:1px solid #B8AF99;border-radius:2px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">Clear</button>
-        <div id="batchContextSummary" style="grid-column:1/-1;padding:10px 12px;background:#FAF7EE;border:1px solid #D8D0BE;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#3A352D;min-height:36px;display:flex;align-items:center;">
-          <span style="color:var(--muted);">No batch session has been started yet. Load a composition first if you want to stage it before the run.</span>
-        </div>
-      </div>
-    </div>
-  `
-};
+  `;
 const FLASH_EVENT_LOGGER_PANEL = {
   ko: `
-    <details class="batch-event-sheet" id="batchEventSheet" open>
+    <details class="batch-event-sheet" id="batchEventSheet">
       <summary class="batch-event-summary">
         <strong>Log event · 이벤트 기록</strong>
-        <span>배치 세션 안에 snapshot · addition · anomaly · scrap · note를 남깁니다.</span>
+        <span id="batchEventNotice"></span>
       </summary>
       <div class="batch-event-body">
-        <div id="batchEventNotice" class="batch-event-notice">배치를 시작한 뒤 현장 이벤트를 저장하세요.</div>
         <div class="batch-event-kind-row" role="group" aria-label="Event kind">
           <button type="button" class="batch-event-kind-btn" data-event-kind="temp_reading">Snapshot</button>
           <button type="button" class="batch-event-kind-btn" data-event-kind="addition">Addition</button>
@@ -1087,13 +1032,12 @@ const FLASH_EVENT_LOGGER_PANEL = {
     </div>
   `,
   en: `
-    <details class="batch-event-sheet" id="batchEventSheet" open>
+    <details class="batch-event-sheet" id="batchEventSheet">
       <summary class="batch-event-summary">
         <strong>Log event · Event recorder</strong>
-        <span>Store snapshot, addition, anomaly, scrap, and note events inside the active batch session.</span>
+        <span id="batchEventNotice"></span>
       </summary>
       <div class="batch-event-body">
-        <div id="batchEventNotice" class="batch-event-notice">Start the batch first, then save field events as they happen.</div>
         <div class="batch-event-kind-row" role="group" aria-label="Event kind">
           <button type="button" class="batch-event-kind-btn" data-event-kind="temp_reading">Snapshot</button>
           <button type="button" class="batch-event-kind-btn" data-event-kind="addition">Addition</button>
@@ -1162,227 +1106,109 @@ const FLASH_EVENT_LOGGER_PANEL = {
     </div>
   `
 };
-const FLASH_TAB_HTML = {
-  ko: {
-    t0: `
-      <h3>플래시 점검의 출발점</h3><div class="success-box"><p><strong>불량이 생긴 위치와 충전·보압 중 발생 시점을 먼저 기록합니다.</strong></p><p>제조사 공정창 → 충전 시험 → V/P 확인 → 게이트 고화 시험 → 냉각·치수 확인 순서로 진행하세요.</p></div><p>공정 조건 탭에서 재료별 원문을 확인할 수 있습니다. 네 단계만으로 플래시를 방지하거나 일정 두께 이하로 보장할 수 없습니다.</p>
-    `,
-    t1: `
-      <h3>설비에 옮기기 전에</h3><div class="success-box"><p><strong>배럴 설정온도와 측정 용융온도를 구분하세요.</strong></p><p>사출속도 %는 장비 상대값입니다. mm/s·유량·충전시간으로 대응을 확인하고, 수지압·유압·캐비티 압력을 구분합니다.</p></div><p>PHA 전체에 적용할 수 있는 V0/V1 고정속도·압력비는 확인되지 않았습니다. V/P 위치는 충전 형상·중량·쿠션과 압력 응답으로 정합니다.</p>
-    `,
-    t2: `
-      <h3 style="color:var(--ink);margin-bottom:20px">입력값 환산·참고 계산 (4가지)</h3>
-      <div class="calculator">
-        <h3 style="color:var(--ink);margin-bottom:20px">1. 클램프 톤수 계산기 (Clamp Tonnage)</h3>
-        <div class="calc-input-group"><label for="flash-p-avg">캐비티 평균 압력 P_avg (bar) — 충전·보압 중 최대 형개력 시점의 면적 평균압력</label><input type="number" id="flash-p-avg" placeholder="예: 500" value="500"></div>
-        <div class="calc-input-group"><label for="flash-a-proj">총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너</label><input type="number" id="flash-a-proj" placeholder="예: 2000" value="2000"></div>
-        <p style="font-size:13px;color:var(--muted);margin:8px 0 14px">※ 형체력(tf) = 총 투영 면적(cm²) × 캐비티 평균압력(bar) / 980.665. 금형 벌어짐 힘의 계산값이며, 최종 설정에는 금형·장비 한도와 현장 확인이 필요합니다.</p>
-        <button class="calc-button" onclick="calculateFlashClampTonnage()">계산하기</button>
-        <button class="calc-button" onclick="clearFlashInputs('clamp')">초기화</button>
-        <div class="calc-result" id="flash-clamp-result" style="display:none;"><h4>계산 결과</h4><div class="calc-result-value" id="flash-clamp-value"></div><p id="flash-clamp-recommendation"></p></div>
-      </div>
-      <div class="calculator">
-        <h3 style="color:var(--ink);margin-bottom:20px">2. 캐비티 평균압력 역산</h3>
-        <div class="calc-input-group"><label for="flash-f-clamp">검토할 형체력 F_clamp (tf) — 금형·장비 한도 이내</label><input type="number" id="flash-f-clamp" placeholder="예: 1200" value="1200"></div>
-        <div class="calc-input-group"><label for="flash-a-proj-2">총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너</label><input type="number" id="flash-a-proj-2" placeholder="예: 2000" value="2000"></div>
-        <div class="calc-input-group"><label for="flash-safety-factor">사용할 형체력의 비율 (0 초과–1 이하)</label><input type="number" id="flash-safety-factor" placeholder="0 < x ≤ 1" step="0.05"></div>
-        <button class="calc-button" onclick="calculateFlashPressureLimit()">계산하기</button>
-        <button class="calc-button" onclick="clearFlashInputs('pressure')">초기화</button>
-        <div class="calc-result" id="flash-pressure-result" style="display:none;"><h4>캐비티 평균압력 역산값</h4><div class="calc-result-value" id="flash-pressure-value"></div><p id="flash-pressure-recommendation"></p></div>
-      </div>
-      <div class="calculator">
-        <h3 style="color:var(--ink);margin-bottom:20px">3. 원형 러너의 겉보기 전단률</h3>
-        <div class="calc-input-group"><label for="flash-flow-rate">체적 유량 Q (cm³/s) — 단위 시간당 러너를 통과하는 수지 부피</label><input type="number" id="flash-flow-rate" placeholder="예: 50" value="50"></div>
-        <div class="calc-input-group"><label for="flash-runner-radius">러너 반경 R (cm) — 원통형 러너 기준</label><input type="number" id="flash-runner-radius" placeholder="예: 0.4" value="0.4" step="0.1"></div>
-        <button class="calc-button" onclick="calculateFlashShearRate()">계산하기</button>
-        <button class="calc-button" onclick="clearFlashInputs('shear')">초기화</button>
-        <div class="calc-result" id="flash-shear-result" style="display:none;"><h4>원형 러너의 겉보기 전단률</h4><div class="calc-result-value" id="flash-shear-value"></div><p id="flash-shear-recommendation"></p></div>
-      </div>
-      <div class="calculator">
-        <h3 style="color:var(--ink);margin-bottom:20px">4. 입력한 보압비 환산 (P1 · P2)</h3>
-        <div class="calc-input-group"><label for="flash-p-inj-peak">최대 사출압 P_inj_peak (bar) — 이번 샷에서 관측된 피크값</label><input type="number" id="flash-p-inj-peak" placeholder="예: 1500" value="1500"></div><div class="calc-input-group"><label for="flash-pack-r1">P1 — 사용자가 정한 피크 대비 비율 (%)</label><input type="number" id="flash-pack-r1" min="0" max="100" step="any"></div><div class="calc-input-group"><label for="flash-pack-r2">P2 — 사용자가 정한 피크 대비 비율 (%)</label><input type="number" id="flash-pack-r2" min="0" max="100" step="any"></div>
-        <button class="calc-button" onclick="calculateFlashPackingPressure()">계산하기</button>
-        <button class="calc-button" onclick="clearFlashInputs('packing')">초기화</button>
-        <div class="calc-result" id="flash-packing-result" style="display:none;"><h4>입력한 보압비의 환산값 (P1 · P2)</h4><div class="calc-result-value" id="flash-packing-value"></div><p id="flash-packing-recommendation"></p></div>
-      </div>
-    `,
-    t3: `
-      <h3>사출 공정 흐름</h3><p>형폐·형체 → 노즐 전진 → 충전·V/P 전환 → 보압 → 냉각(이 동안 다음 샷 계량·석백) → 형개·취출의 정상 연속 사이클을 따라가 보세요.</p><div id="flashInjectionMotion" class="injection-motion"></div><p class="atlas-caption">1600 kN급 토글식 사출기를 특정 제조사 외관 없이 재현한 교육용 모델입니다. 일부 치수는 공개 카탈로그 1종, 나머지는 설명용 판단값입니다. 14초 재생은 예시 30초 사이클을 압축한 것이며, 생산 조건이나 유동해석 결과가 아닙니다.</p>
-    `,
-    t4: `
-      <h3>시운전 전 확인</h3><div class="success-box"><p><strong>재료·lot·배합과 원료/컴파운드 여부를 확인합니다.</strong></p><p>건조조건은 해당 TDS를 따릅니다. A1000P 본문은 50 °C 미만, S1000P는 80 °C × 5 h입니다. 서로 그대로 옮겨 쓰지 마세요.</p></div><p>금형 접촉면·벤트·온조기 성능, 형체력과 압력 기준을 확인하고, 비교할 중량·치수·외관 기준을 정합니다.</p>
-    `,
-    t5: `
-      <h3>증상에서 점검으로</h3><div class="success-box"><p><strong>플래시: 금형 틈새·손상과 발생 단계를 먼저 확인합니다.</strong></p><p>쇼트 샷: 공급·벤트·게이트·압력 제한·충전 패턴을 확인합니다. 표면 꺼짐: 게이트 고화·두께·보압 전달을 확인합니다.</p></div><p>갈변·스트랜드 약화·압력 하강이 함께 나타나면 건조 이력과 고온 체류를 확인하세요. 형체력이나 온도를 일률적으로 올리지 말고 현장 절차로 조치합니다.</p>
-    `,
-    t6: `
-      <h3 style="color:var(--ink);margin-bottom:20px">공정 조건 현장 기록 로그 (배치 단위 · 템플릿 · 사진 · 차트)</h3>
-      <div class="success-box">
-        <h3>현장에서 즉시 조건 기록</h3>
-        <p><strong>공정 조건·관찰한 현상을 실시간으로 기록</strong> → 문제 해결 · 최적화에 활용.</p>
-        <p>각 파라미터는 <strong>숫자 직접 입력</strong> 또는 <strong>+/- 버튼</strong>으로 조정. 입력값은 <strong>자동 저장</strong>.</p>
-      </div>
-      ${FLASH_BATCH_CONTEXT_BANNER.ko}
-      ${FLASH_EVENT_LOGGER_PANEL.ko}
-      <div class="filter-container">
-        <h4 style="color:var(--ink);margin-bottom:10px">검색 · 필터</h4>
+/* Mold and shot calculators beneath the three in the markup. t(ko, en) picks the language. */
+const moldCalculatorsHtml = t => {
+  const card = (id, title, fields, hint, run, reset, result) => `
+      <div class="card" id="${id}">
+        <h4>${title}</h4>
+        <div class="row">${fields.map(([field, label, attributes, extra = '']) => `<div class="group"><label for="${field}">${label}</label><input type="number" inputmode="decimal" id="${field}" ${attributes}>${extra}</div>`).join('')}</div>
+        <div class="hint">${hint}</div>
+        ${run ? `<div class="calc-actions"><button type="button" class="btn primary" onclick="${run}">${t('계산', 'Calculate')}</button><button type="button" class="btn secondary" onclick="clearFlashInputs('${reset}')">${t('초기화', 'Reset')}</button></div>` : ''}
+        ${result}
+      </div>`;
+  const outcome = (key, title) => `<div class="calc-result" id="flash-${key}-result" style="display:none"><h4>${title}</h4><div class="calc-result-value" id="flash-${key}-value"></div><p id="flash-${key}-recommendation"></p></div>`;
+  const weight = 'step="0.01" onchange="calculateShotWeight()"';
+  return [
+    card('clampForce', t('형체력 (클램프 톤수)', 'Clamp tonnage'), [
+      ['flash-p-avg', t('캐비티 평균 압력 P_avg (bar) — 충전·보압 중 최대 형개력 시점의 면적 평균압력', 'Cavity average pressure P_avg (bar) — area mean at the peak opening force'), `placeholder="${t('예: 500', 'e.g. 500')}" value="500"`],
+      ['flash-a-proj', t('총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너', 'Total projected area A_proj (cm²) — all cavities and runners'), `placeholder="${t('예: 2000', 'e.g. 2000')}" value="2000"`]
+    ], t('형체력(tf) = 총 투영 면적(cm²) × 캐비티 평균압력(bar) / 980.665. 금형 벌어짐 힘의 계산값이며, 최종 설정에는 금형·장비 한도와 현장 확인이 필요합니다.', 'Clamping force (tf) = area (cm²) × mean cavity pressure (bar) / 980.665. This is the calculated separating force without an added margin. Review mold and machine limits and verify it in a trial.'),
+    'calculateFlashClampTonnage()', 'clamp', outcome('clamp', t('계산 결과', 'Result'))),
+    card('cavityPressure', t('캐비티 평균압력 역산', 'Mean cavity-pressure capacity'), [
+      ['flash-f-clamp', t('검토할 형체력 F_clamp (tf) — 금형·장비 한도 이내', 'Clamp force under review (tf) — within mold and machine limits'), `placeholder="${t('예: 1200', 'e.g. 1200')}" value="1200"`],
+      ['flash-a-proj-2', t('총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너', 'Total projected area A_proj (cm²) — all cavities and runners'), `placeholder="${t('예: 2000', 'e.g. 2000')}" value="2000"`],
+      ['flash-safety-factor', t('사용할 형체력의 비율 (0 초과–1 이하)', 'Fraction of clamp force used (0 &lt; fraction ≤ 1)'), 'placeholder="0 &lt; x ≤ 1" step="0.05"']
+    ], t('위 형체력 식을 거꾸로 풀어, 그 형체력이 버틸 수 있는 캐비티 평균압력을 구합니다.', 'The clamp-force equation solved for the mean cavity pressure that force can hold.'),
+    'calculateFlashPressureLimit()', 'pressure', outcome('pressure', t('캐비티 평균압력 역산값', 'Calculated mean cavity-pressure capacity'))),
+    card('runnerShear', t('원형 러너의 겉보기 전단률', 'Apparent shear rate in a round runner'), [
+      ['flash-flow-rate', t('체적 유량 Q (cm³/s) — 단위 시간당 러너를 통과하는 수지 부피', 'Volumetric flow rate Q (cm³/s) — through this runner'), `placeholder="${t('예: 50', 'e.g. 50')}" value="50"`],
+      ['flash-runner-radius', t('러너 반경 R (cm) — 원통형 러너 기준', 'Runner radius R (cm) — assumes cylindrical runner'), `placeholder="${t('예: 0.4', 'e.g. 0.4')}" value="0.4" step="0.1"`]
+    ], t('비뉴턴 보정과 분기 유량은 반영하지 않습니다.', 'No non-Newtonian correction or branch flow split.'),
+    'calculateFlashShearRate()', 'shear', outcome('shear', t('원형 러너의 겉보기 전단률', 'Apparent shear rate in a round runner'))),
+    card('packingPressure', t('입력한 보압비 환산 (P1 · P2)', 'Entered packing-ratio conversion (P1 / P2)'), [
+      ['flash-p-inj-peak', t('최대 사출압 P_inj_peak (bar) — 이번 샷에서 관측된 피크값', 'Peak injection pressure P_inj_peak (bar) — observed peak on this shot'), `placeholder="${t('예: 1500', 'e.g. 1500')}" value="1500"`],
+      ['flash-pack-r1', t('P1 — 사용자가 정한 피크 대비 비율 (%)', 'P1 — user-selected fraction of peak (%)'), 'min="0" max="100" step="any"'],
+      ['flash-pack-r2', t('P2 — 사용자가 정한 피크 대비 비율 (%)', 'P2 — user-selected fraction of peak (%)'), 'min="0" max="100" step="any"']
+    ], t('직접 정한 비율을 압력으로 바꿀 뿐, 적정 비율이나 시간을 추천하지 않습니다.', 'Converts ratios you choose into pressure; it does not recommend ratios or times.'),
+    'calculateFlashPackingPressure()', 'packing', outcome('packing', t('입력한 보압비의 환산값 (P1 · P2)', 'Entered pressure-ratio conversion — P1 / P2'))),
+    card('shotWeight', t('샷 중량 · 계량', 'Shot weight'), [
+      ['partWeight', t('제품 1개 무게 (g)', 'Part weight (g)'), `placeholder="0.00" ${weight}`],
+      ['runnerWeight', t('러너 무게 (g)', 'Runner weight (g)'), `placeholder="0.00" ${weight}`],
+      ['cavityCount', t('캐비티 수', 'Cavity count'), 'value="36" step="1" onchange="calculateShotWeight()"'],
+      ['materialDensity', t('재료 밀도 (g/cm³)', 'Material density (g/cm³)'), `placeholder="1.25" ${weight}`]
+    ], t('총 샷 중량 = 제품 1개 무게 × 캐비티 수 + 러너 무게. 밀도를 입력하면 그 밀도 기준의 부피도 표시합니다.', 'Total shot = part weight × cavities + runner weight. Enter density to also see volume at that density.'),
+    '', '', `<div class="calc-actions"><button type="button" class="btn secondary" onclick="loadDensityFromGrade()" title="${t('물성 DB에 등록된 해당 그레이드의 밀도를 입력합니다.', 'Pulls density from the Materials DB for the selected grade.')}">${t('선택한 그레이드의 밀도 넣기', 'Look up density by grade')}</button></div>
+        <div id="shotWeightResult" style="display:none"><div class="density-display">${t('총 샷 중량', 'Total shot')}: <span id="totalShotWeight">0.00</span> g (<span id="shotVolume">0.00</span> cm³)</div><button type="button" class="btn secondary" onclick="applyWeightToLog()">${t('최신 공정 로그에 적용', 'Apply to latest log')}</button></div>`)
+  ].join('');
+};
+const processLogPageHtml = t => `
+      <h2>${t('공정 로그', 'Process log')}</h2>
+      ${batchBannerHtml(t)}
+      ${FLASH_EVENT_LOGGER_PANEL[LANG]}
+      <div class="log-container">
+        <div class="log-header">
+          <h3>${t('조건 기록', 'Condition log')}</h3>
+          <div class="log-actions">
+            <button type="button" class="btn-log-action btn-add-log" onclick="addProcessLogEntry()">${t('새 행 추가', 'Add row')}</button>
+            <button type="button" class="btn-log-action btn-export-log" onclick="exportProcessLog()">${t('CSV로 내보내기', 'Export CSV')}</button>
+            <button type="button" class="btn-log-action btn-clear-log" onclick="clearProcessLog()">${t('전체 삭제', 'Clear all')}</button>
+          </div>
+        </div>
         <div class="filter-row">
-          <input type="text" id="filterKeyword" class="filter-input" placeholder="비고란 키워드 검색..." onkeyup="filterProcessLog()">
-          <input type="date" id="filterDateFrom" class="filter-input" style="max-width:180px" onchange="filterProcessLog()">
-          <span style="white-space:nowrap">~</span>
-          <input type="date" id="filterDateTo" class="filter-input" style="max-width:180px" onchange="filterProcessLog()">
-          <button class="btn-filter" onclick="clearFilter()">필터 초기화</button>
+          <input type="search" id="filterKeyword" class="filter-input" aria-label="${t('비고 검색', 'Search notes')}" placeholder="${t('비고란 키워드 검색', 'Keyword search in notes')}" oninput="filterProcessLog()">
+          <input type="date" id="filterDateFrom" class="filter-input filter-date" aria-label="${t('시작일', 'From')}" onchange="filterProcessLog()">
+          <span aria-hidden="true">~</span>
+          <input type="date" id="filterDateTo" class="filter-input filter-date" aria-label="${t('종료일', 'To')}" onchange="filterProcessLog()">
+          <button type="button" class="btn-filter" onclick="clearFilter()">${t('필터 초기화', 'Clear filters')}</button>
         </div>
-      </div>
-      <div class="template-container">
-        <h4 style="color:var(--ink);margin-bottom:5px">템플릿 관리 (자주 쓰는 조건 저장)</h4>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">자주 쓰는 조건을 템플릿으로 저장 → 다음번에 빠르게 불러오기.</p>
+        <div class="log-scroll"><table class="log-table" id="processLogTable"><thead><tr><th style="min-width:140px">일시 · Time</th><th style="min-width:120px">배치 · Batch</th><th style="min-width:160px">조성 · Composition</th><th style="min-width:120px">실린더 온도 · Barrel (°C)</th><th style="min-width:120px">금형 온도 · Mold (°C)</th><th style="min-width:130px">사출속도 · Inj. speed (mm/s)</th><th style="min-width:120px">사출압력 · Inj. pressure (bar)</th><th style="min-width:120px">보압 · Packing (bar)</th><th style="min-width:130px">보압시간 · Packing time (s)</th><th style="min-width:130px">냉각시간 · Cooling (s)</th><th style="min-width:120px">제품 무게 · Part (g)</th><th style="min-width:120px">러너 무게 · Runner (g)</th><th style="min-width:130px">총 무게 · Total (g)</th><th style="min-width:200px">비고 · Notes</th><th style="min-width:100px">사진 · Photo</th><th style="min-width:80px">동작 · Actions</th></tr></thead><tbody id="processLogBody"></tbody></table></div>
         <div class="template-buttons">
-          <button class="btn-template" onclick="saveTemplate()">지금 조건을 템플릿으로 저장</button>
-          <button class="btn-template load" onclick="loadTemplate()">템플릿 불러오기</button>
-          <button class="btn-template delete" onclick="manageTemplates()">템플릿 목록 · 삭제</button>
+          <span>${t('자주 쓰는 조건', 'Frequent setups')}</span>
+          <button type="button" class="btn-template" onclick="saveTemplate()">${t('지금 조건을 템플릿으로 저장', 'Save current as template')}</button>
+          <button type="button" class="btn-template load" onclick="loadTemplate()">${t('템플릿 불러오기', 'Load template')}</button>
+          <button type="button" class="btn-template delete" onclick="manageTemplates()">${t('템플릿 목록 · 삭제', 'Manage templates')}</button>
         </div>
       </div>
-      <div class="calc-recommendation">
-        <h4>무게 측정 · 샷 계량 계산기</h4>
-        <p style="font-size:14px;margin-bottom:15px">제품·러너 무게와 캐비티 수로 <strong>총 샷 중량</strong>을 계산합니다. 밀도를 입력하면 해당 밀도 기준의 부피도 표시합니다.</p>
-        <div class="weight-calc-grid">
-          <div class="weight-input-box"><label>제품 1개 무게 (g)</label><input type="number" id="partWeight" step="0.01" placeholder="0.00" onchange="calculateShotWeight()"></div>
-          <div class="weight-input-box"><label>러너 무게 (g)</label><input type="number" id="runnerWeight" step="0.01" placeholder="0.00" onchange="calculateShotWeight()"></div>
-          <div class="weight-input-box"><label>캐비티 수</label><input type="number" id="cavityCount" value="36" step="1" onchange="calculateShotWeight()"></div>
-          <div class="weight-input-box"><label>재료 밀도 (g/cm³)</label><input type="number" id="materialDensity" value="" step="0.01" placeholder="1.25" onchange="calculateShotWeight()"><button class="btn-filter" style="margin-top:8px;width:100%;padding:6px" onclick="loadDensityFromGrade()" title="물성 DB 탭에 등록된 해당 그레이드의 밀도가 자동으로 입력됩니다.">선택한 Grade의 밀도 불러오기</button></div>
-        </div>
-        <p style="font-size:13px;color:var(--muted);margin:10px 0 0">※ 총 샷 계량 = 제품 1개 무게 × 캐비티 수 + 러너 무게. 밀도를 입력하면 샷 용적까지 함께 계산됩니다.</p>
-        <div id="shotWeightResult" style="display:none;margin-top:15px">
-          <div class="density-display">총 샷 계량: <span id="totalShotWeight">0.00</span> g (<span id="shotVolume">0.00</span> cm³)</div>
-          <button class="btn-log-action btn-add-log" style="width:100%;margin-top:10px" onclick="applyWeightToLog()">최신 로그에 이 값 적용</button>
-        </div>
-      </div>
-      <div id="flashRecommendations" style="display:none">
-        <div class="calc-recommendation">
-          <h4>최신 기록에서 확인할 점</h4>
-          <p style="font-size:14px;margin-bottom:15px">최신 로그의 입력값을 다시 보여줍니다. 원인이나 조정값을 자동 판단하지 않으므로, 결함 위치·발생 단계·제품 결과와 함께 검토하세요.</p>
-          <div id="recommendationContent"></div>
-        </div>
+      <div id="flashRecommendations" class="calc-recommendation" style="display:none">
+        <h4>${t('최신 기록에서 확인할 점', 'Checks for the latest record')}</h4>
+        <p class="hint">${t('최신 로그의 입력값을 다시 보여줍니다. 원인이나 조정값을 자동 판단하지 않으므로, 결함 위치·발생 단계·제품 결과와 함께 검토하세요.', 'These are the entered values from the latest log. They do not automatically determine a cause or adjustment; review them alongside defect location, onset and part results.')}</p>
+        <div id="recommendationContent"></div>
       </div>
       <div class="chart-container">
         <div class="chart-controls">
-          <h4 style="color:var(--ink);margin:0;flex:1">공정 조건 트렌드 차트 (최근 20개)</h4>
-          <button class="chart-toggle-btn active" onclick="showChart('temp')" id="chartBtnTemp">온도</button>
-          <button class="chart-toggle-btn" onclick="showChart('pressure')" id="chartBtnPressure">압력</button>
-          <button class="chart-toggle-btn" onclick="showChart('weight')" id="chartBtnWeight">무게</button>
-          <button class="chart-toggle-btn" onclick="showChart('time')" id="chartBtnTime">시간</button>
+          <h4>${t('조건 추이 (최근 20개)', 'Condition trend (last 20)')}</h4>
+          <button type="button" class="chart-toggle-btn active" onclick="showChart('temp')" id="chartBtnTemp">${t('온도', 'Temperature')}</button>
+          <button type="button" class="chart-toggle-btn" onclick="showChart('pressure')" id="chartBtnPressure">${t('압력', 'Pressure')}</button>
+          <button type="button" class="chart-toggle-btn" onclick="showChart('weight')" id="chartBtnWeight">${t('무게', 'Weight')}</button>
+          <button type="button" class="chart-toggle-btn" onclick="showChart('time')" id="chartBtnTime">${t('시간', 'Time')}</button>
         </div>
         <div style="position:relative;height:300px"><canvas id="processChart"></canvas></div>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center">최근 20개 로그로 트렌드 표시. 로그가 추가되면 <strong>자동 갱신</strong>.</p>
       </div>
-      <div class="log-container">
-        <div class="log-header">
-          <h4 style="color:var(--ink);margin:0">공정 조건 로그 테이블</h4>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn-log-action btn-add-log" onclick="addProcessLogEntry()">새 행 추가</button>
-            <button class="btn-log-action btn-export-log" onclick="exportProcessLog()">CSV로 내보내기</button>
-            <button class="btn-log-action btn-clear-log" onclick="clearProcessLog()">전체 삭제</button>
-          </div>
-        </div>
-        <div style="overflow-x:auto">
-          <table class="log-table" id="processLogTable">
-            <thead>
-              <tr>
-                <th style="min-width:140px">일시 · Time</th>
-                <th style="min-width:120px">배치 · Batch</th>
-                <th style="min-width:160px">조성 · Composition</th>
-                <th style="min-width:120px">실린더 온도 · Barrel (°C)</th>
-                <th style="min-width:120px">금형 온도 · Mold (°C)</th>
-                <th style="min-width:130px">사출속도 · Inj. speed (mm/s)</th>
-                <th style="min-width:120px">사출압력 · Inj. pressure (bar)</th>
-                <th style="min-width:120px">보압 · Packing (bar)</th>
-                <th style="min-width:130px">보압시간 · Packing time (s)</th>
-                <th style="min-width:130px">냉각시간 · Cooling (s)</th>
-                <th style="min-width:120px">제품 무게 · Part (g)</th>
-                <th style="min-width:120px">러너 무게 · Runner (g)</th>
-                <th style="min-width:130px">총 무게 · Total (g)</th>
-                <th style="min-width:200px">비고 · Notes</th>
-                <th style="min-width:100px">사진 · Photo</th>
-                <th style="min-width:80px">동작 · Actions</th>
-              </tr>
-            </thead>
-            <tbody id="processLogBody"><tr><td colspan="16" class="log-empty">아직 로그가 없습니다. <strong>"새 행 추가"</strong> 버튼으로 첫 기록을 시작하세요.</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="info-box" style="margin-top:30px">
-        <h3>사용 안내 (빠른 참조)</h3>
-        <ul style="margin-left:20px;margin-top:10px">
-          <li><strong>로그 추가</strong> · "새 행 추가" 버튼 → 빈 행 1개 추가</li>
-          <li><strong>값 입력</strong> · 숫자 직접 타이핑 또는 +/- 버튼</li>
-          <li><strong>무게 측정</strong> · 제품·러너 무게 입력 → 총 샷 중량과 입력 밀도 기준 부피 확인</li>
-          <li><strong>검색 · 필터</strong> · 날짜 범위 + 키워드로 빠른 검색</li>
-          <li><strong>템플릿</strong> · 자주 쓰는 조건을 저장해 재사용</li>
-          <li><strong>사진 첨부</strong> · 각 로그에 제품 · 불량 사진 첨부</li>
-          <li><strong>차트 뷰</strong> · 온도·압력·무게·시간 트렌드를 실시간 차트로 확인</li>
-          <li><strong>모바일 사용</strong> · PC · 휴대폰 모두에서 편리하게 사용</li>
-          <li><strong>자동 저장</strong> · 입력은 즉시 브라우저에 저장</li>
-          <li><strong>CSV 내보내기</strong> · 기록을 CSV로 다운로드</li>
-          <li><strong>비고란</strong> · 현상 · 불량 유형 · 특이사항을 자유롭게 기록</li>
+      <details class="log-help">
+        <summary>${t('사용 안내', 'How to use the log')}</summary>
+        <ul>
+          <li>${t('<strong>값 입력</strong> · 숫자를 직접 쓰거나 +/- 버튼으로 조정합니다. 입력은 바로 브라우저에 저장됩니다.', '<strong>Values</strong> — type numbers or use +/- buttons; every input is saved to the browser at once.')}</li>
+          <li>${t('<strong>무게</strong> · 계산 메뉴의 샷 중량 계산기에서 구한 값을 최신 로그에 바로 넣을 수 있습니다.', '<strong>Weight</strong> — the shot-weight calculator under Calculate can write its result into the latest row.')} <button type="button" class="link-button" onclick="PHAWorkspace.jump('shotWeight','calc')">${t('샷 중량 계산기 열기', 'Open the shot-weight calculator')}</button></li>
+          <li>${t('<strong>템플릿</strong> · 자주 쓰는 조건을 저장해 다시 불러옵니다.', '<strong>Templates</strong> — save common setups and recall them.')}</li>
+          <li>${t('<strong>사진</strong> · 각 행에 제품·불량 사진을 붙일 수 있습니다.', '<strong>Photos</strong> — attach product or defect photos to each row.')}</li>
+          <li>${t('<strong>비고</strong> · 현상·불량 유형·특이사항을 자유롭게 적고, 위 검색란에서 찾습니다.', '<strong>Notes</strong> — free text for observations and defect types, found with the search above.')}</li>
         </ul>
-      </div>
-      <div class="warning-box" style="margin-top:20px">
-        <h3>주의 · 데이터 보관 제약</h3>
-        <ul style="margin-left:20px;margin-top:10px">
-          <li>데이터는 브라우저 로컬에만 저장 → <strong>브라우저 캐시 완전 삭제 시 데이터 손실</strong></li>
-          <li>중요 데이터는 <strong>주 1회 CSV로 백업</strong> 권장</li>
-          <li><strong>브라우저별 · 기기별 데이터 독립</strong>. 서로 공유되지 않음</li>
-        </ul>
-      </div>
-    `,
-    t7: `
-      <h3>근거와 사용 범위</h3><p>정확한 그레이드의 제조사 자료와 현장 시험으로 적용 범위를 확인하세요. 이 가이드는 원인 후보와 점검 순서를 설명하며 생산 설정값을 보장하지 않습니다.</p><button type="button" class="btn" onclick="switchTab('proc')">공정 조건에서 그레이드 원문 보기</button><p>계산 도구는 입력값의 환산 결과입니다. 예시 값을 실제 측정값으로 바꾸고, 제품 중량·치수·외관을 함께 비교하세요.</p><p>공정 로그·템플릿·사진은 현재 브라우저에 저장됩니다. 중요한 기록은 CSV와 원본 사진으로 따로 보관하세요. 외부 자료와 차트는 오프라인에서 제한될 수 있습니다.</p>
-    `
-  },
-  en: {
-    t0: `
-      <h3>Start with the defect</h3><div class="success-box"><p><strong>Record location and whether flash appears during filling or packing.</strong></p><p>Manufacturer window → fill-only study → V/P transfer → gate-seal study → cooling and dimensions.</p></div><p>Use Process Conditions for grade references. A four-stage sequence cannot guarantee elimination or a particular flash thickness.</p>
-    `,
-    t1: `
-      <h3>Before transferring settings</h3><div class="success-box"><p><strong>Separate barrel set temperatures from measured melt temperature.</strong></p><p>Speed % is machine-relative. Establish correspondence with mm/s, flow and fill time. Distinguish plastic, hydraulic and cavity pressure.</p></div><p>There is no verified universal V0/V1 speed or pressure ratio for all PHA. Establish V/P from fill shape, weight, cushion and pressure response.</p>
-    `,
-    t2: `
-      <h3 style="color:var(--ink);margin-bottom:20px">Process calculations (4 — results from your inputs)</h3>
-      <div class="calculator"><h3 style="color:var(--ink);margin-bottom:20px">1. Clamp Tonnage Calculator</h3><div class="calc-input-group"><label for="flash-p-avg">Cavity average pressure P_avg (bar)</label><input type="number" id="flash-p-avg" placeholder="e.g. 500" value="500"></div><div class="calc-input-group"><label for="flash-a-proj">Total projected area A_proj (cm²) — all cavities and runners</label><input type="number" id="flash-a-proj" placeholder="e.g. 2000" value="2000"></div><p style="font-size:13px;color:var(--muted);margin:8px 0 14px">※ Clamping force (tf) = area (cm²) × mean cavity pressure (bar) / 980.665. This is the calculated separating force without an added margin. Review mold and machine limits and verify it in a trial.</p><button class="calc-button" onclick="calculateFlashClampTonnage()">Calculate</button><button class="calc-button" onclick="clearFlashInputs('clamp')">Reset</button><div class="calc-result" id="flash-clamp-result" style="display:none;"><h4>Result</h4><div class="calc-result-value" id="flash-clamp-value"></div><p id="flash-clamp-recommendation"></p></div></div>
-      <div class="calculator"><h3 style="color:var(--ink);margin-bottom:20px">2. Mean Cavity-Pressure Capacity</h3><div class="calc-input-group"><label for="flash-f-clamp">Clamp force under review (tf) — within mold and machine limits</label><input type="number" id="flash-f-clamp" placeholder="e.g. 1200" value="1200"></div><div class="calc-input-group"><label for="flash-a-proj-2">Total projected area A_proj (cm²) — all cavities and runners</label><input type="number" id="flash-a-proj-2" placeholder="e.g. 2000" value="2000"></div><div class="calc-input-group"><label for="flash-safety-factor">Fraction of clamp force used (0 < fraction ≤ 1)</label><input type="number" id="flash-safety-factor" placeholder="0 < x ≤ 1" step="0.05"></div><button class="calc-button" onclick="calculateFlashPressureLimit()">Calculate</button><button class="calc-button" onclick="clearFlashInputs('pressure')">Reset</button><div class="calc-result" id="flash-pressure-result" style="display:none;"><h4>Calculated mean cavity-pressure capacity</h4><div class="calc-result-value" id="flash-pressure-value"></div><p id="flash-pressure-recommendation"></p></div></div>
-      <div class="calculator"><h3 style="color:var(--ink);margin-bottom:20px">3. Apparent Shear Rate in a Round Runner</h3><div class="calc-input-group"><label for="flash-flow-rate">Volumetric flow rate Q (cm³/s)</label><input type="number" id="flash-flow-rate" placeholder="e.g. 50" value="50"></div><div class="calc-input-group"><label for="flash-runner-radius">Runner radius R (cm) — assumes cylindrical runner</label><input type="number" id="flash-runner-radius" placeholder="e.g. 0.4" value="0.4" step="0.1"></div><button class="calc-button" onclick="calculateFlashShearRate()">Calculate</button><button class="calc-button" onclick="clearFlashInputs('shear')">Reset</button><div class="calc-result" id="flash-shear-result" style="display:none;"><h4>Apparent shear rate in a round runner</h4><div class="calc-result-value" id="flash-shear-value"></div><p id="flash-shear-recommendation"></p></div></div>
-      <div class="calculator"><h3 style="color:var(--ink);margin-bottom:20px">4. Entered Packing-Ratio Conversion (P1 / P2)</h3><div class="calc-input-group"><label for="flash-p-inj-peak">Peak injection pressure P_inj_peak (bar) — observed peak on this shot</label><input type="number" id="flash-p-inj-peak" placeholder="e.g. 1500" value="1500"></div><div class="calc-input-group"><label for="flash-pack-r1">P1 — user-selected fraction of peak (%)</label><input type="number" id="flash-pack-r1" min="0" max="100" step="any"></div><div class="calc-input-group"><label for="flash-pack-r2">P2 — user-selected fraction of peak (%)</label><input type="number" id="flash-pack-r2" min="0" max="100" step="any"></div><button class="calc-button" onclick="calculateFlashPackingPressure()">Calculate</button><button class="calc-button" onclick="clearFlashInputs('packing')">Reset</button><div class="calc-result" id="flash-packing-result" style="display:none;"><h4>Entered pressure-ratio conversion — P1 / P2</h4><div class="calc-result-value" id="flash-packing-value"></div><p id="flash-packing-recommendation"></p></div></div>
-    `,
-    t3: `
-      <h3>Injection process flow</h3><p>Follow the steady cycle: mould closing and clamping → carriage advance → filling and V/P transfer → holding → cooling (with next-shot dosing and decompression) → mould opening and ejection.</p><div id="flashInjectionMotion" class="injection-motion"></div><p class="atlas-caption">Teaching model of a 1600 kN-class toggle injection machine without any maker's styling. Some dimensions follow one public catalogue; the rest are illustrative judgement. The 14 s playback compresses a 30 s example cycle and is not a production setting or flow-simulation result.</p>
-    `,
-    t4: `
-      <h3>Before the trial</h3><div class="success-box"><p><strong>Confirm grade, lot, formulation and whether the feed is raw resin or compound.</strong></p><p>Follow the grade TDS. A1000P text: below 50 °C. S1000P: 80 °C × 5 h. These are not interchangeable.</p></div><p>Check parting surfaces, vents, temperature-control capability, clamping force and pressure basis. Define weight, dimension and appearance criteria.</p>
-    `,
-    t5: `
-      <h3>From symptom to checks</h3><div class="success-box"><p><strong>Flash: first check gaps, damage and the stage at which it appears.</strong></p><p>Short shot: check feed, vents, gates, pressure limitation and fill pattern. Sinks: check gate seal, thickness and packing transmission.</p></div><p>If browning, weak strands and falling pressure appear together, review drying and hot residence. Avoid blanket increases in force or temperature; follow site procedures.</p>
-    `,
-    t6: `
-      <h3 style="color:var(--ink);margin-bottom:20px">Field Process Log (batch-scoped, templated, photo-attached, charted)</h3>
-      <div class="success-box"><h3>On-the-floor condition logging</h3><p><strong>Log conditions and observations in real time</strong> to drive troubleshooting and optimization.</p><p>Type values directly or tap <strong>+/- buttons</strong>. Every change is <strong>auto-saved</strong>.</p></div>
-      ${FLASH_BATCH_CONTEXT_BANNER.en}
-      ${FLASH_EVENT_LOGGER_PANEL.en}
-      <div class="filter-container"><h4 style="color:var(--ink);margin-bottom:10px">Search &amp; filter</h4><div class="filter-row"><input type="text" id="filterKeyword" class="filter-input" placeholder="Keyword search in notes..." onkeyup="filterProcessLog()"><input type="date" id="filterDateFrom" class="filter-input" style="max-width:180px" onchange="filterProcessLog()"><span style="white-space:nowrap">~</span><input type="date" id="filterDateTo" class="filter-input" style="max-width:180px" onchange="filterProcessLog()"><button class="btn-filter" onclick="clearFilter()">Clear filters</button></div></div>
-      <div class="template-container"><h4 style="color:var(--ink);margin-bottom:5px">Template management (save frequent setups)</h4><p style="font-size:13px;color:var(--muted);margin-bottom:10px">Save a frequently-used configuration as a template to recall it fast next time.</p><div class="template-buttons"><button class="btn-template" onclick="saveTemplate()">Save current as template</button><button class="btn-template load" onclick="loadTemplate()">Load template</button><button class="btn-template delete" onclick="manageTemplates()">Manage templates</button></div></div>
-      <div class="calc-recommendation"><h4>Weight &amp; shot-size calculator</h4><p style="font-size:14px;margin-bottom:15px">Enter part and runner weights and the cavity count to calculate total shot mass. Enter density to also see volume at that density.</p><div class="weight-calc-grid"><div class="weight-input-box"><label>Part weight (g)</label><input type="number" id="partWeight" step="0.01" placeholder="0.00" onchange="calculateShotWeight()"></div><div class="weight-input-box"><label>Runner weight (g)</label><input type="number" id="runnerWeight" step="0.01" placeholder="0.00" onchange="calculateShotWeight()"></div><div class="weight-input-box"><label>Cavity count</label><input type="number" id="cavityCount" value="36" step="1" onchange="calculateShotWeight()"></div><div class="weight-input-box"><label>Material density (g/cm³)</label><input type="number" id="materialDensity" value="" step="0.01" placeholder="1.25" onchange="calculateShotWeight()"><button class="btn-filter" style="margin-top:8px;width:100%;padding:6px" onclick="loadDensityFromGrade()" title="Pulls density from the Materials DB for the selected grade.">Look up density by grade</button></div></div><p style="font-size:13px;color:var(--muted);margin:10px 0 0">※ Total shot = part weight × cavities + runner weight. Once density is entered, the tool also computes shot volume.</p><div id="shotWeightResult" style="display:none;margin-top:15px"><div class="density-display">Total shot: <span id="totalShotWeight">0.00</span> g (<span id="shotVolume">0.00</span> cm³)</div><button class="btn-log-action btn-add-log" style="width:100%;margin-top:10px" onclick="applyWeightToLog()">Apply to latest log</button></div></div>
-      <div id="flashRecommendations" style="display:none"><div class="calc-recommendation"><h4>Checks for the latest record</h4><p style="font-size:14px;margin-bottom:15px">These are the entered values from the latest log. They do not automatically determine a cause or adjustment; review them alongside defect location, onset and part results.</p><div id="recommendationContent"></div></div></div>
-      <div class="chart-container"><div class="chart-controls"><h4 style="color:var(--ink);margin:0;flex:1">Process-condition trend chart (last 20)</h4><button class="chart-toggle-btn active" onclick="showChart('temp')" id="chartBtnTemp">Temperature</button><button class="chart-toggle-btn" onclick="showChart('pressure')" id="chartBtnPressure">Pressure</button><button class="chart-toggle-btn" onclick="showChart('weight')" id="chartBtnWeight">Weight</button><button class="chart-toggle-btn" onclick="showChart('time')" id="chartBtnTime">Time</button></div><div style="position:relative;height:300px"><canvas id="processChart"></canvas></div><p style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center">Shows the last 20 log rows. Updates automatically as you add entries.</p></div>
-      <div class="log-container"><div class="log-header"><h4 style="color:var(--ink);margin:0">Process-condition log</h4><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-log-action btn-add-log" onclick="addProcessLogEntry()">Add row</button><button class="btn-log-action btn-export-log" onclick="exportProcessLog()">Export CSV</button><button class="btn-log-action btn-clear-log" onclick="clearProcessLog()">Clear all</button></div></div><div style="overflow-x:auto"><table class="log-table" id="processLogTable"><thead><tr><th style="min-width:140px">일시 · Time</th><th style="min-width:120px">배치 · Batch</th><th style="min-width:160px">조성 · Composition</th><th style="min-width:120px">실린더 온도 · Barrel (°C)</th><th style="min-width:120px">금형 온도 · Mold (°C)</th><th style="min-width:130px">사출속도 · Inj. speed (mm/s)</th><th style="min-width:120px">사출압력 · Inj. pressure (bar)</th><th style="min-width:120px">보압 · Packing (bar)</th><th style="min-width:130px">보압시간 · Packing time (s)</th><th style="min-width:130px">냉각시간 · Cooling (s)</th><th style="min-width:120px">제품 무게 · Part (g)</th><th style="min-width:120px">러너 무게 · Runner (g)</th><th style="min-width:130px">총 무게 · Total (g)</th><th style="min-width:200px">비고 · Notes</th><th style="min-width:100px">사진 · Photo</th><th style="min-width:80px">동작 · Actions</th></tr></thead><tbody id="processLogBody"><tr><td colspan="16" class="log-empty">No log entries yet. Click <strong>"Add row"</strong> to start your first record.</td></tr></tbody></table></div></div>
-      <div class="info-box" style="margin-top:30px"><h3>Quick reference</h3><ul style="margin-left:20px;margin-top:10px"><li><strong>Add row</strong> — click "Add row" to insert a blank record</li><li><strong>Value entry</strong> — type numbers or use +/- buttons</li><li><strong>Weight</strong> — enter part and runner weight; shot size and flash recommendations auto-compute</li><li><strong>Search / filter</strong> — narrow by date range and keyword</li><li><strong>Templates</strong> — save common setups for one-click recall</li><li><strong>Photos</strong> — attach product or defect photos to each log row</li><li><strong>Chart view</strong> — live trend charts for temperature, pressure, weight, and time</li><li><strong>Mobile-friendly</strong> — works on both desktop and phone</li><li><strong>Auto-save</strong> — every input is immediately persisted to the browser</li><li><strong>CSV export</strong> — download your records as a CSV file</li><li><strong>Notes</strong> — free-form text for observations, defect types, and anomalies</li></ul></div>
-      <div class="warning-box" style="margin-top:20px"><h3>Caution — data persistence limits</h3><ul style="margin-left:20px;margin-top:10px"><li>Data lives in browser storage only — <strong>clearing browser site-data wipes it</strong></li><li>Back up critical records by <strong>exporting to CSV weekly</strong></li><li>Data is <strong>per-browser, per-device</strong> — not synced across them</li></ul></div>
-    `,
-    t7: `
-      <h3>Sources and scope</h3><p>Confirm applicability with the exact grade's manufacturer documents and site trials. This guide explains possible causes and checks; it does not establish production settings.</p><button type="button" class="btn" onclick="switchTab('proc')">Open grade sources in Process Conditions</button><p>Calculation tools convert your inputs. Replace examples with measured values and compare part mass, dimensions and appearance.</p><p>Process logs, templates and photos are stored in this browser. Keep separate CSV records and original photos. External sources and charts may be limited offline.</p>
-    `
-  }
-};
-let flashContentReady = false;
+      </details>
+      <div class="warning-box">
+        <h4>${t('데이터 보관', 'Where the data lives')}</h4>
+        <p>${t('기록은 이 기기의 이 브라우저에만 있고 다른 기기와 공유되지 않습니다. <strong>브라우저 데이터를 지우면 함께 사라지므로</strong> 중요한 기록은 주 1회 CSV로 백업하세요.', 'Records stay in this browser on this device and are not shared with others. <strong>Clearing browser site data removes them</strong>, so export important records to CSV weekly.')}</p>
+      </div>`;
+let workPagesReady = false;
 let LANG = 'ko';
 
 /* ========= Base profiles ========= */
@@ -1492,7 +1318,7 @@ function setView(v){
 function flashLocale(){return LANG==='ko'?'ko-KR':'en-US';}
 function i18nApply(){document.documentElement.lang=LANG; allSel('[data-i18n]').forEach(el=>{const k=el.dataset.i18n; const v=_t(k); if(typeof v==='string') el.innerHTML=v;});
   $('notes').placeholder=(LANG==='ko'?'가공 중 특이사항/개선 아이디어 기록':'Record anomalies or ideas');
-  if(flashContentReady) renderFlashContent();
+  if(workPagesReady) renderWorkPages();
   renderTS(); renderHistory(); refreshParamTable(); renderMat()}
 function renderTS(){
   const cont = $('tsContainer');
@@ -1825,95 +1651,41 @@ function editMat(){let db=getMatDB(); const g=$('mat_grade').value||'S1000P'; co
   window.resetOverridesAll=function(){localStorage.removeItem('mat_db');db=getMatDB();renderMat();refreshEditor();alert(_t('reset_all_ok'))};
 }
 
-function getFlashStateSnapshot(){
-  const read = id => $(id) ? $(id).value : null;
-  const display = id => $(id) ? $(id).style.display : null;
-  const active = allSel('#flash .flash-tab').findIndex(btn => btn.classList.contains('active'));
-  return {
-    activeTab: active >= 0 ? active : 0,
-    eventDraft: window.snapshotBatchEventDraft?.() ?? null,
-    calc: {
-      pAvg: read('flash-p-avg'),
-      aProj: read('flash-a-proj'),
-      fClamp: read('flash-f-clamp'),
-      aProj2: read('flash-a-proj-2'),
-      safetyFactor: read('flash-safety-factor'),
-      flowRate: read('flash-flow-rate'),
-      runnerRadius: read('flash-runner-radius'),
-      pInjPeak: read('flash-p-inj-peak'),
-      packR1: read('flash-pack-r1'), packR2: read('flash-pack-r2'),
-    },
-    filters: {
-      keyword: read('filterKeyword'),
-      from: read('filterDateFrom'),
-      to: read('filterDateTo'),
-    },
-    weights: {
-      part: read('partWeight'),
-      runner: read('runnerWeight'),
-      cavity: read('cavityCount'),
-      density: read('materialDensity'),
-    },
-    results: {
-      clamp: display('flash-clamp-result'),
-      pressure: display('flash-pressure-result'),
-      shear: display('flash-shear-result'),
-      packing: display('flash-packing-result'),
-    },
-    chartType: (typeof currentChartType !== 'undefined' && currentChartType) ? currentChartType : 'temp',
-  };
+// Redraw a page in the current language and keep what has been typed into it.
+function redrawKeepingInputs(root, html){
+  const typed = [...root.querySelectorAll('input[id]:not([type=file]),select[id]')].map(node => [node.id, node.value]);
+  root.innerHTML = html;
+  for (const [id, value] of typed) if ($(id)) $(id).value = value;
 }
-
-function restoreFlashInput(id, value){
-  if ($(id) && value !== null && value !== undefined) $(id).value = value;
+const inLanguage = (ko, en) => LANG === 'ko' ? ko : en;
+function renderMoldCalculators(){
+  const shown = [['flash-clamp-result', calculateFlashClampTonnage], ['flash-pressure-result', calculateFlashPressureLimit],
+    ['flash-shear-result', calculateFlashShearRate], ['flash-packing-result', calculateFlashPackingPressure], ['shotWeightResult', calculateShotWeight]]
+    .filter(([id]) => $(id)?.style.display === 'block');
+  redrawKeepingInputs($('moldCalculators'), moldCalculatorsHtml(inLanguage));
+  shown.forEach(([, calculate]) => calculate());
 }
-
-function renderFlashContent(){
-  const snapshot = getFlashStateSnapshot();
-  if (typeof processChart !== 'undefined' && processChart && typeof processChart.destroy === 'function') {
-    processChart.destroy();
-    processChart = null;
-  }
-  ['t0','t1','t2','t3','t4','t5','t6','t7'].forEach((key, idx) => {
-    const target = $(`flash-tab-${idx}`);
-    if (target) target.innerHTML = window.PHAFlashGuide?.template?.(LANG,key) ?? FLASH_TAB_HTML[LANG][key];
-  });
-  restoreFlashInput('flash-p-avg', snapshot.calc.pAvg);
-  restoreFlashInput('flash-a-proj', snapshot.calc.aProj);
-  restoreFlashInput('flash-f-clamp', snapshot.calc.fClamp);
-  restoreFlashInput('flash-a-proj-2', snapshot.calc.aProj2);
-  restoreFlashInput('flash-safety-factor', snapshot.calc.safetyFactor);
-  restoreFlashInput('flash-flow-rate', snapshot.calc.flowRate);
-  restoreFlashInput('flash-runner-radius', snapshot.calc.runnerRadius);
-  restoreFlashInput('flash-p-inj-peak', snapshot.calc.pInjPeak);
-  restoreFlashInput('flash-pack-r1', snapshot.calc.packR1);restoreFlashInput('flash-pack-r2', snapshot.calc.packR2);
-  restoreFlashInput('filterKeyword', snapshot.filters.keyword);
-  restoreFlashInput('filterDateFrom', snapshot.filters.from);
-  restoreFlashInput('filterDateTo', snapshot.filters.to);
-  restoreFlashInput('partWeight', snapshot.weights.part);
-  restoreFlashInput('runnerWeight', snapshot.weights.runner);
-  restoreFlashInput('cavityCount', snapshot.weights.cavity || '36');
-  restoreFlashInput('materialDensity', snapshot.weights.density || '');
-  if (typeof applyProcessChartToggleCopy === 'function') applyProcessChartToggleCopy();
+function renderProcessLogPage(){
+  const eventDraft = window.snapshotBatchEventDraft();
+  processChart?.destroy();
+  processChart = null;
+  redrawKeepingInputs($('log'), processLogPageHtml(inLanguage));
+  applyProcessChartToggleCopy();
   renderBatchContextBanner();
-  if (typeof window.bindBatchSessionControls === 'function') window.bindBatchSessionControls();
-  if (typeof loadProcessLog === 'function') loadProcessLog();
-  if ((snapshot.filters.keyword || snapshot.filters.from || snapshot.filters.to) && typeof filterProcessLog === 'function') filterProcessLog();
-  else if (typeof renderProcessLog === 'function') renderProcessLog();
-  if (typeof window.bindBatchEventControls === 'function') window.bindBatchEventControls();
-  if (typeof window.renderBatchEventPanel === 'function') window.renderBatchEventPanel();
-  window.restoreBatchEventDraft?.(snapshot.eventDraft);
-  if (typeof calculateShotWeight === 'function' && (snapshot.weights.part || snapshot.weights.runner)) calculateShotWeight();
-  if (typeof currentChartType !== 'undefined') currentChartType = snapshot.chartType;
-  if (typeof initChart === 'function') initChart();
-  if (typeof showChart === 'function') showChart(snapshot.chartType);
-  if (snapshot.results.clamp === 'block' && typeof calculateFlashClampTonnage === 'function') calculateFlashClampTonnage();
-  if (snapshot.results.pressure === 'block' && typeof calculateFlashPressureLimit === 'function') calculateFlashPressureLimit();
-  if (snapshot.results.shear === 'block' && typeof calculateFlashShearRate === 'function') calculateFlashShearRate();
-  if (snapshot.results.packing === 'block' && typeof calculateFlashPackingPressure === 'function') calculateFlashPackingPressure();
-  if (typeof generateFlashRecommendations === 'function' && typeof processLogData !== 'undefined') generateFlashRecommendations();
-  window.PHAFlashGuide?.mount?.(LANG);
-  showFlashTab(snapshot.activeTab);
+  window.bindBatchSessionControls();
+  loadProcessLog();
+  renderProcessLog();
+  window.bindBatchEventControls();
+  window.renderBatchEventPanel();
+  window.restoreBatchEventDraft(eventDraft);
+  initChart();
+  showChart(currentChartType);
+  generateFlashRecommendations();
+}
+function renderWorkPages(){
+  renderProcessLogPage();
+  renderMoldCalculators();
+  PHAFlashGuide.mount(LANG);
 }
 
 /* ========= Tabs & events ========= */
@@ -1986,44 +1758,7 @@ function renderAnaChart(hist,paramKey){
 }
 function resetForm(){if(!confirm(I18N[LANG].resetQ)) return; $('notes').value=''; rebuildForm();}
 
-/* ========= Flash Control Functions ========= */
-function showFlashTab(index) {
-  const tabs = document.querySelectorAll('#flash .flash-tab');
-  const contents = document.querySelectorAll('#flash .flash-content');
-  if (!Number.isInteger(index) || index < 0 || index >= tabs.length) return;
-  tabs.forEach((tab, i) => {
-    tab.setAttribute('aria-selected',String(i===index));
-    tab.tabIndex=i===index?0:-1;
-    if (i === index) {
-      tab.classList.add('active');
-    } else {
-      tab.classList.remove('active');
-    }
-  });
-  contents.forEach((content, i) => {
-    content.hidden=i!==index;
-    if (i === index) {
-      content.classList.add('active');
-    } else {
-      content.classList.remove('active');
-    }
-  });
-  window.PHAInjectionMotion?.syncSurface();
-  window.PHAEquipmentMotion?.syncSurface();
-  window.PHAFlashGuide?.syncSurface?.();
-}
-
-document.querySelector('#flash .flash-tabs').addEventListener('keydown',event=>{
-  const current=event.target.closest('.flash-tab');if(!current)return;
-  const tabs=[...document.querySelectorAll('#flash .flash-tab')];let index=tabs.indexOf(current);
-  if(event.key==='ArrowRight')index=(index+1)%tabs.length;
-  else if(event.key==='ArrowLeft')index=(index+tabs.length-1)%tabs.length;
-  else if(event.key==='Home')index=0;
-  else if(event.key==='End')index=tabs.length-1;
-  else return;
-  event.preventDefault();showFlashTab(index);tabs[index].focus();
-});
-
+/* ========= Mold calculators ========= */
 function calculateFlashClampTonnage() {
   $('flash-clamp-result').style.display='none';
   const r=PHAEvidence.clamp(Number($('flash-p-avg').value),Number($('flash-a-proj').value));
@@ -2198,7 +1933,8 @@ function clearFlashInputs(type) {
     try{
       const incoming = _phaDecodeHandoffFromUrl();
       if(incoming){
-        applyPhaHandoffComposition(incoming);
+        linkComposition(incoming);
+        switchTab('log');   // show the batch it has just been linked to
         _phaCleanHandoffFromUrl();
       }
     }catch(_){ /* never block app init on a bad URL */ }
@@ -2373,6 +2109,11 @@ function renderBatchContextBanner() {
   const operator = session && typeof session.operator === 'string' ? session.operator.trim() : '';
   const batchIdInput = document.getElementById('batchIdInput');
   if (batchIdInput && batchIdInput.value !== batchId) batchIdInput.value = batchId;
+  const operatorInput = document.getElementById('batchOperatorInput');
+  if (operatorInput) {
+    operatorInput.value = operator;
+    operatorInput.disabled = !!session && ['running', 'finalized', 'cancelled'].includes(session.status);
+  }
 
   const startBtn = document.getElementById('startBatchSessionBtn');
   if (startBtn) {
@@ -2432,6 +2173,7 @@ function loadBatchContext() {
 function updateBatchContext(patch) {
   const base = ensureCurrentBatchSession();
   const next = { ...base };
+  if (typeof patch?.operator === 'string') next.operator = patch.operator || undefined;
   if (patch && Object.prototype.hasOwnProperty.call(patch, 'batch_id')) {
     const batchId = String(patch.batch_id || '').trim();
     if ((base.status === 'running' || base.status === 'finalized') && !batchId) {
@@ -2459,6 +2201,8 @@ function clearBatchContext() {
   if (input) input.value = '';
   const file = document.getElementById('compositionFile');
   if (file) file.value = '';
+  const message = document.getElementById('batchSessionMessage');
+  if (message) message.textContent = '';
   renderBatchContextBanner();
 }
 
@@ -2506,49 +2250,28 @@ function _phaCleanHandoffFromUrl(){
     history.replaceState({}, '', u.toString());
   }catch(_){}
 }
-/* Apply an incoming 4HB composition to the batch-context banner.
-   Reuses the same state shape that loadCompositionFromFile() produces
-   so log entries added after the handoff pick up the same composition
-   fields (composition_id, composition_code, composition) as a file
-   import would. Strips the URL param and tab-activates the Process
-   Log flash sub-tab so the operator actually sees the banner light up
-   without having to click around. DATA SAFETY: never touches existing
-   processLog entries, only writes the batchContext key. */
-function applyPhaHandoffComposition(json){
-  try{
-    if (!json || json.$schema !== 'tars-composition-v1') return false;
-    const base = ensureCurrentBatchSession();
-    const next = {
-      ...base,
-      planned_composition: json,
-    };
-    const incomingBatchId = getCompositionBatchId(json);
-    if (incomingBatchId) {
-      const activateAt = new Date().toISOString();
-      const sameRunningBatch = base.batch_id === incomingBatchId && base.status === 'running';
-      next.batch_id = incomingBatchId;
-      next.status = 'running';
-      next.ended_at = undefined;
-      if (!sameRunningBatch) {
-        next.created_at = activateAt;
-        next.started_at = activateAt;
-      }
+/* Link a 4HB composition to the current batch, whether it came in the
+   address or from a file, so that log rows added afterwards carry it.
+   A composition that names its batch starts that batch. Only the batch
+   session is written; stored log rows are never touched. */
+function linkComposition(json){
+  const base = ensureCurrentBatchSession();
+  const next = { ...base, planned_composition: json };
+  const incomingBatchId = getCompositionBatchId(json);
+  if (incomingBatchId) {
+    const activateAt = new Date().toISOString();
+    const sameRunningBatch = base.batch_id === incomingBatchId && base.status === 'running';
+    next.batch_id = incomingBatchId;
+    next.status = 'running';
+    next.ended_at = undefined;
+    if (!sameRunningBatch) {
+      next.created_at = activateAt;
+      next.started_at = activateAt;
     }
-    setCurrentBatchSession(next);
-    phaSaveBatchSession(next);
-    renderBatchContextBanner();
-    /* Jump the user to the Process Log sub-tab so the newly-loaded
-       banner is visible. We only navigate if they aren't already
-       somewhere within the flash tab group. */
-    try{
-      switchTab('flash');
-      showFlashTab(6);
-    }catch(_){}
-    return true;
-  }catch(e){
-    console.warn('[PHA handoff] apply failed:', e);
-    return false;
   }
+  setCurrentBatchSession(next);
+  phaSaveBatchSession(next);
+  renderBatchContextBanner();
 }
 
 function loadCompositionFromFile(file) {
@@ -2566,26 +2289,7 @@ function loadCompositionFromFile(file) {
           : 'Invalid composition JSON.\n\nExpected $schema = "tars-composition-v1" (generated by the 4HB Properties app Export ↓ button).');
         return;
       }
-      const base = ensureCurrentBatchSession();
-      const next = {
-        ...base,
-        planned_composition: json,
-      };
-      const incomingBatchId = getCompositionBatchId(json);
-      if (incomingBatchId) {
-        const activateAt = new Date().toISOString();
-        const sameRunningBatch = base.batch_id === incomingBatchId && base.status === 'running';
-        next.batch_id = incomingBatchId;
-        next.status = 'running';
-        next.ended_at = undefined;
-        if (!sameRunningBatch) {
-          next.created_at = activateAt;
-          next.started_at = activateAt;
-        }
-      }
-      setCurrentBatchSession(next);
-      phaSaveBatchSession(next);
-      renderBatchContextBanner();
+      linkComposition(json);
     } catch (err) {
       console.error('[batch] composition load failed:', err);
       alert((LANG === 'ko' ? '조성 JSON 파싱 실패: ' : 'Composition JSON parse failed: ') + (err && err.message ? err.message : 'unknown'));
@@ -3415,8 +3119,8 @@ function closeLightbox(){
 
 // Initialize on load
 window.addEventListener('load', () => {
-  flashContentReady = true;
-  renderFlashContent();
+  workPagesReady = true;
+  renderWorkPages();
   loadTemplatesFromStorage();
   initPhotoStorage();
 });
@@ -3474,10 +3178,12 @@ window.addEventListener('load', () => {
     ts:['tsContainer'],
     hist:['histBody'],
     ana:['anaText','anaCard'],
-    calc:['kpi_res_out','cool_out','bf_out'],
+    calc:['kpi_res_out','cool_out','bf_out','flash-clamp-result','flash-pressure-result','flash-shear-result','flash-packing-result','shotWeightResult'],
+    log:['batchContextSummary','batchEventRecentList','processLogTable','recommendationContent'],
+    sources:['sources'],
     props:['mat_tbody'],
     photos:['photoGrid'],
-    flash:['flash-clamp-result','flash-pressure-result','flash-shear-result','flash-packing-result'],
+    flash:['fg-results'],
     compounding:['compGuideContainer'],
     straw:['strawGuideContainer']
   };
@@ -3486,10 +3192,12 @@ window.addEventListener('load', () => {
     ts:{ purpose:'증상별 원인, 진단, 빠른 조치, 근본 해결을 조회한다.', outputSchema:{envelope:'sectioned',sections:['증상','원인','조치']}, reading:'window.tsData 또는 렌더된 troubleshooting 카드에서 근거를 가져온다.' },
     hist:{ purpose:'localStorage pha_hist 공정 기록을 요약하고 최근 경향을 확인한다.', outputSchema:{envelope:'sectioned',sections:['최근이력','패턴','조치']}, reading:'최근 200건 렌더와 원본 history를 함께 본다.' },
     ana:{ purpose:'저장 이력의 최근 업데이트와 선택 파라미터 추세를 설명한다.', outputSchema:{envelope:'sectioned',sections:['데이터상태','트렌드','주의']}, reading:'anaText와 chart 대상 파라미터를 확인한다.' },
-    calc:{ purpose:'체류시간, 냉각시간, 블로운필름 두께/DDR 계산을 수행한다.', outputSchema:{envelope:'sectioned',sections:['계산값','입력','해석']}, reading:'계산은 tool 결과를 기준으로 답한다.' },
+    log:{ purpose:'현재 배치, 배치 이벤트, 공정 조건 로그(processLog)와 최근 추이를 읽는다.', outputSchema:{envelope:'sectioned',sections:['배치','최근로그','확인할점']}, reading:'batchContextSummary, batchEventRecentList, processLogTable의 기록값을 읽는다. 기록값만으로 원인을 판정하지 않는다.' },
+    calc:{ purpose:'체류시간, 냉각시간, 블로운필름 두께/DDR, 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 입력한 보압비 환산, 샷 중량을 계산한다.', outputSchema:{envelope:'sectioned',sections:['계산값','입력','해석']}, reading:'계산은 tool 결과를 기준으로 답한다.' },
     props:{ purpose:'S1000P/A1000P/CA1180P/CB0104A 등 material DB의 물성을 조회한다.', outputSchema:{envelope:'property',properties:['density_g_cm3','MFR_g_10min_190_2_16','Tm_C','tensile_MPa','elongation_%','HDT_C']}, reading:'get_material_info 또는 get_material_db를 사용한다.' },
     photos:{ purpose:'현장 사진 목록/메타를 읽어 기록 맥락을 보강한다.', outputSchema:{envelope:'sectioned',sections:['사진','관찰','다음조치']}, reading:'photoGrid의 렌더 텍스트와 이미지 개수를 확인한다.' },
-    flash:{ purpose:'플래시 점검을 위한 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 사용자가 입력한 보압비 환산값을 계산한다.', outputSchema:{envelope:'sectioned',sections:['계산값','권장','조치']}, reading:'flash 계산 tool 결과와 렌더된 recommendation을 함께 사용한다.' },
+    flash:{ purpose:'플래시가 생긴 위치와 시점으로 먼저 확인할 원인, 조건부 조치, 재확인 순서를 좁힌다. 관련 계산은 calc 탭에 있다.', outputSchema:{envelope:'sectioned',sections:['관찰','확인순서','조치']}, reading:'fg-results의 조건부 점검 순서를 읽는다. 확정 진단이 아니다.' },
+    sources:{ purpose:'계산·점검 안내의 근거 문서, 용어, 적용 범위를 조회한다.', outputSchema:{envelope:'sectioned',sections:['근거','적용범위']}, reading:'렌더된 문서 목록과 적용 범위를 함께 읽는다.' },
     compounding:{ purpose:'grade별 H/S/F 분류, 배합 가이드, 경고를 설명한다.', outputSchema:{envelope:'sectioned',sections:['분류','가이드','주의']}, reading:'PHA_DATA_BRIDGE.classifyForCompounding을 우선 사용한다.' },
     straw:{ purpose:'스트로 압출/성형 guide 컨텍스트를 읽고 공정 조치를 제안한다.', outputSchema:{envelope:'sectioned',sections:['조건','가이드','주의']}, reading:'strawGuideContainer 렌더 내용을 사용한다.' }
   };
@@ -4118,7 +3826,7 @@ window.addEventListener('load', () => {
   function myaiToolSchemas(){
     const base = [
       { type:'function', function:{ name:'get_current_tab_context', description:'Read the PHA app tab the user was last working in: inputs, rendered results, warnings, and tab purpose.', parameters:{ type:'object', properties:{ max_inputs:{type:'number'}, max_results:{type:'number'}, max_result_chars:{type:'number'} } } } },
-      { type:'function', function:{ name:'get_tab_context', description:'Read a specific PHA app tab by key or alias. Supported tabs: proc, ts, hist, ana, calc, props, photos, flash, compounding, straw.', parameters:{ type:'object', properties:{ tab:{type:'string'}, switch_tab:{type:'boolean'}, max_inputs:{type:'number'}, max_results:{type:'number'}, max_result_chars:{type:'number'} }, required:['tab'] } } },
+      { type:'function', function:{ name:'get_tab_context', description:'Read a specific PHA app tab by key or alias. Supported tabs: ' + PHANavigation.tabs.join(', ') + '.', parameters:{ type:'object', properties:{ tab:{type:'string'}, switch_tab:{type:'boolean'}, max_inputs:{type:'number'}, max_results:{type:'number'}, max_result_chars:{type:'number'} }, required:['tab'] } } },
       { type:'function', function:{ name:'set_tab_inputs', description:'Set visible inputs/selects/textareas on a tab by id or label, only when app control is enabled.', parameters:{ type:'object', properties:{ tab:{type:'string'}, values:{type:'object'} }, required:['tab','values'] } } },
       { type:'function', function:{ name:'calc_residence', description:'Calculate residence time from hold-up volume/mass, melt density, and throughput.', parameters:{ type:'object', properties:{ density_kg_m3:{type:'number'}, holdup_l:{type:'number'}, holdup_cc:{type:'number'}, holdup_kg:{type:'number'}, rate_kg_h:{type:'number'}, rate_g_s:{type:'number'} } } } },
       { type:'function', function:{ name:'calc_cooling', description:'Estimate slab centreline cooling from full thickness and initial polymer temperature, not material melting point; first-term approximation only.', parameters:{ type:'object', properties:{ thickness_mm:{type:'number'}, alpha_mm2_s:{type:'number'}, initial_polymer_temp_c:{type:'number'}, melt_temp_c:{type:'number',description:'Legacy alias for initial_polymer_temp_c'}, mold_temp_c:{type:'number'}, eject_temp_c:{type:'number'} } } } },
@@ -4446,7 +4154,7 @@ window.addEventListener('load', () => {
     const tab = myaiDefaultContextTab();
     const k = MYAI_TAB_KNOWLEDGE[tab];
     if(!k) return '';
-    return 'Active PHA app tab knowledge:\n' + JSON.stringify({ tab, label:k.label, purpose:k.purpose, outputSchema:k.outputSchema, reading:k.reading }, null, 2);
+    return 'Active PHA app tab knowledge:\n' + JSON.stringify({ tab, label:PHANavigation.label(tab), purpose:k.purpose, outputSchema:k.outputSchema, reading:k.reading }, null, 2);
   }
   function myaiOutputContract(){
     return [
@@ -4713,42 +4421,42 @@ window.addEventListener('load', () => {
 <!-- See custom.js for implementation -->
 
   <!-- Phase 4a shared batch-session contract -->
-<script src="anomaly-codes.js?v=43"></script>
-<script src="tars-batch-schema.js?v=43"></script>
-<script src="glossary.js?v=43"></script>
+<script src="anomaly-codes.js?v=44"></script>
+<script src="tars-batch-schema.js?v=44"></script>
+<script src="glossary.js?v=44"></script>
   <!-- Load external script containing material/troubleshooting/photo logic -->
-  <script src="troubleshooting-data.js?v=43"></script>
-  <script src="troubleshooting-visuals-data.js?v=43"></script>
-  <script src="vent-guide-data.js?v=43"></script>
-  <script src="vent-guide.js?v=43"></script>
-  <script src="flash-guide-data.js?v=43"></script>
-  <script src="flash-guide.js?v=43"></script>
-  <script src="troubleshooting-visuals.js?v=43"></script>
-  <script src="custom.js?v=43"></script>
-  <script src="troubleshooting-tree.js?v=43"></script>
-  <script src="grade-compare.js?v=43"></script>
+  <script src="troubleshooting-data.js?v=44"></script>
+  <script src="troubleshooting-visuals-data.js?v=44"></script>
+  <script src="vent-guide-data.js?v=44"></script>
+  <script src="vent-guide.js?v=44"></script>
+  <script src="flash-guide-data.js?v=44"></script>
+  <script src="flash-guide.js?v=44"></script>
+  <script src="troubleshooting-visuals.js?v=44"></script>
+  <script src="custom.js?v=44"></script>
+  <script src="troubleshooting-tree.js?v=44"></script>
+  <script src="grade-compare.js?v=44"></script>
   <!-- Compounding & Straw guide modules -->
-  <script src="compounding-guide.js?v=43"></script>
-  <script src="straw-guide.js?v=43"></script>
-  <script src="pha-integration.js?v=43"></script>
-  <script src="equipment-kinematics.js?v=43"></script>
-  <script src="equipment-study.js?v=43"></script>
-  <script src="equipment-models.js?v=43"></script>
-<script src="machine-surfaces.js?v=43"></script>
-<script src="machine-viewer.js?v=43"></script>
-<script src="equipment-trouble-data.js?v=43"></script>
-<script src="equipment-trouble-fx.js?v=43"></script>
-<script src="equipment-trouble.js?v=43"></script>
-<script src="equipment-motion.js?v=43"></script>
-<script src="injection-motion.js?v=43"></script>
-  <script src="process-atlas.js?v=43"></script>
-  <script src="hmi-panel.js?v=43"></script>
-  <script src="crystallization-data.js?v=43"></script>
-  <script src="crystallization-engine.js?v=43"></script>
-  <script src="crystallization-process.js?v=43"></script>
-  <script src="crystallization-doe.js?v=43"></script>
-  <script src="crystallization-panel.js?v=43"></script>
-  <script src="workspace.js?v=43"></script>
+  <script src="compounding-guide.js?v=44"></script>
+  <script src="straw-guide.js?v=44"></script>
+  <script src="pha-integration.js?v=44"></script>
+  <script src="equipment-kinematics.js?v=44"></script>
+  <script src="equipment-study.js?v=44"></script>
+  <script src="equipment-models.js?v=44"></script>
+<script src="machine-surfaces.js?v=44"></script>
+<script src="machine-viewer.js?v=44"></script>
+<script src="equipment-trouble-data.js?v=44"></script>
+<script src="equipment-trouble-fx.js?v=44"></script>
+<script src="equipment-trouble.js?v=44"></script>
+<script src="equipment-motion.js?v=44"></script>
+<script src="injection-motion.js?v=44"></script>
+  <script src="process-atlas.js?v=44"></script>
+  <script src="hmi-panel.js?v=44"></script>
+  <script src="crystallization-data.js?v=44"></script>
+  <script src="crystallization-engine.js?v=44"></script>
+  <script src="crystallization-process.js?v=44"></script>
+  <script src="crystallization-doe.js?v=44"></script>
+  <script src="crystallization-panel.js?v=44"></script>
+  <script src="workspace.js?v=44"></script>
   <script>
     // Initialize guide tabs and integration after all scripts loaded
     window.addEventListener('load', function(){

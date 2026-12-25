@@ -4,7 +4,7 @@
   'use strict';
   const viewer=()=>window.PHAMachineViewer;
   // Shares the service worker's precached asset version (sw.js ASSET_V).
-  const VERSION='?v=43',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
+  const VERSION='?v=44',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
   // Timing, strokes, part path and views come from the GLB (MachineControls.pha_machine).
   let STARTS=[0,4,6,10],DURATION=14,meta=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -134,7 +134,6 @@
     const status=host.querySelector('.motion-phase');
     const step=stepAt(state.time);
     if(status)status.textContent=state.mode==='manual'?t('직접 조작 · 금형 개방 ','Manual · Mold opening ')+manual.mold.toFixed(1)+'% · '+t('충전 ','Fill ')+manual.fill.toFixed(1)+'%':String(phase+1).padStart(2,'0')+' · '+names[phase][locale==='en'?1:0]+(step?' — '+step:'');
-    host.querySelectorAll('[data-motion-stage]').forEach(button=>button.setAttribute('aria-pressed',String(state.mode==='cycle'&&Number(button.dataset.motionStage)===phase)));
     const isManual=state.mode==='manual';
     const toggle=host.querySelector('[data-motion="manual"]');
     if(toggle){toggle.setAttribute('aria-pressed',String(isManual));toggle.textContent=isManual?t('자동 공정으로 돌아가기','Return to cycle'):t('직접 조작','Manual controls');}
@@ -296,8 +295,7 @@
       <div class="motion-heat" hidden><div class="heat-head"><strong>${t('배럴·노즐·금형 온도 (입력한 설정값)','Barrel, nozzle and mould temperatures (entered set points)')}</strong><label>${t('배럴 1 위치','Barrel 1 is at')} <select data-heat="order" aria-label="${t('배럴 1 위치','Barrel 1 position')}"><option value="hopper">${t('호퍼 쪽','Hopper end')}</option><option value="nozzle">${t('노즐 쪽','Nozzle end')}</option></select></label></div><ol class="heat-zones"></ol><div class="heat-scale"></div><p class="heat-note">${t('공정 조건에 입력한 설정값을 존별 색으로 표시합니다. 배럴 설정값이며 실제 용융온도나 실측값이 아닙니다. 참고 범위는 선택한 그레이드의 근거 또는 사용자 수정 범위이고, 굵은 테두리는 범위 밖, 빗금은 미입력입니다. 배럴 1이 어느 쪽인지는 장비마다 다르므로 현장 표기에 맞춰 선택하세요.','Colours show the set points entered under process conditions. They are barrel set points, not melt or measured temperatures. Reference bands come from the selected grade source or your edits; a heavy outline marks values outside the band and hatching marks missing values. Machines number barrel zones from different ends, so match your site convention.')}</p></div>
       <div class="motion-manual" hidden><p class="motion-manual-intro">${t('계량 완료 상태입니다. 후퇴량을 100→0%로 줄여 스크류를 전진시키고, 금형을 연 뒤 취출하세요.','The shot is metered. Move the screw forward (retraction 100→0%) to fill, then open the mold and eject.')}</p><div class="motion-axes">${[
         ['screw','스크류 후퇴량','Screw retraction',100,.1],['rotation','스크류 회전각','Screw rotation',720,1],['mold','금형 개방량','Mold opening',100,.1],['ejector','이젝터 전진량','Ejector advance',100,.1]
-      ].map(([key,ko,en,max,step])=>'<label class="motion-axis"><span>'+t(ko,en)+'<output data-axis-value="'+key+'"></output></span><input type="range" data-axis="'+key+'" min="0" max="'+max+'" step="'+step+'" aria-label="'+t(ko,en)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-motion="shot" disabled>${t('새 샷 준비','Prepare new shot')}</button><small>${t('%는 모형의 이동 비율입니다. 실제 장비 설정값이 아닙니다.','% is model travel, not a real machine setting.')}</small></div></div>
-      ${options.stages?'<div class="motion-stages">'+names.map((name,i)=>'<button type="button" data-motion-stage="'+i+'" aria-pressed="false">'+String(i+1).padStart(2,'0')+' · '+name[locale==='en'?1:0]+'</button>').join('')+'</div>':''}`;
+      ].map(([key,ko,en,max,step])=>'<label class="motion-axis"><span>'+t(ko,en)+'<output data-axis-value="'+key+'"></output></span><input type="range" data-axis="'+key+'" min="0" max="'+max+'" step="'+step+'" aria-label="'+t(ko,en)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-motion="shot" disabled>${t('새 샷 준비','Prepare new shot')}</button><small>${t('%는 모형의 이동 비율입니다. 실제 장비 설정값이 아닙니다.','% is model travel, not a real machine setting.')}</small></div></div>`;
     host.querySelector('[data-motion="speed"]').value=String(state.speed);
     host.querySelector('[data-motion="focus"]').value=state.focus;
     studyPanel=window.PHAEquipmentStudy?.mount(host,{kind:'injection',locale,start:startStudy,stop:stopStudy,pause:()=>{state.playing=false;cancel();update();}});
@@ -337,7 +335,6 @@
         if(reduced.matches){stepManual(10);manual.flow='';paint();}else schedule();
         update();
       });
-      host.querySelectorAll('[data-motion-stage]').forEach(button=>button.onclick=()=>seekStage(Number(button.dataset.motionStage)));
       unwatch=viewer().watch(host,{onResize:resize,onVisible:visible=>{state.visible=visible;schedule();}});
       resize();update();refreshHeat();
       trouble?.attach({THREE:runtime.THREE,root:runtime.model,meta,display:runtime.setting.display,closedMold:0});
@@ -345,8 +342,6 @@
   }
   document.addEventListener('visibilitychange',schedule);
   function syncSurface(){
-    const flash=document.querySelector('#flash.tabpage.active #flash-tab-3.active #flashInjectionMotion');
-    if(flash){if(host!==flash)mount(flash,{locale:typeof LANG!=='undefined'?LANG:'ko',stages:true});return;}
     const main=document.querySelector('#proc.tabpage.active #injectionMotion');
     if(main&&document.getElementById('process')?.value==='injection'){
       if(host!==main)window.renderProcessAtlas?.();

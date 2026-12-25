@@ -305,9 +305,7 @@ function renderPhotos() {
 function batchSessionText(key) {
   const dict = (typeof LANG !== 'undefined' && LANG === 'ko')
     ? {
-        operatorPrompt: '작업자 이니셜을 입력하세요:',
-        batchPrompt: '배치 ID를 입력하세요 (예: 20260419-A):',
-        batchRequired: '배치 ID가 있어야 배치를 시작할 수 있습니다.',
+        batchRequired: '배치 ID를 입력한 뒤 배치를 시작하세요.',
         startError: '배치를 시작할 수 없습니다: ',
         endConfirm: '이 배치 세션을 종료하시겠습니까? 종료 후에도 기록은 유지됩니다.',
         endError: '배치를 종료할 수 없습니다: ',
@@ -315,9 +313,7 @@ function batchSessionText(key) {
         ended: '배치 종료: ',
       }
     : {
-        operatorPrompt: 'Operator initials:',
-        batchPrompt: 'Batch ID (e.g. 20260419-A):',
-        batchRequired: 'A batch ID is required before the session can start.',
+        batchRequired: 'Enter a batch ID, then start the batch.',
         startError: 'Cannot start batch: ',
         endConfirm: 'End this batch session? The records will remain available afterward.',
         endError: 'Cannot end batch: ',
@@ -504,7 +500,7 @@ function updateBatchEventComposerVisibility() {
 function snapshotBatchEventDraft() {
   if (!document.getElementById('eventCommonNote')) return null;
   const values = {};
-  document.querySelectorAll('#flash .batch-event-field input:not([type="file"]), #flash .batch-event-field select, #flash .batch-event-field textarea')
+  document.querySelectorAll('#log .batch-event-field input:not([type="file"]), #log .batch-event-field select, #log .batch-event-field textarea')
     .forEach(el => { if (el.id) values[el.id] = el.value; });
   return {
     batchId: batchEventSession()?.batch_id || '',
@@ -522,7 +518,7 @@ function restoreBatchEventDraft(draft) {
   currentBatchEventPhotoRef = draft.photoRef || '';
   Object.entries(draft.values || {}).forEach(([id, value]) => {
     const el = document.getElementById(id);
-    if (el?.matches('#flash .batch-event-field input:not([type="file"]), #flash .batch-event-field select, #flash .batch-event-field textarea')) el.value = value;
+    if (el?.matches('#log .batch-event-field input:not([type="file"]), #log .batch-event-field select, #log .batch-event-field textarea')) el.value = value;
   });
   const severity = document.getElementById('eventAnomalySeverity');
   if (severity) {
@@ -642,8 +638,14 @@ function renderBatchEventRecentList(session) {
 
 function renderBatchEventPanel() {
   const notice = document.getElementById('batchEventNotice');
+  const sheet = document.getElementById('batchEventSheet');
   const session = batchEventSession();
   const canWrite = batchEventCanWrite(session);
+  // Opens when a batch starts and closes when it ends; in between it stays as the person leaves it.
+  if (sheet && sheet.dataset.writable !== String(canWrite)) {
+    sheet.dataset.writable = String(canWrite);
+    sheet.open = canWrite;
+  }
   populateAnomalySelect('eventAnomalyCode', true);
   populateAnomalySelect('eventScrapReason', true);
   if (notice) {
@@ -875,46 +877,44 @@ function bindBatchSessionControls() {
   }
 }
 
+// Results of starting or ending a batch are shown beside its buttons, not in a popup.
+function showBatchSessionMessage(text, isError = false) {
+  const outlet = document.getElementById('batchSessionMessage');
+  outlet.textContent = text;
+  outlet.classList.toggle('is-error', isError);
+}
+
 function startBatchSession() {
-  const existing = typeof window.getCurrentBatchSession === 'function' ? window.getCurrentBatchSession() : null;
-  const base = (existing && typeof existing === 'object') ? existing : (typeof window.ensureCurrentBatchSession === 'function' ? window.ensureCurrentBatchSession() : null);
-  if (!base) return;
-
-  const operatorReply = prompt(batchSessionText('operatorPrompt'), base.operator || '');
-  if (operatorReply === null) return;
-
-  let batchId = String(base.batch_id || '').trim();
+  const base = window.getCurrentBatchSession() || window.ensureCurrentBatchSession();
+  const idField = document.getElementById('batchIdInput');
+  const batchId = idField.value.trim();
   if (!batchId) {
-    const batchReply = prompt(batchSessionText('batchPrompt'), '');
-    if (batchReply === null) return;
-    batchId = String(batchReply || '').trim();
-  }
-  if (!batchId) {
-    alert(batchSessionText('batchRequired'));
+    showBatchSessionMessage(batchSessionText('batchRequired'), true);
+    idField.focus();
     return;
   }
 
   const updated = {
     ...base,
     batch_id: batchId,
-    operator: String(operatorReply || '').trim() || undefined,
+    operator: document.getElementById('batchOperatorInput').value.trim() || undefined,
     started_at: new Date().toISOString(),
     status: 'running',
   };
-  const error = typeof window.getPhaBatchSessionError === 'function' ? window.getPhaBatchSessionError(updated) : null;
-  if (error) {
-    alert(batchSessionText('startError') + error);
-    return;
-  }
+  if (storeBatchSession(updated, 'startError')) showBatchSessionMessage(batchSessionText('started') + updated.batch_id);
+}
 
-  if (typeof window.setCurrentBatchSession === 'function') window.setCurrentBatchSession(updated);
-  const saved = typeof window.phaSaveBatchSession === 'function' ? window.phaSaveBatchSession(updated) : true;
-  if (!saved) {
-    alert(batchSessionText('startError') + (typeof window.getPhaBatchSessionError === 'function' ? window.getPhaBatchSessionError(updated) : 'save failed'));
-    return;
+function storeBatchSession(session, errorKey) {
+  const error = window.getPhaBatchSessionError(session);
+  if (!error) {
+    window.setCurrentBatchSession(session);
+    if (window.phaSaveBatchSession(session)) {
+      window.renderBatchContextBanner();
+      return true;
+    }
   }
-  if (typeof window.renderBatchContextBanner === 'function') window.renderBatchContextBanner();
-  alert(batchSessionText('started') + updated.batch_id);
+  showBatchSessionMessage(batchSessionText(errorKey) + (error || 'save failed'), true);
+  return false;
 }
 
 function endBatchSession() {
@@ -922,25 +922,8 @@ function endBatchSession() {
   if (!session || session.status !== 'running') return;
   if (!confirm(batchSessionText('endConfirm'))) return;
 
-  const updated = {
-    ...session,
-    ended_at: new Date().toISOString(),
-    status: 'finalized',
-  };
-  const error = typeof window.getPhaBatchSessionError === 'function' ? window.getPhaBatchSessionError(updated) : null;
-  if (error) {
-    alert(batchSessionText('endError') + error);
-    return;
-  }
-
-  if (typeof window.setCurrentBatchSession === 'function') window.setCurrentBatchSession(updated);
-  const saved = typeof window.phaSaveBatchSession === 'function' ? window.phaSaveBatchSession(updated) : true;
-  if (!saved) {
-    alert(batchSessionText('endError') + (typeof window.getPhaBatchSessionError === 'function' ? window.getPhaBatchSessionError(updated) : 'save failed'));
-    return;
-  }
-  if (typeof window.renderBatchContextBanner === 'function') window.renderBatchContextBanner();
-  alert(batchSessionText('ended') + updated.batch_id);
+  const updated = { ...session, ended_at: new Date().toISOString(), status: 'finalized' };
+  if (storeBatchSession(updated, 'endError')) showBatchSessionMessage(batchSessionText('ended') + updated.batch_id);
 }
 
 window.bindBatchSessionControls = bindBatchSessionControls;
@@ -966,8 +949,4 @@ window.restoreBatchEventDraft = restoreBatchEventDraft;
   loadMaterialCards();
   // Populate troubleshooting data and update display
   loadTroubleshootingKB();
-  // Batch-session controls are rendered from the Flash tab template.
-  bindBatchSessionControls();
-  bindBatchEventControls();
-  renderBatchEventPanel();
 })();

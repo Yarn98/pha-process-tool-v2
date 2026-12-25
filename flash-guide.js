@@ -1,7 +1,7 @@
 /* Source-linked flash guidance. Choices explain observations; no machine setpoints are predicted. */
 (function (global) {
   'use strict';
-  const V = '?v=43', ASSET = './assets/flash-control/';
+  const V = '?v=44', ASSET = './assets/flash-control/';
   const state = { location: 'unknown', timing: 'unknown', thermal: 'none', progress: .82, opening: .55, onset: 'fill', normal: false, modelOpen: false };
   const trial = { checks: new Set(), baseline: '', change: '', observed: '' };
   let lang = 'ko', viewer = null, loading = false, failed = false, generation = 0, playing = false, raf = 0, lastTime = 0;
@@ -42,7 +42,8 @@
       return route ? `<article class="fg-route" data-route="${id}"><h4><span>${index + 1}</span> ${esc(text(route.title))}</h4>${routeBody(route)}</article>` : '';
     }).join('');
   }
-  const jump = (index, title) => `<button type="button" data-fg-tab="${index}">${esc(title)} <span aria-hidden="true">↗</span></button>`;
+  // One level only: a section of this page that opens in place.
+  const section = (id, title, body) => `<details class="fg-section" id="${id}"><summary>${esc(title)}</summary>${body}</details>`;
   function choices(name, options, selected) {
     return `<div class="fg-choices">${options.map(([value, title]) => `<button type="button" data-fg-choice="${name}" data-value="${value}" aria-pressed="${selected === value}">${esc(title)}</button>`).join('')}</div>`;
   }
@@ -59,13 +60,16 @@
       </div></div></details>`;
   }
   function overview() {
-    return `<div class="fg-guide"><header class="fg-heading"><p class="fg-eyebrow">FLASH / ${esc(t('관찰부터 해결까지', 'From observation to resolution'))}</p><h3>${esc(t('얇은 수지막, 어디서 시작됐나요?', 'Where did the thin fringe start?'))}</h3><p>${esc(t('플래시(버)는 금형 틈으로 나온 얇은 수지입니다. 위치와 발생 시점을 나누면 먼저 확인할 원인이 좁혀집니다.', 'Flash is a thin layer of resin escaping through a mold gap. Location and onset help narrow the first checks.'))}</p></header>
+    return `<div class="fg-guide"><header class="fg-heading"><h2>${esc(t('플래시 점검', 'Flash checks'))}</h2><h3>${esc(t('얇은 수지막, 어디서 시작됐나요?', 'Where did the thin fringe start?'))}</h3><p>${esc(t('플래시(버)는 금형 틈으로 나온 얇은 수지입니다. 위치와 발생 시점을 나누면 먼저 확인할 원인이 좁혀집니다.', 'Flash is a thin layer of resin escaping through a mold gap. Location and onset help narrow the first checks.'))}</p></header>
       <div class="fg-overview"><figure class="fg-comparison"><button type="button" id="fg-image-open" aria-label="${esc(t('정상·플래시 예시 확대', 'Enlarge clean and flashed examples'))}"><img src="${ASSET}flash-comparison.png${V}" alt="${esc(t('왼쪽 정상 트레이, 오른쪽 금형 맞댐면에 얇은 수지막이 생긴 트레이', 'Clean tray on left; thin parting-line flash on the tray at right'))}"></button><figcaption><span>${esc(t('정상 가장자리', 'Clean edge'))}</span><span>${esc(t('얇게 삐져나온 플래시', 'Thin escaped resin'))}</span></figcaption><p class="fg-caption">${esc(t('이해를 위한 생성 이미지 · 실제 불량 샘플이나 치수 기준이 아닙니다. 클릭하면 확대됩니다.', 'Generated illustration, not a measured sample or dimensional reference. Select to enlarge.'))}</p></figure>
       <div class="fg-observe"><fieldset><legend>01 · ${esc(t('어디에 생겼나요?', 'Where is it?'))}</legend>${choices('location', locations(), state.location)}</fieldset><fieldset><legend>02 · ${esc(t('언제부터 보였나요?', 'When does it appear?'))}</legend>${choices('timing', timings(), state.timing)}</fieldset>
         <label for="fg-thermal">${esc(t('함께 나타난 징후', 'Accompanying observation'))}</label><select id="fg-thermal"><option value="none">${esc(t('모름 / 뚜렷한 변화 없음', 'Unknown / no clear change'))}</option><option value="heat">${esc(t('변색·냄새·점도 저하 의심', 'Discoloration / odor / viscosity loss'))}</option><option value="resistance">${esc(t('미충전·높은 충전 저항', 'Short filling / high flow resistance'))}</option></select><p class="fg-caption">${esc(t('조건을 바꾸기 전에 양품 기준과 실제 압력 기준을 기록하세요.', 'Record the acceptance criteria and actual pressure basis before changing a condition.'))}</p>
       </div></div>
       ${model()}<div class="fg-result-heading"><h3>03 · ${esc(t('지금 확인할 순서', 'Checks for these observations'))}</h3><span>${esc(t('확정 진단이 아닌 조건부 점검', 'Conditional checks, not a confirmed diagnosis'))}</span></div><div id="fg-results" aria-live="polite">${results()}</div>
-      <nav class="fg-next">${jump(1, t('시험 순서 자세히', 'Trial sequence'))}${jump(4, t('체크하고 기록하기', 'Check and record'))}${jump(2, t('형체력·압력 계산', 'Force and pressure tools'))}</nav></div>`;
+      <nav class="fg-next"><button type="button" data-fg-open="fg-sequence">${esc(t('시험 순서 자세히', 'Trial sequence'))}</button><button type="button" data-fg-open="fg-trial">${esc(t('체크하고 기록하기', 'Check and record'))}</button><button type="button" data-fg-calculate>${esc(t('형체력·압력 계산', 'Force and pressure tools'))}</button></nav>
+      ${library()}
+      ${section('fg-sequence', t('시험 순서: 한 번에 하나씩, 원인이 있는 단계부터', 'Trial sequence: one variable at a time, at the relevant stage'), sequence())}
+      ${section('fg-trial', t('시험 체크리스트와 메모', 'Trial checklist and note'), checklist())}</div>`;
   }
   function sequence() {
     const items = [
@@ -74,27 +78,20 @@
       [t('발생 단계만 조정', 'Adjust the relevant stage'), t('충전 중이면 V/P 전환과 말단 압력 피크를, 보압 후이면 보압 전달과 게이트 고화를 점검합니다. 한 번에 한 변수만 바꾸고 비교합니다.', 'During filling, inspect V/P transfer and the end-of-fill pressure peak. After packing, inspect pressure transmission and gate seal. Change one variable at a time.'), 'fill'],
       [t('제품과 공정 재확인', 'Verify product and process'), t('플래시만 줄었다고 완료하지 않습니다. 미충전·싱크·버닝, 중량·치수·조립성, 압력·쿠션 반복성과 열 이력을 함께 확인합니다.', 'Do not stop at less flash. Check short shots, sinks, burns, mass, dimensions, fit, pressure/cushion repeatability and thermal history.'), 'pack']
     ];
-    return `<div class="fg-guide"><header class="fg-heading"><h3>${esc(t('한 번에 하나씩, 원인이 있는 단계부터', 'One variable at a time, at the relevant stage'))}</h3><p>${esc(t('설정값을 일괄 낮추거나 높이지 말고, 관찰 → 확인 → 조정 → 재확인을 연결합니다.', 'Connect the observation to a check, a justified adjustment and a verification.'))}</p></header><ol class="fg-sequence">${items.map(([title, body, id], i) => `<li><span class="fg-number">0${i + 1}</span><div><h4>${esc(title)}</h4><p>${esc(body)}</p>${sourceLinks(data().routes.find(r => r.id === id)?.sources)}</div></li>`).join('')}</ol>
-      <div class="fg-split">${['heat', 'resistance'].map(id => { const r = data().routes.find(r => r.id === id); return `<article class="fg-route"><h4>${esc(text(r.title))}</h4>${routeBody(r)}</article>`; }).join('')}</div><nav class="fg-next">${jump(0, t('내 증상으로 돌아가기', 'Return to my observations'))}${jump(4, t('시험 체크리스트', 'Trial checklist'))}</nav></div>`;
+    return `<p class="fg-caption">${esc(t('설정값을 일괄 낮추거나 높이지 말고, 관찰 → 확인 → 조정 → 재확인을 연결합니다.', 'Connect the observation to a check, a justified adjustment and a verification.'))}</p><ol class="fg-sequence">${items.map(([title, body, id], i) => `<li><span class="fg-number">0${i + 1}</span><div><h4>${esc(title)}</h4><p>${esc(body)}</p>${sourceLinks(data().routes.find(r => r.id === id)?.sources)}</div></li>`).join('')}</ol>`;
   }
   function checklist() {
-    return `<div class="fg-guide"><header class="fg-heading"><h3>${esc(t('바꾸기 전과 바꾼 뒤를 남기세요', 'Record the before and after'))}</h3><p>${esc(t('체크는 확인 메모입니다. 양품·설비 적합성을 자동 판정하지 않습니다.', 'Checks record your review; they do not automatically qualify the product or equipment.'))}</p></header><div class="fg-checklist">${data().checklist.map(item => `<label><input type="checkbox" data-fg-check="${esc(item.id)}" ${trial.checks.has(item.id) ? 'checked' : ''}><span>${esc(text(item.text))}</span></label>`).join('')}</div><div class="fg-trial"><label for="fg-baseline">${esc(t('기준 조건·양품 판정 기준', 'Baseline and acceptance criteria'))}</label><textarea id="fg-baseline" data-fg-note="baseline" rows="3">${esc(trial.baseline)}</textarea><label for="fg-change">${esc(t('이번에 바꿀 한 가지와 이유', 'One change and its reason'))}</label><textarea id="fg-change" data-fg-note="change" rows="3">${esc(trial.change)}</textarea><label for="fg-observed">${esc(t('결과·부작용·복귀 여부', 'Result, side effects and revert decision'))}</label><textarea id="fg-observed" data-fg-note="observed" rows="3">${esc(trial.observed)}</textarea><p class="fg-caption">${esc(t('작성 중 내용은 언어·탭 전환 시 유지됩니다. 새로고침 전에 시험 메모를 파일로 저장하거나 공정 로그에 남기세요.', 'Drafts survive language and tab changes. Before reloading, save the trial note to a file or enter it in the process log.'))}</p><div class="fg-next"><button type="button" id="fg-download">${esc(t('시험 메모 파일 저장', 'Download trial note'))}</button>${jump(6, t('공정 로그 열기', 'Open process log'))}</div></div></div>`;
+    return `<p class="fg-caption">${esc(t('체크는 확인 메모입니다. 양품·설비 적합성을 자동 판정하지 않습니다.', 'Checks record your review; they do not automatically qualify the product or equipment.'))}</p><div class="fg-checklist">${data().checklist.map(item => `<label><input type="checkbox" data-fg-check="${esc(item.id)}" ${trial.checks.has(item.id) ? 'checked' : ''}><span>${esc(text(item.text))}</span></label>`).join('')}</div><div class="fg-trial"><label for="fg-baseline">${esc(t('기준 조건·양품 판정 기준', 'Baseline and acceptance criteria'))}</label><textarea id="fg-baseline" data-fg-note="baseline" rows="3">${esc(trial.baseline)}</textarea><label for="fg-change">${esc(t('이번에 바꿀 한 가지와 이유', 'One change and its reason'))}</label><textarea id="fg-change" data-fg-note="change" rows="3">${esc(trial.change)}</textarea><label for="fg-observed">${esc(t('결과·부작용·복귀 여부', 'Result, side effects and revert decision'))}</label><textarea id="fg-observed" data-fg-note="observed" rows="3">${esc(trial.observed)}</textarea><p class="fg-caption">${esc(t('작성 중 내용은 언어·탭 전환 시 유지됩니다. 새로고침 전에 시험 메모를 파일로 저장하거나 공정 로그에 남기세요.', 'Drafts survive language and tab changes. Before reloading, save the trial note to a file or enter it in the process log.'))}</p><div class="fg-next"><button type="button" id="fg-download">${esc(t('시험 메모 파일 저장', 'Download trial note'))}</button><button type="button" data-fg-log>${esc(t('공정 로그 열기', 'Open process log'))}</button></div></div></div>`;
   }
   function library() {
-    return `<div class="fg-guide"><header class="fg-heading"><h3>${esc(t('원인별 확인·조치·재검사', 'Checks, actions and verification by cause'))}</h3><p>${esc(t('증거가 맞는 항목을 펼치세요. 여러 원인이 함께 존재할 수 있습니다.', 'Expand the route that matches the evidence. Causes can coexist.'))}</p></header>${data().routes.map(r => `<details class="fg-reference" data-fg-route-detail="${r.id}"><summary>${esc(text(r.title))}</summary>${routeBody(r)}</details>`).join('')}<nav class="fg-next">${jump(0, t('위치·시점으로 좁히기', 'Narrow by location and onset'))}</nav></div>`;
+    return `<h3 class="fg-section-title">${esc(t('원인별 확인·조치·재검사', 'Checks, actions and verification by cause'))}</h3><p class="fg-caption">${esc(t('증거가 맞는 항목을 펼치세요. 여러 원인이 함께 존재할 수 있습니다.', 'Expand the route that matches the evidence. Causes can coexist.'))}</p>${data().routes.map(r => `<details class="fg-reference" data-fg-route-detail="${r.id}"><summary>${esc(text(r.title))}</summary>${routeBody(r)}</details>`).join('')}`;
   }
   function references() {
-    return `<div class="fg-guide"><header class="fg-heading"><h3>${esc(t('근거와 적용 범위를 같이 확인하세요', 'Check evidence and its scope together'))}</h3><p>${esc(t('제조사 일반 원리와 PHA 개별 그레이드 자료를 구분합니다. 특정 설비·배합의 생산 성공을 보장하는 레시피는 아닙니다.', 'General molding principles and PHA grade documents have different scopes. These are not guaranteed recipes for a particular machine or formulation.'))}</p></header><div class="fg-grade-notes">${data().gradeNotes.map(item => `<article class="fg-route"><h4>${esc(text(item.title))}</h4><p>${esc(text(item.text))}</p>${sourceLinks(item.sources)}</article>`).join('')}</div><h4 class="fg-section-title">${esc(t('헷갈리기 쉬운 용어', 'Terms at a glance'))}</h4><dl class="fg-glossary">${data().glossary.map(item => `<div><dt>${esc(text(item.term))}</dt><dd>${esc(text(item.definition))}</dd></div>`).join('')}</dl>
+    return `<div class="fg-guide"><header class="fg-heading"><h2>${esc(t('근거 자료', 'Sources'))}</h2><h3>${esc(t('근거와 적용 범위를 같이 확인하세요', 'Check evidence and its scope together'))}</h3><p>${esc(t('제조사 일반 원리와 PHA 개별 그레이드 자료를 구분합니다. 특정 설비·배합의 생산 성공을 보장하는 레시피는 아닙니다.', 'General molding principles and PHA grade documents have different scopes. These are not guaranteed recipes for a particular machine or formulation.'))}</p></header><div class="fg-grade-notes">${data().gradeNotes.map(item => `<article class="fg-route"><h4>${esc(text(item.title))}</h4><p>${esc(text(item.text))}</p>${sourceLinks(item.sources)}</article>`).join('')}</div><h4 class="fg-section-title">${esc(t('헷갈리기 쉬운 용어', 'Terms at a glance'))}</h4><dl class="fg-glossary">${data().glossary.map(item => `<div><dt>${esc(text(item.term))}</dt><dd>${esc(text(item.definition))}</dd></div>`).join('')}</dl>
       <h4 class="fg-section-title">${esc(t('원문 자료', 'Primary documents'))}</h4><p class="fg-caption">${esc(t('검토일', 'Reviewed'))}: ${esc(data().reviewed)}</p><ul class="fg-source-list">${Object.values(data().sources).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(text(s.title))}</a><p>${esc(text(s.scope))}</p></li>`).join('')}</ul>
       <details class="fg-reference"><summary>${esc(t('계산기·로그·오프라인 사용법', 'Using calculations, logs and offline access'))}</summary><p>${esc(t('계산 도구는 입력값을 환산합니다. 캐비티 평균압력을 사출기 유압·노즐 수지압으로 입력하지 마세요. 보압 비율은 직접 정한 값을 환산할 뿐, 적정값을 자동 추천하지 않습니다.', 'Calculators convert entered values. Mean cavity pressure is not a hydraulic or nozzle pressure setting. Packing ratios are user inputs, not automatic recommendations.'))}</p><p>${esc(t('공정 로그의 저장 데이터는 이 기기의 브라우저에 남습니다. CSV로 백업하세요. 배치 이벤트는 시작된 배치에서 기록하며 종료한 배치는 잠깁니다. 페이지와 자료가 한 번 정상 로드된 뒤에는 오프라인으로 다시 열 수 있습니다.', 'Process logs are stored in this browser on this device; back up with CSV. Batch events require a running batch; finalized batches are locked. After the page and its assets load successfully, the cached app can reopen offline.'))}</p><p>${esc(t('3D가 실행되지 않으면 Blender 대체 이미지와 설명을 사용하세요. 금형 틈·수지 이동은 이해용 표현이며 압력·온도·불량 크기를 계산하지 않습니다.', 'If 3D is unavailable, use the Blender posters and guidance. Mold gaps and resin motion are illustrative; they do not calculate pressure, temperature or defect size.'))}</p></details></div>`;
   }
-  function template(locale, key) {
-    if (!data()) return undefined;
-    lang = locale === 'en' ? 'en' : 'ko';
-    const renderers = { t0: overview, t1: sequence, t4: checklist, t5: library, t7: references };
-    return renderers[key]?.();
-  }
-  function active() { return !!el('flash')?.classList.contains('active') && !!el('flash-tab-0')?.classList.contains('active') && !!el('fg-model-details')?.open && !document.hidden; }
+  function active() { return !!el('flash')?.classList.contains('active') && !!el('fg-model-details')?.open && !document.hidden; }
   function stop() { playing = false; cancelAnimationFrame(raf); raf = 0; lastTime = 0; if (el('fg-play')) el('fg-play').textContent = t('동작 재생', 'Play motion'); }
   function updateModel() {
     const group = state.normal ? 'normal' : (['parting', 'vent', 'ejector'].includes(state.location) ? state.location : 'parting');
@@ -145,7 +142,16 @@
     if (!data()) return;
     generation++; stop(); viewer?.dispose(); viewer = null; loading = false; failed = false; visibilityObserver?.disconnect();
     lang = locale === 'en' ? 'en' : 'ko';
-    document.querySelectorAll('#flash [data-fg-tab]').forEach(button => button.addEventListener('click', () => global.showFlashTab(Number(button.dataset.fgTab))));
+    const open = new Set([...document.querySelectorAll('.fg-guide details[open]')].map(node => node.id || node.dataset.fgRouteDetail));
+    el('flash').innerHTML = overview();
+    el('sources').innerHTML = references();
+    document.querySelectorAll('.fg-guide details').forEach(node => { if (open.has(node.id || node.dataset.fgRouteDetail)) node.open = true; });
+    document.querySelectorAll('#flash [data-fg-open]').forEach(button => button.addEventListener('click', () => {
+      const target = el(button.dataset.fgOpen);
+      target.open = true; target.querySelector('summary').focus({ preventScroll: true }); target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }));
+    document.querySelector('#flash [data-fg-log]').addEventListener('click', () => global.switchTab('log'));
+    document.querySelector('#flash [data-fg-calculate]').addEventListener('click', () => global.PHAWorkspace.jump('clampForce', 'calc'));
     document.querySelectorAll('#flash [data-fg-choice]').forEach(button => button.addEventListener('click', () => {
       state[button.dataset.fgChoice] = button.dataset.value;
       document.querySelectorAll(`#flash [data-fg-choice="${button.dataset.fgChoice}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === button)));
@@ -169,9 +175,9 @@
       document.body.append(dialog); dialog.addEventListener('close', () => dialog.remove(), { once: true }); dialog.querySelector('button').addEventListener('click', () => dialog.close()); dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }); dialog.showModal();
     });
     visibilityObserver = new MutationObserver(syncSurface);
-    for (const id of ['flash', 'flash-tab-0']) if (el(id)) visibilityObserver.observe(el(id), { attributes: true, attributeFilter: ['class'] });
+    visibilityObserver.observe(el('flash'), { attributes: true, attributeFilter: ['class'] });
     updateModel();
   }
   document.addEventListener('visibilitychange', syncSurface);
-  global.PHAFlashGuide = { template, mount, syncSurface, routeIds, snapshot: () => ({ ...state, playing, failed, model: viewer?.snapshot() || null }) };
+  global.PHAFlashGuide = { mount, routeIds, snapshot: () => ({ ...state, playing, failed, model: viewer?.snapshot() || null }) };
 })(window);

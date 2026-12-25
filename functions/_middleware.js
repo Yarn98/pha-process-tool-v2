@@ -9,7 +9,7 @@ function hasAccessCookie(request) {
 }
 
 function renderLoginPage(returnTo = '/', error = '') {
-  const safeReturnTo = String(returnTo || '/').replace(/"/g, '&quot;');
+  const safeReturnTo = String(returnTo || '/').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   const errorBlock = error
     ? `<div class="error" role="alert">${error}</div>`
     : '<div class="error-spacer" aria-hidden="true"></div>';
@@ -231,6 +231,16 @@ function renderLoginPage(returnTo = '/', error = '') {
 </html>`;
 }
 
+// Where to go after signing in: any address of this site, never another one.
+function addressOnThisSite(value, origin) {
+  try {
+    const target = new URL(value, origin);
+    return target.origin === origin ? target.href : '/';
+  } catch {
+    return '/';
+  }
+}
+
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
@@ -242,7 +252,7 @@ export async function onRequest(context) {
 
     if (password === PASSWORD) {
       const headers = new Headers({
-        Location: returnTo.startsWith('/') ? returnTo : '/',
+        Location: addressOnThisSite(returnTo, url.origin),
         'Cache-Control': 'no-store',
       });
       headers.append(
@@ -278,7 +288,7 @@ export async function onRequest(context) {
 
   const accept = request.headers.get('accept') || '';
   if (accept.includes('text/html')) {
-    return new Response(renderLoginPage(url.pathname || '/'), {
+    return new Response(renderLoginPage(url.pathname + url.search), {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=UTF-8',

@@ -8,7 +8,7 @@
     "Cycle chart: five actuator lanes from the GLB, overlapping cooling and dosing both active, press seeks and pauses the 3D with the playhead on the same time",
     "Pause, step seek and playback-speed controls; language/grade changes preserve playback position",
     "Barrel/nozzle/mould heat map: entered set points ordered light-to-dark, hatched when missing, outlined outside the reference, switchable barrel-1 end, overlays follow carriage and moving mould",
-    "Flash Process flow uses the same animation; language and surface switches retain a single renderer",
+    "Process steps move the machine to that stage; language and page switches retain a single renderer",
     "Precise manual axes with smooth travel, keyboard control, filling, mold/ejector interlocks, release, reset and close-up views",
     "Manual mode and precise targets survive Korean/English remounts and mobile layout",
     "Rotate/reset views and mobile Korean layout without page overflow",

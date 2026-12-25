@@ -187,12 +187,18 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 .main .tablewrap :is(th,td) {font:14px/1.5 var(--ui)!important;letter-spacing:0!important;text-transform:none!important}
 .main .tablewrap th {font-weight:600!important;background:var(--paper-2)!important}
 #histBody td {white-space:pre-wrap;overflow-wrap:anywhere}
-#calcNav {background:white;border-bottom:1px solid var(--rule);margin:10px 0}
-#calc .card {padding:16px 0;background:white!important;border:0!important;border-bottom:1px solid var(--rule)!important;box-shadow:none}
+#calcNav {background:white;border-bottom:1px solid var(--rule);margin:10px 0;flex-wrap:wrap}
+.calc-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#moldCalculators {display:contents}
+#calc .card {margin:0;padding:18px;background:white!important;border:1px solid var(--rule)!important;border-radius:8px!important;box-shadow:none}
 #calc .card h4 {font-size:18px;margin-bottom:14px}
 #calc .card .row:first-of-type {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:end;gap:12px}
 #calc .card .hint {line-height:1.6;font-size:13px;margin:12px 0;overflow-wrap:anywhere}
-#calc .card .row:last-child {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+#calc .calc-grid > .card .row:last-child {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+#moldCalculators label {line-height:1.4}
+.calc-actions {display:flex;flex-wrap:wrap;gap:8px}
+#calc .calc-result,#shotWeightResult {margin-top:14px;padding:14px;border:1px solid var(--rule)!important;background:#f3f6f5!important}
+#shotWeightResult .density-display {padding:0 0 10px;text-align:left;border:0!important;background:none!important}
 #calc [role=status] {font-size:15px;font-weight:600;color:var(--accent)!important;overflow-wrap:anywhere}
 #calc [role=status][data-pending] {color:var(--muted)!important;font-weight:400}
 @media(max-width:1200px) {
@@ -325,4 +331,44 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 }
 @media(prefers-reduced-motion:reduce) {
   .main :is(button,select,input) {transition:none!important}
+}
+
+/* Process log */
+#log h2 {margin:18px 0 12px;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
+#log h3 {margin:0;font:700 17px/1.35 var(--ui)}
+#log .batch-banner {background:white!important;border:1px solid var(--rule)!important;border-radius:8px;padding:16px;margin:0 0 12px}
+.batch-banner-fields {display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:10px}
+.batch-banner-fields > div {flex:1 1 170px;max-width:260px}
+.batch-banner-fields label {display:block;margin-bottom:4px;font-size:13px;color:var(--muted)}
+.batch-banner-fields input {width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--rule-strong);border-radius:5px;font-size:15px;background:white}
+.batch-message {margin:8px 0 0;font-size:14px;font-weight:600;color:var(--accent)}
+.batch-message:empty {display:none}
+.batch-message.is-error {color:var(--err)}
+#batchContextSummary {margin-top:10px;font-size:14px;line-height:1.6}
+.log-actions,#log .template-buttons {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#log .template-buttons {margin-top:12px}
+#log :is(.btn-log-action,.btn-filter,.btn-template,.chart-toggle-btn) {min-height:40px;padding:8px 14px;border:1px solid var(--rule-strong)!important;border-radius:6px!important;background:white!important;color:var(--ink)!important;font:600 14px/1.2 var(--ui)!important;letter-spacing:0!important;text-transform:none!important}
+#log :is(.btn-log-action,.btn-filter,.btn-template,.chart-toggle-btn):hover {border-color:var(--accent)!important}
+#log :is(.btn-add-log,.chart-toggle-btn.active) {border-color:var(--accent)!important;background:var(--accent)!important;color:white!important}
+#log :is(.btn-clear-log,.btn-template.delete,.btn-delete-log) {color:var(--err)!important}
+#log .log-container {padding:16px;border:1px solid var(--rule);border-radius:8px;background:white}
+#log .batch-event-field label {font:500 13px/1.4 var(--ui);letter-spacing:0;text-transform:none}
+#log .batch-event-summary {display:block}
+#log .batch-event-summary strong {margin-right:10px;font-size:16px}
+#log .batch-event-summary span {font-size:14px}
+#log .template-buttons span {font-size:13px;color:var(--muted)}
+#log .filter-row {margin-bottom:10px}
+#log .filter-date {flex:0 1 170px;min-width:0}
+.log-scroll {overflow-x:auto}
+#log .log-empty {padding:20px 14px;text-align:left;font-style:normal}
+.log-help {margin:12px 0;padding:0 16px;border:1px solid var(--rule);border-radius:8px;background:white}
+.log-help summary {min-height:44px;padding:11px 0;font-weight:600;cursor:pointer}
+.log-help ul {margin:0 0 14px 20px;font-size:14px;line-height:1.7}
+.link-button {padding:0;border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:900px) {.calc-grid {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:768px) {
+  #log h2 {font-size:18px;margin-top:12px}
+  .batch-banner-fields > div {max-width:none;flex-basis:140px}
+  .batch-banner-fields .btn {flex:1 1 auto}
+  #log .filter-date {flex:1 1 120px}
 }

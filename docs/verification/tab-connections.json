@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-24T00:08:19.527Z",
+  "reviewed": "2026-12-25T08:21:45.292Z",
   "scope": [
     "proc",
     "hist",
@@ -7,10 +7,10 @@
     "calc",
     "props",
     "photos",
+    "log",
     "myai-local"
   ],
   "excluded": [
-    "flash",
     "equipment/3D",
     "single-file bundle",
     "external AI/API behavior"
@@ -19,8 +19,8 @@
   "testOnlyInstrumentation": "Expose unchanged myaiExecTool in the existing localhost-only test hook; no production file altered.",
   "chartVersion": "4.4.0",
   "sourceSha256": {
-    "index.html": "e4177b5e79f715bc5557c169521ffcd24106579464c1ec632702ae7af86e5d38",
-    "custom.js": "5168214ac7e1e9943265dd0f4b107dc6c00c51c97af4c743f4dc2c647d7e5be3"
+    "index.html": "4bf8482c8ed7ef4771404cd9be57018c38d2095f21a1c406139fabfba189ee4f",
+    "custom.js": "f1e71e4dd2cfbe935328232f378c87aeb342271afcc6762742185996e9481266"
   },
   "baseline": {
     "reviewed": "2026-09-14T16:06:20.730Z",
@@ -659,7 +659,7 @@
       }
     ]
   },
-  "passed": 16,
+  "passed": 21,
   "failed": 0,
   "cases": [
     {
@@ -682,7 +682,7 @@
       "status": "passed",
       "observations": {
         "saved": {
-          "ts": "2026-12-24T00:06:49.851Z",
+          "ts": "2026-12-25T08:20:47.205Z",
           "proc": "extrusion",
           "grade": "CA1180P",
           "params": {
@@ -984,7 +984,7 @@
           "tab": "calc",
           "탭": "계산기",
           "source": "browser_dom",
-          "tab_purpose": "체류시간, 냉각시간, 블로운필름 두께/DDR 계산을 수행한다.",
+          "tab_purpose": "체류시간, 냉각시간, 블로운필름 두께/DDR, 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 입력한 보압비 환산, 샷 중량을 계산한다.",
           "output_contract": {
             "envelope": "sectioned",
             "sections": [
@@ -1069,6 +1069,76 @@
               "id": "bf_gap",
               "label": "다이 갭 g (mm, 선택)",
               "value": ""
+            },
+            {
+              "id": "flash-p-avg",
+              "label": "캐비티 평균 압력 P_avg (bar) — 충전·보압 중 최대 형개력 시점의 면적 평균압력",
+              "value": "500"
+            },
+            {
+              "id": "flash-a-proj",
+              "label": "총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너",
+              "value": "2000"
+            },
+            {
+              "id": "flash-f-clamp",
+              "label": "검토할 형체력 F_clamp (tf) — 금형·장비 한도 이내",
+              "value": "1200"
+            },
+            {
+              "id": "flash-a-proj-2",
+              "label": "총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너",
+              "value": "2000"
+            },
+            {
+              "id": "flash-safety-factor",
+              "label": "사용할 형체력의 비율 (0 초과–1 이하)",
+              "value": ""
+            },
+            {
+              "id": "flash-flow-rate",
+              "label": "체적 유량 Q (cm³/s) — 단위 시간당 러너를 통과하는 수지 부피",
+              "value": "50"
+            },
+            {
+              "id": "flash-runner-radius",
+              "label": "러너 반경 R (cm) — 원통형 러너 기준",
+              "value": "0.4"
+            },
+            {
+              "id": "flash-p-inj-peak",
+              "label": "최대 사출압 P_inj_peak (bar) — 이번 샷에서 관측된 피크값",
+              "value": "1500"
+            },
+            {
+              "id": "flash-pack-r1",
+              "label": "P1 — 사용자가 정한 피크 대비 비율 (%)",
+              "value": ""
+            },
+            {
+              "id": "flash-pack-r2",
+              "label": "P2 — 사용자가 정한 피크 대비 비율 (%)",
+              "value": ""
+            },
+            {
+              "id": "partWeight",
+              "label": "제품 1개 무게 (g)",
+              "value": ""
+            },
+            {
+              "id": "runnerWeight",
+              "label": "러너 무게 (g)",
+              "value": ""
+            },
+            {
+              "id": "cavityCount",
+              "label": "캐비티 수",
+              "value": "36"
+            },
+            {
+              "id": "materialDensity",
+              "label": "재료 밀도 (g/cm³)",
+              "value": ""
             }
           ],
           "결과": [
@@ -1085,6 +1155,26 @@
               "text": "결과 대기"
             },
             {
+              "id": "flash-clamp-result",
+              "text": "계산 결과"
+            },
+            {
+              "id": "flash-pressure-result",
+              "text": "캐비티 평균압력 역산값"
+            },
+            {
+              "id": "flash-shear-result",
+              "text": "원형 러너의 겉보기 전단률"
+            },
+            {
+              "id": "flash-packing-result",
+              "text": "입력한 보압비의 환산값 (P1 · P2)"
+            },
+            {
+              "id": "shotWeightResult",
+              "text": "총 샷 중량: 0.00 g (0.00 cm³)최신 공정 로그에 적용"
+            },
+            {
               "id": "residence",
               "text": "체류시간 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산결과 대기"
             },
@@ -1099,14 +1189,6 @@
             {
               "id": "result_3",
               "text": "모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)]"
-            },
-            {
-              "id": "film",
-              "text": "블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산결과 대기"
-            },
-            {
-              "id": "result_5",
-              "text": "기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다."
             }
           ],
           "tables": [],
@@ -1139,7 +1221,7 @@
             "tab": "calc",
             "탭": "계산기",
             "source": "browser_dom",
-            "tab_purpose": "체류시간, 냉각시간, 블로운필름 두께/DDR 계산을 수행한다.",
+            "tab_purpose": "체류시간, 냉각시간, 블로운필름 두께/DDR, 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 입력한 보압비 환산, 샷 중량을 계산한다.",
             "output_contract": {
               "envelope": "sectioned",
               "sections": [
@@ -1224,6 +1306,76 @@
                 "id": "bf_gap",
                 "label": "다이 갭 g (mm, 선택)",
                 "value": ""
+              },
+              {
+                "id": "flash-p-avg",
+                "label": "캐비티 평균 압력 P_avg (bar) — 충전·보압 중 최대 형개력 시점의 면적 평균압력",
+                "value": "500"
+              },
+              {
+                "id": "flash-a-proj",
+                "label": "총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너",
+                "value": "2000"
+              },
+              {
+                "id": "flash-f-clamp",
+                "label": "검토할 형체력 F_clamp (tf) — 금형·장비 한도 이내",
+                "value": "1200"
+              },
+              {
+                "id": "flash-a-proj-2",
+                "label": "총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너",
+                "value": "2000"
+              },
+              {
+                "id": "flash-safety-factor",
+                "label": "사용할 형체력의 비율 (0 초과–1 이하)",
+                "value": ""
+              },
+              {
+                "id": "flash-flow-rate",
+                "label": "체적 유량 Q (cm³/s) — 단위 시간당 러너를 통과하는 수지 부피",
+                "value": "50"
+              },
+              {
+                "id": "flash-runner-radius",
+                "label": "러너 반경 R (cm) — 원통형 러너 기준",
+                "value": "0.4"
+              },
+              {
+                "id": "flash-p-inj-peak",
+                "label": "최대 사출압 P_inj_peak (bar) — 이번 샷에서 관측된 피크값",
+                "value": "1500"
+              },
+              {
+                "id": "flash-pack-r1",
+                "label": "P1 — 사용자가 정한 피크 대비 비율 (%)",
+                "value": ""
+              },
+              {
+                "id": "flash-pack-r2",
+                "label": "P2 — 사용자가 정한 피크 대비 비율 (%)",
+                "value": ""
+              },
+              {
+                "id": "partWeight",
+                "label": "제품 1개 무게 (g)",
+                "value": ""
+              },
+              {
+                "id": "runnerWeight",
+                "label": "러너 무게 (g)",
+                "value": ""
+              },
+              {
+                "id": "cavityCount",
+                "label": "캐비티 수",
+                "value": "36"
+              },
+              {
+                "id": "materialDensity",
+                "label": "재료 밀도 (g/cm³)",
+                "value": ""
               }
             ],
             "결과": [
@@ -1240,6 +1392,26 @@
                 "text": "결과 대기"
               },
               {
+                "id": "flash-clamp-result",
+                "text": "계산 결과"
+              },
+              {
+                "id": "flash-pressure-result",
+                "text": "캐비티 평균압력 역산값"
+              },
+              {
+                "id": "flash-shear-result",
+                "text": "원형 러너의 겉보기 전단률"
+              },
+              {
+                "id": "flash-packing-result",
+                "text": "입력한 보압비의 환산값 (P1 · P2)"
+              },
+              {
+                "id": "shotWeightResult",
+                "text": "총 샷 중량: 0.00 g (0.00 cm³)최신 공정 로그에 적용"
+              },
+              {
                 "id": "residence",
                 "text": "체류시간 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산 결과 대기"
               },
@@ -1254,14 +1426,6 @@
               {
                 "id": "result_3",
                 "text": "모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)]"
-              },
-              {
-                "id": "film",
-                "text": "블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산 결과 대기"
-              },
-              {
-                "id": "result_5",
-                "text": "기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다."
               }
             ],
             "tables": [],
@@ -1293,6 +1457,107 @@
       ]
     },
     {
+      "id": "myai-tab-names",
+      "description": "My AI opens pages by spaced or earlier menu names and refuses unknown ones without blanking the app",
+      "status": "passed",
+      "observations": {
+        "unknown": {
+          "error": "unknown tab: 없는 화면",
+          "available": [
+            "proc",
+            "compounding",
+            "straw",
+            "ts",
+            "flash",
+            "hist",
+            "log",
+            "ana",
+            "photos",
+            "calc",
+            "props",
+            "sources"
+          ],
+          "pages": [
+            "flash"
+          ]
+        }
+      },
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        "https://fonts.googleapis.com",
+        "https://tars-api.sorisem98.workers.dev"
+      ]
+    },
+    {
+      "id": "compounding-banner-autofill",
+      "description": "Opening Compounding shows the selected grade and Auto-fill enters its verified composition",
+      "status": "passed",
+      "observations": {
+        "s1000p": "100"
+      },
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        "https://fonts.googleapis.com",
+        "https://tars-api.sorisem98.workers.dev"
+      ]
+    },
+    {
+      "id": "batch-start-in-place",
+      "description": "A batch starts from fields on the page, keeps its operator, opens the event recorder and ends locked",
+      "status": "passed",
+      "observations": {
+        "missing": "배치 ID를 입력한 뒤 배치를 시작하세요.",
+        "started": {
+          "$schema": "tars-batch-v1",
+          "version": 1,
+          "batch_id": "AUDIT-01",
+          "created_at": "2026-12-25T08:21:38.528Z",
+          "status": "running",
+          "operator": "KS",
+          "started_at": "2026-12-25T08:21:38.619Z"
+        },
+        "ended": "finalized"
+      },
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        "https://fonts.googleapis.com",
+        "https://tars-api.sorisem98.workers.dev"
+      ]
+    },
+    {
+      "id": "composition-link-opens-log",
+      "description": "A 4HB composition link opens the process log with its batch running",
+      "status": "passed",
+      "observations": {
+        "batch": "LINKED-7",
+        "address": ""
+      },
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        "https://fonts.googleapis.com",
+        "https://tars-api.sorisem98.workers.dev"
+      ]
+    },
+    {
+      "id": "shot-weight-reaches-log",
+      "description": "The shot-weight calculator writes into the latest log row",
+      "status": "passed",
+      "observations": {
+        "row": {
+          "timestamp": "2026-09-15T01:00:00Z",
+          "note": "fixture",
+          "partWeight": 2,
+          "runnerWeight": 8,
+          "totalWeight": 80
+        }
+      },
+      "pageErrors": [],
+      "blockedExternalRequests": [
+        "https://fonts.googleapis.com",
+        "https://tars-api.sorisem98.workers.dev"
+      ]
+    },
+    {
       "id": "myai-first-visit-mobile-context",
       "description": "First mobile My AI visit remembers the calculator tab from actual navigation buttons",
       "status": "passed",
@@ -1302,7 +1567,7 @@
           "tab": "calc",
           "탭": "계산기",
           "source": "browser_dom",
-          "tab_purpose": "체류시간, 냉각시간, 블로운필름 두께/DDR 계산을 수행한다.",
+          "tab_purpose": "체류시간, 냉각시간, 블로운필름 두께/DDR, 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 입력한 보압비 환산, 샷 중량을 계산한다.",
           "output_contract": {
             "envelope": "sectioned",
             "sections": [
@@ -1387,6 +1652,76 @@
               "id": "bf_gap",
               "label": "다이 갭 g (mm, 선택)",
               "value": ""
+            },
+            {
+              "id": "flash-p-avg",
+              "label": "캐비티 평균 압력 P_avg (bar) — 충전·보압 중 최대 형개력 시점의 면적 평균압력",
+              "value": "500"
+            },
+            {
+              "id": "flash-a-proj",
+              "label": "총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너",
+              "value": "2000"
+            },
+            {
+              "id": "flash-f-clamp",
+              "label": "검토할 형체력 F_clamp (tf) — 금형·장비 한도 이내",
+              "value": "1200"
+            },
+            {
+              "id": "flash-a-proj-2",
+              "label": "총 투영 면적 A_proj (cm²) — 모든 캐비티 + 러너",
+              "value": "2000"
+            },
+            {
+              "id": "flash-safety-factor",
+              "label": "사용할 형체력의 비율 (0 초과–1 이하)",
+              "value": ""
+            },
+            {
+              "id": "flash-flow-rate",
+              "label": "체적 유량 Q (cm³/s) — 단위 시간당 러너를 통과하는 수지 부피",
+              "value": "50"
+            },
+            {
+              "id": "flash-runner-radius",
+              "label": "러너 반경 R (cm) — 원통형 러너 기준",
+              "value": "0.4"
+            },
+            {
+              "id": "flash-p-inj-peak",
+              "label": "최대 사출압 P_inj_peak (bar) — 이번 샷에서 관측된 피크값",
+              "value": "1500"
+            },
+            {
+              "id": "flash-pack-r1",
+              "label": "P1 — 사용자가 정한 피크 대비 비율 (%)",
+              "value": ""
+            },
+            {
+              "id": "flash-pack-r2",
+              "label": "P2 — 사용자가 정한 피크 대비 비율 (%)",
+              "value": ""
+            },
+            {
+              "id": "partWeight",
+              "label": "제품 1개 무게 (g)",
+              "value": ""
+            },
+            {
+              "id": "runnerWeight",
+              "label": "러너 무게 (g)",
+              "value": ""
+            },
+            {
+              "id": "cavityCount",
+              "label": "캐비티 수",
+              "value": "36"
+            },
+            {
+              "id": "materialDensity",
+              "label": "재료 밀도 (g/cm³)",
+              "value": ""
             }
           ],
           "결과": [
@@ -1403,6 +1738,26 @@
               "text": "결과 대기"
             },
             {
+              "id": "flash-clamp-result",
+              "text": "계산 결과"
+            },
+            {
+              "id": "flash-pressure-result",
+              "text": "캐비티 평균압력 역산값"
+            },
+            {
+              "id": "flash-shear-result",
+              "text": "원형 러너의 겉보기 전단률"
+            },
+            {
+              "id": "flash-packing-result",
+              "text": "입력한 보압비의 환산값 (P1 · P2)"
+            },
+            {
+              "id": "shotWeightResult",
+              "text": "총 샷 중량: 0.00 g (0.00 cm³)최신 공정 로그에 적용"
+            },
+            {
               "id": "residence",
               "text": "체류시간 재료 밀도 (용융, kg/m³) 홀드업 용적 (L) 홀드업 질량 (kg) 스루풋 (kg/h) ※ 홀드업 질량 미입력 시 질량 = 밀도×용적/1000로 추정. 계산결과 대기"
             },
@@ -1417,14 +1772,6 @@
             {
               "id": "result_3",
               "text": "모델: 전체 두께 t인 평판 중심부의 1차 근사. 금형 표면온도 일정, 결정화 잠열·접촉저항 미반영. 생산 냉각시간과 별도 검증. / First-term slab centreline estimate; excludes latent heat and contact resistance. t_c ≈ (t²/(π²α))·ln[(4/π)·(T_melt−T_mold)/(T_eject−T_mold)]"
-            },
-            {
-              "id": "film",
-              "text": "블로운 필름 두께 토출량 Q (kg/h) 최종 필름 밀도 ρ (kg/m³) · Final film density 환형 다이 평균 직경 D_die (mm) BUR 테이크업 속도 v (m/min) 다이 갭 g (mm, 선택) 기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다. 계산결과 대기"
-            },
-            {
-              "id": "result_5",
-              "text": "기본식: t ≈ (Q/ρ) / (π·D_die·BUR·v) (µm 변환 포함). 선택적으로 갭 기반 t0=g, DDR=v / v_exit 사용. 갭식은 다이 출구와 최종 필름의 밀도가 같다는 박막 근사이며 독립 예측이 아닙니다."
             }
           ],
           "tables": [],

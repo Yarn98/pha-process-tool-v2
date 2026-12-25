@@ -5,8 +5,8 @@
     {
       "lang": "ko",
       "width": 1440,
-      "first": 451,
-      "bottom": 489,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -14,8 +14,8 @@
     {
       "lang": "ko",
       "width": 1280,
-      "first": 451,
-      "bottom": 489,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -23,8 +23,8 @@
     {
       "lang": "ko",
       "width": 1024,
-      "first": 449,
-      "bottom": 487,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -32,8 +32,8 @@
     {
       "lang": "ko",
       "width": 900,
-      "first": 493,
-      "bottom": 531,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -41,8 +41,8 @@
     {
       "lang": "ko",
       "width": 768,
-      "first": 473,
-      "bottom": 517,
+      "first": 529,
+      "bottom": 573,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -50,8 +50,8 @@
     {
       "lang": "ko",
       "width": 390,
-      "first": 491,
-      "bottom": 535,
+      "first": 547,
+      "bottom": 591,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -59,8 +59,8 @@
     {
       "lang": "ko",
       "width": 320,
-      "first": 539,
-      "bottom": 583,
+      "first": 566,
+      "bottom": 610,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -68,8 +68,8 @@
     {
       "lang": "en",
       "width": 1440,
-      "first": 451,
-      "bottom": 489,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -77,8 +77,8 @@
     {
       "lang": "en",
       "width": 1280,
-      "first": 451,
-      "bottom": 489,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -86,8 +86,8 @@
     {
       "lang": "en",
       "width": 1024,
-      "first": 449,
-      "bottom": 487,
+      "first": 508,
+      "bottom": 546,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -95,8 +95,8 @@
     {
       "lang": "en",
       "width": 900,
-      "first": 493,
-      "bottom": 531,
+      "first": 523,
+      "bottom": 561,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -104,8 +104,8 @@
     {
       "lang": "en",
       "width": 768,
-      "first": 473,
-      "bottom": 517,
+      "first": 529,
+      "bottom": 573,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -113,8 +113,8 @@
     {
       "lang": "en",
       "width": 390,
-      "first": 491,
-      "bottom": 535,
+      "first": 549,
+      "bottom": 593,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"
@@ -122,8 +122,8 @@
     {
       "lang": "en",
       "width": 320,
-      "first": 532,
-      "bottom": 576,
+      "first": 588,
+      "bottom": 632,
       "controls": true,
       "overflow": [],
       "visible": "f_barrel1"

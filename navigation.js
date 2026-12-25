@@ -23,6 +23,7 @@
     ] },
     { id: 'records', icon: 'hist', label: ['기록', 'Records'], views: [
       view('hist', ['저장 이력', 'Saved entries'], '이력', '이력 관리', 'History'),
+      view('log', ['공정 로그', 'Process log'], '배치', 'batch', '이벤트', 'event log', '템플릿', 'template'),
       view('ana', ['추이 분석', 'Trends'], '분석', '데이터 분석', 'Analysis', 'Data analysis'),
       view('photos', ['사진', 'Photos'], '사진 관리', 'Photo')
     ] },
@@ -30,7 +31,8 @@
       view('calc', ['계산기', 'Calculators'], 'Calculator')
     ] },
     { id: 'data', icon: 'book', label: ['자료', 'Reference'], views: [
-      view('props', ['물성 DB', 'Materials DB'], '물성', '재료', 'Materials', 'Properties')
+      view('props', ['물성 DB', 'Materials DB'], '물성', '재료', 'Materials', 'Properties'),
+      view('sources', ['근거 자료', 'Sources'], '근거', '출처', '원문', 'Evidence', 'References')
     ] }
   ];
   const ASSISTANT = view('myai', ['My AI', 'My AI']);

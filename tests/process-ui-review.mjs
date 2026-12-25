@@ -73,9 +73,9 @@ try {
  assert.match(result.res,/11\.00/);assert.equal(result.apiFilm.results.thickness_um,result.apiFilm.results.gap_based_thickness_um);assert.ok(result.film.includes(result.apiFilm.results.thickness_um.toFixed(1)));assert.ok(result.cool.includes(result.apiCool.results.cooling_s.toFixed(1)));assert.ok(result.invalidCool.error);assert.equal(result.clamp.results.clamp_tf,1);assert.equal(result.pressure.machine_setpoint,false);checks.push('UI and My AI calculation parity; correct residence units; invalid cooling rejection');
  result=await page.evaluate(()=>{const h=__phaMyAITestHooks;return {units:h.calcResidence({density_kg_m3:1000,holdup_cc:2000,rate_g_s:2}),badMass:h.calcResidence({holdup_kg:Infinity}),badRate:h.calcResidence({rate_kg_h:'invalid'}),badCool:h.calcCooling({initial_polymer_temp_c:Infinity}),badDensity:h.calcShotWeight({part_weight_g:2,runner_weight_g:0,cavity_count:1,density_g_cm3:Infinity})};});
  assert.equal(result.units.results.residence_min,16.667);for(const key of ['badMass','badRate','badCool','badDensity'])assert.ok(result[key].error);checks.push('My AI explicit units override UI defaults; invalid supplied values are rejected');
- await page.evaluate(()=>{switchTab('compounding');cgShowTab(1);switchTab('flash');showFlashTab(2);});
- assert.equal(await page.locator('#cg-tab-1').getAttribute('class').then(c=>c.includes('active')),true);checks.push('Flash subtabs do not deactivate Compounding tabs');
- assert.doesNotMatch(await page.locator('#flash-tab-0').innerText(),/원인은 딱 두|설계 단계에서 차단/);
+ await page.evaluate(()=>{switchTab('compounding');cgShowTab(1);switchTab('flash');});
+ assert.equal(await page.locator('#cg-tab-1').getAttribute('class').then(c=>c.includes('active')),true);checks.push('Opening Flash checks leaves the Compounding view as it was');
+ assert.doesNotMatch(await page.locator('#flash').innerText(),/원인은 딱 두|설계 단계에서 차단/);
  await page.evaluate(()=>switchTab('ts'));await page.locator('#defectVisual summary').click();await page.waitForFunction(()=>document.querySelector('#defectVisual img').naturalWidth>0);await page.screenshot({path:resolve(out,'flash-shape-ko.png')});checks.push('generated defect illustration and educational disclosure load');
  // Grade-local override must not change a second grade in the same family.
  await page.evaluate(()=>switchTab('proc'));await page.selectOption('#grade','CA1180P');await page.locator('button[onclick="openRecoEditor()"]').click();await page.fill('#ov_mold_min','41');await page.fill('#ov_mold_max','43');await page.locator('#modalSaveBtn').click();
@@ -95,7 +95,7 @@ try {
  await page.locator('[data-lang-choice="ko"]').click();assert.equal(await page.locator('#cg_h_s1000p').inputValue(),'80');assert.equal(await page.locator('#cg-layout').inputValue(),'B');checks.push('compounding: invalid/incomplete composition gate; explicit layout selection; no invented zone settings; language retention');
  result=await page.evaluate(()=>({checks:JSON.parse(localStorage.getItem('comp_doe_checklist')),trial:JSON.parse(localStorage.getItem('comp_trial_log')),old:document.querySelector('#cg_chk_s0_0').checked,new:document.querySelector('#cg_chk_matrix-review-v2').checked}));assert.deepEqual(result.checks,['s0_0','s0_1','s4_1']);assert.equal(result.trial[0].notes,'retain-comp-trial');assert.equal(result.old,true);assert.equal(result.new,false);checks.push('existing compounding trial/checklist preserved; revised meaning does not reuse an old completion');
  for(const width of [1440,390]){await page.setViewportSize({width,height:1050});for(const lang of ['ko','en']){await page.locator(`[data-lang-choice="${lang}"]`).click();for(const section of ['compounding','straw']){await page.evaluate(section=>switchTab(section),section);await page.waitForFunction(section=>{const img=document.getElementById(section==='straw'?'strawGuideContainer':'compGuideContainer')?.querySelector('.guide-equipment img');return img?.complete&&img.naturalWidth>0;},section);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,`${width}/${lang}/${section}: overflow`);}}}checks.push('8 additional desktop/mobile x KO/EN compounding/straw views');
- await page.evaluate(()=>{switchTab('flash');showFlashTab(Number(document.getElementById('flash-pack-r1').closest('.flash-content').id.split('-').pop()));});
+ await page.evaluate(()=>switchTab('calc'));
  assert.equal(await page.locator('#flash-pack-r1').inputValue(),'');
  result=await page.evaluate(()=>({missing:__phaMyAITestHooks.calcFlashPacking({peak_pressure_bar:1000}),shear:__phaMyAITestHooks.calcFlashShear({flow_cm3_s:1000,runner_radius_cm:.01})}));
  assert.ok(result.missing.error);assert.equal('status' in result.shear.results,false);
@@ -103,7 +103,7 @@ try {
  await page.evaluate(()=>calculateFlashPackingPressure());assert.match(await page.locator('#flash-packing-value').innerText(),/P1: 400 bar/);
  result=await page.evaluate(()=>__phaMyAITestHooks.calcFlashPacking({}));assert.deepEqual(result.results,{p1_bar:400,p2_bar:200});
  await page.locator('[data-lang-choice="ko"]').click();assert.equal(await page.locator('#flash-pack-r1').inputValue(),'40');
- await page.evaluate(()=>switchTab('proc'));await page.selectOption('#grade','CA1180P');await page.evaluate(()=>{switchTab('flash');showFlashTab(Number(document.getElementById('partWeight').closest('.flash-content').id.split('-').pop()));});
+ await page.evaluate(()=>switchTab('proc'));await page.selectOption('#grade','CA1180P');await page.evaluate(()=>switchTab('calc'));
  for(const [id,value] of Object.entries({partWeight:2,runnerWeight:8,cavityCount:36}))await page.fill('#'+id,String(value));
  await page.locator('button[onclick="loadDensityFromGrade()"]').click();assert.equal(await page.locator('#materialDensity').inputValue(),'1.31');assert.equal(await page.locator('#totalShotWeight').innerText(),'80.00');
  await page.fill('#cavityCount','1.5');await page.evaluate(()=>calculateShotWeight());assert.equal(await page.locator('#shotWeightResult').isVisible(),false);

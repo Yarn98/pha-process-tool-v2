@@ -18,9 +18,11 @@
     edit: ['참고 범위 편집', 'Edit references'], rangeNote: ['수정 범위는 현재 재료·공정에만 적용됩니다.', 'Edits apply only to this grade and process.'],
     csv: ['CSV 가져오기', 'Import CSV'], json: ['JSON 가져오기', 'Import JSON'], exportAll: ['전체 내보내기', 'Export all'],
     allValues: ['전체 입력값과 참고 범위 비교', 'Compare all entries with references'],
-    find: ['빠른 찾기', 'Quick find'], close: ['닫기', 'Close'], calcTitle: ['공정 KPI 계산기', 'Process calculators'],
+    find: ['빠른 찾기', 'Quick find'], close: ['닫기', 'Close'], calcTitle: ['계산기', 'Calculators'],
     residence: ['체류시간', 'Residence time'], cooling: ['냉각시간', 'Cooling time'], film: ['필름 두께', 'Film thickness'],
-    coolingTitle: ['사출품 냉각시간 예측', 'Injection cooling time'], filmTitle: ['블로운 필름 두께', 'Blown film thickness']
+    coolingTitle: ['사출품 냉각시간 예측', 'Injection cooling time'], filmTitle: ['블로운 필름 두께', 'Blown film thickness'],
+    clampForce: ['형체력', 'Clamp force'], cavityPressure: ['캐비티 압력', 'Cavity pressure'], runnerShear: ['러너 전단률', 'Runner shear'],
+    packingPressure: ['보압 환산', 'Packing pressure'], shotWeight: ['샷 중량', 'Shot weight'], strawRate: ['스트로 생산속도', 'Straw output']
   };
   const short = {
     setup: ['선택', 'Setup'], entry: ['입력', 'Input'], model: ['설비 3D', '3D'],
@@ -297,7 +299,7 @@
       field.placeholder = t(field.dataset.original, id === 'kpi_holdMass' ? 'Or enter density and volume' :
         field.dataset.original.replace('예:', 'e.g.'));
     }
-    for (const card of all('#calc .card')) {
+    for (const card of all('.calc-grid > .card')) {
       const button = card.querySelector('button');
       const result = card.querySelector('[id$="_out"]');
       button.textContent = t('계산', 'Calculate');
@@ -339,7 +341,7 @@
       refreshParamTable();
       seek(s => s === 'invalid' || s === 'warn');
     });
-    for (const card of all('#calc .card')) {
+    for (const card of all('.calc-grid > .card')) {
       const output = card.querySelector('[id$="_out"]');
       const calculate = card.querySelector('button');
       card.addEventListener('input', () => {
@@ -351,9 +353,12 @@
         if (event.target.matches('input') && event.key === 'Enter' && !event.isComposing) calculate.click();
       });
     }
+    byId('moldCalculators').addEventListener('keydown', event => {
+      if (event.target.matches('input') && event.key === 'Enter' && !event.isComposing) event.target.closest('.card').querySelector('.btn.primary')?.click();
+    });
     window.addEventListener('pha-language-change', translate);
     translate();
   }
-  window.PHAWorkspace = {refresh, notify, revealField, matchingHistory};
+  window.PHAWorkspace = {refresh, notify, revealField, matchingHistory, jump};
   document.addEventListener('DOMContentLoaded', attach);
 })();

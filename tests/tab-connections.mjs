@@ -40,7 +40,7 @@ const fixtureRows = [
 ];
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aUioAAAAASUVORK5CYII=', 'base64');
 
-async function runCase(id, description, seed, work) {
+async function runCase(id, description, seed, work, query = '') {
   const entry = { id, description, status: 'running', observations: {}, pageErrors: [], blockedExternalRequests: [] };
   cases.push(entry);
   const context = await browser.newContext({ viewport: { width: 1440, height: 1050 }, serviceWorkers: 'block' });
@@ -64,7 +64,7 @@ async function runCase(id, description, seed, work) {
     }
   }, { pha_hist: [], pha_photos: [], ...seed });
   try {
-    await page.goto(origin, { waitUntil: 'networkidle' });
+    await page.goto(origin + '/' + query, { waitUntil: 'networkidle' });
     await page.locator('#passwordGateInput').fill(gate[1]);
     await page.locator('#passwordGateSubmit').click();
     await page.waitForSelector('#passwordGate', { state: 'hidden' });
@@ -311,6 +311,54 @@ try {
     assert.equal(observed.s1000p, '100');
   });
 
+  await runCase('batch-start-in-place', 'A batch starts from fields on the page, keeps its operator, opens the event recorder and ends locked', {}, async (page, observed, dialogs) => {
+    await openView(page, 'log');
+    assert.equal(await page.locator('#batchEventSheet').evaluate(node => node.open), false);
+    await page.click('#startBatchSessionBtn');
+    observed.missing = await page.locator('#batchSessionMessage').innerText();
+    assert.match(observed.missing, /배치 ID/);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'batchIdInput');
+    await page.fill('#batchIdInput', 'AUDIT-01');
+    await page.fill('#batchOperatorInput', 'KS');
+    await page.click('#startBatchSessionBtn');
+    observed.started = await page.evaluate(() => JSON.parse(localStorage.getItem('pha.batchSession.v1')));
+    assert.deepEqual([observed.started.batch_id, observed.started.operator, observed.started.status], ['AUDIT-01', 'KS', 'running']);
+    assert.match(await page.locator('#batchSessionMessage').innerText(), /AUDIT-01/);
+    assert.equal(await page.locator('#batchEventSheet').evaluate(node => node.open), true);
+    await page.click('[data-event-kind="anomaly"]');
+    assert.equal(await page.locator('#eventAnomalyCode').isVisible(), true);
+    assert.deepEqual(dialogs, [], 'Starting a batch must not open popups');
+    await page.click('#endBatchSessionBtn');
+    assert.equal(dialogs.length, 1, 'Ending still asks once');
+    observed.ended = await page.evaluate(() => JSON.parse(localStorage.getItem('pha.batchSession.v1')).status);
+    assert.equal(observed.ended, 'finalized');
+    assert.equal(await page.locator('#batchEventSheet').evaluate(node => node.open), false);
+    await page.click('#batchContextClear');
+    assert.equal(await page.evaluate(() => localStorage.getItem('pha.batchSession.v1')), null);
+    assert.equal(await page.locator('#startBatchSessionBtn').isEnabled(), true);
+  });
+
+  const composition = Buffer.from(JSON.stringify({ $schema: 'tars-composition-v1', batch_id: 'LINKED-7' })).toString('base64url');
+  await runCase('composition-link-opens-log', 'A 4HB composition link opens the process log with its batch running', {}, async (page, observed) => {
+    await page.waitForSelector('#log.active');
+    observed.batch = await page.inputValue('#batchIdInput');
+    observed.address = await page.evaluate(() => location.search);
+    assert.equal(observed.address, '');
+    assert.equal(observed.batch, 'LINKED-7');
+  }, '?composition=' + composition);
+
+  await runCase('shot-weight-reaches-log', 'The shot-weight calculator writes into the latest log row', { processLog: [{ timestamp: '2026-09-15T01:00:00Z', note: 'fixture' }] }, async (page, observed) => {
+    await openView(page, 'log');
+    await page.locator('.log-help > summary').click();
+    await page.click('.log-help .link-button');
+    await page.waitForSelector('#calc.active');
+    for (const [id, value] of Object.entries({ partWeight: 2, runnerWeight: 8, cavityCount: 36 })) await page.fill('#' + id, String(value));
+    await page.click('button[onclick="applyWeightToLog()"]');
+    observed.row = await page.evaluate(() => JSON.parse(localStorage.getItem('processLog'))[0]);
+    assert.equal(Number(observed.row.partWeight), 2);
+    assert.equal(observed.row.note, 'fixture');
+  });
+
   await runCase('myai-first-visit-mobile-context', 'First mobile My AI visit remembers the calculator tab from actual navigation buttons', {}, async (page, observed) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openView(page, 'calc');
@@ -324,8 +372,8 @@ try {
   await browser.close();
   await new Promise(done => server.close(done));
   const report = {
-    reviewed: new Date().toISOString(), scope: ['proc', 'hist', 'ana', 'calc', 'props', 'photos', 'myai-local'],
-    excluded: ['flash', 'equipment/3D', 'single-file bundle', 'external AI/API behavior'],
+    reviewed: new Date().toISOString(), scope: ['proc', 'hist', 'ana', 'calc', 'props', 'photos', 'log', 'myai-local'],
+    excluded: ['equipment/3D', 'single-file bundle', 'external AI/API behavior'],
     isolation: 'Fresh browser contexts and synthetic localStorage/files. All browser external requests blocked or fulfilled with fixtures. Vendored Chart.js is served locally; no external network, provider request or credential used.',
     testOnlyInstrumentation: 'Expose unchanged myaiExecTool in the existing localhost-only test hook; no production file altered.',
     chartVersion: '4.4.0', sourceSha256: { 'index.html': createHash('sha256').update(html).digest('hex'), 'custom.js': createHash('sha256').update(customSource).digest('hex') },
