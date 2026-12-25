@@ -94,7 +94,7 @@ async function screenshot(page, name) {
 }
 async function contentContract(page) {
   return page.evaluate(() => ({ language: document.documentElement.lang,
-    tabs: [...document.querySelectorAll('button.tab[data-tab]')].map(button => [button.dataset.tab, button.textContent.trim()]),
+    menu: [...document.querySelectorAll('#mainNav button,#viewNav button,#mobileTabBar button,#openAI')].map(button => button.textContent.trim()), pages: [...PHANavigation.tabs],
     grades: [...document.querySelector('#grade').options].map(option => [option.value, option.textContent]),
     processes: [...document.querySelector('#process').options].map(option => [option.value, option.textContent]),
     knowledge: window.PHA_TROUBLESHOOTING_DATA.map(item => [item.id, item.review_version]),

@@ -16,6 +16,7 @@ const FILES_TO_COPY = [
   'overrides.css',
   'workspace.css',
   'workspace.js',
+  'navigation.js',
   'custom.js',
   'troubleshooting-data.js',
   'troubleshooting-visuals-data.js',

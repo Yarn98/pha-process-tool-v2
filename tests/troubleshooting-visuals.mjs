@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,relative,extname} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import { openView } from './support/open-view.mjs';
 
 const root=resolve(process.env.PHA_TEST_ROOT||'.'),out=resolve('output/playwright/troubleshooting-visuals');await mkdir(out,{recursive:true});
 const data=JSON.parse(await readFile(resolve(root,'data/troubleshooting_visuals.json'),'utf8')),kb=JSON.parse(await readFile(resolve(root,'data/troubleshooting_kb.json'),'utf8'));
@@ -15,7 +16,7 @@ const checks=[],errors=[],snapshots=[];
 const record=name=>{checks.push(name);console.log('PASS',name);};
 const state=page=>page.evaluate(()=>PHATroubleVisuals.getState());
 async function unlock(page){if(await page.locator('#passwordGate').isVisible()){await page.locator('#passwordGateInput').fill(gate[1]);await page.locator('#passwordGateSubmit').click();}}
-async function app(context){const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.route('https://tars-api.sorisem98.workers.dev/api/grades',r=>r.fulfill({json:[]}));await page.goto(origin,{waitUntil:'domcontentloaded'});await unlock(page);if(await page.locator('.tab[data-tab="ts"]').isVisible())await page.locator('.tab[data-tab="ts"]').click();else{await page.locator('#moreBtn').tap();assert.equal(await page.locator('#moreBtn').getAttribute('aria-expanded'),'true');await page.locator('#morePopover [data-tab="ts"]').tap();assert.equal(await page.locator('#moreBtn').getAttribute('aria-expanded'),'false');}await page.waitForSelector('[data-ts-open]');return page;}
+async function app(context){const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.route('https://tars-api.sorisem98.workers.dev/api/grades',r=>r.fulfill({json:[]}));await page.goto(origin,{waitUntil:'domcontentloaded'});await unlock(page);await openView(page,'ts',{tap:await page.locator('#mobileTabBar').isVisible()});await page.waitForSelector('[data-ts-open]');return page;}
 async function open(page,id,tab='compare',caseId){await page.evaluate(({id,tab,caseId})=>PHATroubleVisuals.open(id,{tab,caseId}),{id,tab,caseId});}
 async function ready(page,expected='ready'){await page.waitForFunction(()=>['ready','fallback'].includes(PHATroubleVisuals.getState()?.modelState));assert.equal((await state(page)).modelState,expected);}
 async function close(page){await page.locator('#tsVisualClose').click();await page.waitForFunction(()=>PHATroubleVisuals.getState()===null);}
@@ -101,9 +102,9 @@ try{
   const oc=await browser.newContext({viewport:{width:1280,height:1000},reducedMotion:'reduce'}),op=await app(oc);
   await op.evaluate(()=>localStorage.setItem('ts-visual-retention-fixture','preserve'));
   await op.evaluate(async()=>{await navigator.serviceWorker.ready;});
-  await op.waitForFunction(async()=>{const cache=await caches.open('pha-cache-v42-equipment');const keys=await cache.keys();return keys.some(k=>k.url.includes('thermoforming.glb?v=42'))&&keys.some(k=>k.url.includes('troubleshooting-viewer.js?v=42'));},{},{timeout:60000});
-  await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await op.locator('.tab[data-tab="ts"]').click();await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await oc.setOffline(true);await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await op.locator('.tab[data-tab="ts"]').click();
+  await op.waitForFunction(async()=>{const cache=await caches.open('pha-cache-v43-equipment');const keys=await cache.keys();return keys.some(k=>k.url.includes('thermoforming.glb?v=43'))&&keys.some(k=>k.url.includes('troubleshooting-viewer.js?v=43'));},{},{timeout:60000});
+  await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await openView(op,'ts');await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await oc.setOffline(true);await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await openView(op,'ts');
   for(const entry of data.entries){await open(op,entry.kb_id,'model');await ready(op);assert.ok((await state(op)).compatible);await close(op);}
   assert.equal(await op.evaluate(()=>localStorage.getItem('ts-visual-retention-fixture')),'preserve');await oc.close();
   record('Service-worker offline reload covers all 16 models and preserves local records');

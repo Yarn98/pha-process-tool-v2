@@ -3,6 +3,7 @@ import { createReadStream, existsSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { extname, join, normalize, relative, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { openView } from './support/open-view.mjs';
 
 const root = resolve('.');
 
@@ -85,16 +86,7 @@ async function unlock(page) {
 }
 
 async function openMyAI(page) {
-  const desktopTab = page.locator('.tabs [data-tab="myai"]').first();
-  if (await desktopTab.isVisible()) {
-    await desktopTab.click();
-  } else if (await page.locator('#moreBtn').isVisible()) {
-    await page.locator('#moreBtn').click();
-    await page.locator('#morePopover [data-tab="myai"]').click();
-  } else {
-    await page.evaluate(() => window.switchTab('myai'));
-  }
-  await page.waitForSelector('#myai.active');
+  await openView(page, 'myai');
   await page.waitForFunction(() => window.__phaMyAITestHooks);
 }
 

@@ -6,7 +6,6 @@
  * Exposes globals:
  *   window.PHA_DATA_BRIDGE       – unified data/navigation API
  *   window.updateGuideLinks      – call from rebuildForm() in index.html
- *   window.applyAutoClassification – call when compounding tab activates
  *   window._cgApplyPreset        – programmatic fill of compounding ST-1 inputs
  *
  * Load order: after straw-guide.js, before </body>
@@ -173,7 +172,7 @@
             t('현재 선택 Grade','Selected Grade') + ': <strong>' + escHtml(grade) + '</strong> → ' + escHtml(summary) +
           '</span>' +
           '<button class="btn secondary" style="font-size:12px;padding:5px 10px"' + (components.length?'':' disabled') +
-                  ' onclick="window._cgApplyPreset(' + JSON.stringify(preset) + ')">' +
+                  ' onclick="window._cgApplyPreset(' + escHtml(JSON.stringify(preset)) + ')">' +
             t('자동 입력','Auto-fill') +
           '</button>' +
         '</div>' +
@@ -211,7 +210,7 @@
         '<div class="guide-links-row">' +
           '<span class="guide-links-label">' + t('관련 가이드','Related Guides') + '</span>' +
           '<button class="btn secondary guide-links-btn"' +
-                  ' onclick="(function(){ switchTab(\'compounding\'); if(typeof applyAutoClassification===\'function\') setTimeout(applyAutoClassification,120); })()">' +
+                  ' onclick="switchTab(\'compounding\')">' +
             t('컴파운딩 가이드','Compounding Guide') +
           '</button>' +
           strawBtn +
@@ -234,7 +233,6 @@
   /* ── Expose globals ───────────────────────────────────────────────────── */
 
   window.updateGuideLinks        = updateGuideLinks;
-  window.applyAutoClassification = applyAutoClassification;
   window._cgApplyPreset          = _cgApplyPreset;
 
   /* ── Init ─────────────────────────────────────────────────────────────── */
@@ -242,11 +240,9 @@
   window.addEventListener('load', function () {
     updateGuideLinks();
 
-    // Auto-classify when switching to compounding tab
-    document.querySelectorAll('.tab, .mtb-item, #morePopover button').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        if (btn.dataset.tab === 'compounding') setTimeout(applyAutoClassification, 200);
-      });
+    // Whichever way the compounding page opens, show how the chosen grade is classified.
+    window.addEventListener('pha-tab-change', function (event) {
+      if (event.detail === 'compounding') applyAutoClassification();
     });
 
     // ── TARS API: merge grades into material registry (graceful fallback) ──

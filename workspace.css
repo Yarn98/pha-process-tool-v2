@@ -46,17 +46,26 @@ body .tars-masthead {position:static;background:var(--forest);border:0;color:whi
 .tars-masthead :is(.tars-lang-btn,.view-toggle button) {font:600 12px var(--ui);letter-spacing:0;text-transform:none;min-height:32px;color:#e0f3ee!important;padding:6px 10px!important;background:none}
 .tars-masthead :is(.tars-lang-btn,.view-toggle button).active {background:#e4f6ef!important;color:var(--forest)!important}
 .tars-masthead button:focus-visible {outline:2px solid #70ddff!important;outline-offset:-3px}
-#findOpen {display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;color:white;border:1px solid #638f84;background:#ffffff0f;font:14px var(--ui);border-radius:6px}
+#findOpen,#openAI {display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;color:white;border:1px solid #638f84;background:#ffffff0f;font:14px var(--ui);border-radius:6px}
 #findOpen kbd {font:12px var(--ui);color:#cee8dd;border-left:1px solid #5d897c;padding-left:10px}
-#findOpen:hover {background:#ffffff24}
-.main .tabs {margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter);background:white;gap:clamp(0px,1.25vw,22px);border-color:var(--rule)!important;scrollbar-width:thin;flex-wrap:wrap}
-.main .tabs .tab {font-size:14px;min-height:46px;font-weight:500;padding:10px 6px!important;border-bottom-width:3px!important;color:var(--ink-soft)!important}
+#openAI {gap:7px;white-space:nowrap}
+#openAI.active {background:#e4f6ef;color:var(--forest)}
+:is(#findOpen,#openAI:not(.active)):hover {background:#ffffff24}
+.main .tabs {margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter);background:white;gap:clamp(6px,1.6vw,28px);border-color:var(--rule)!important}
+.main .tabs .tab {font-size:16px;min-height:48px;font-weight:500;padding:10px 8px!important;border-bottom-width:3px!important;color:var(--ink-soft)!important}
 .main .tabs .tab.active {border-bottom-color:var(--accent)!important;color:var(--accent)!important;font-weight:700}
 .main .tabs .tab:hover {color:var(--accent)!important;background:var(--paper-2)}
 .main .tabs .tab:focus-visible {outline-offset:-3px}
+.view-nav {display:flex;gap:6px;margin-inline:calc(-1 * var(--gutter));padding:8px var(--gutter);background:white;border-bottom:1px solid var(--rule)}
+.view-nav[hidden] {display:none}
+.view-tab {min-height:38px;padding:7px 14px;border:1px solid var(--rule);border-radius:6px;background:white;color:var(--ink-soft);font:500 14px/1.35 var(--ui);word-break:keep-all}
+.view-tab:hover {border-color:var(--accent);color:var(--accent)}
+.view-tab.active {background:var(--wash);border-color:var(--accent);color:var(--accent);font-weight:700}
+/* Kept for the code that reads the chosen process; the view row is what people use. */
+.state-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .main>.tabpage:not(#proc) {background:white;padding:20px;margin-top:18px;border:1px solid var(--rule);border-radius:10px}
-#selection {align-items:end;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin:12px 0}
-#selection:has(#moldModeWrap:not([hidden])) {grid-template-columns:1.2fr 1fr 1fr}
+#selection {align-items:end;grid-template-columns:minmax(0,1fr);gap:6px 20px;margin:12px 0}
+#selection:has(#moldModeWrap:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr))}
 #selection .group {min-width:0}
 #selection select {min-height:44px;font-weight:600;background-color:#fff!important}
 #selection label {margin-bottom:5px}
@@ -188,18 +197,11 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 #calc [role=status][data-pending] {color:var(--muted)!important;font-weight:400}
 @media(max-width:1200px) {
   .tars-masthead .tars-apps {display:none}
-  .main .tabs {gap:0 2px}
-  .main .tabs .tab {font-size:13px;flex:1 0 auto;min-height:44px;padding-inline:4px!important}
   #workNav button {font-size:13px;gap:5px;padding:8px}
   #entry,#processAtlas {padding:14px}
   #entry {--gap:10px;--cols:minmax(0,1fr) minmax(88px,.75fr) minmax(0,1.1fr)}
   .work-grid {gap:12px}
   #processAtlas .atlas-step {flex-direction:column;align-items:center;gap:2px}
-}
-@media(min-width:769px) and (max-width:1000px) {
-  .main .tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-  .main .tabs .tab {white-space:normal}
-  .force-mobile .main .tabs {display:none}
 }
 @media(max-width:999px) {
   .work-grid {grid-template-columns:minmax(0,1fr)}
@@ -217,12 +219,18 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   .main>.tabpage:not(#proc) {padding:12px;margin:10px 0}
   .tars-masthead .tars-masthead-inner {min-height:56px;gap:9px;padding:6px var(--gutter)}
   .tars-masthead .tars-wordmark {gap:5px}
-  .tars-masthead .tars-wordmark-text {font-size:15px}
+  .tars-masthead .tars-wordmark-text {display:none}
   .tars-masthead .tars-wordmark-mark {width:14px;height:14px;border-width:3px}
   .tars-masthead h1 {font-size:16px;padding-left:9px}
   .tars-masthead-tools {gap:6px}
-  .tars-masthead .view-toggle,#findOpen [data-ui] {display:none}
-  #findOpen {padding:0;justify-content:center;width:44px;height:44px;border:0;background:none}
+  .tars-masthead .view-toggle,#findOpen [data-ui],#openAI span:last-child {display:none}
+  #findOpen,#openAI {padding:0;justify-content:center;width:44px;height:44px;border:0;background:none}
+  .view-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-block:7px}
+  .view-nav[hidden] {display:none}
+  .view-nav[data-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view-nav[data-count="3"] {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .view-tab {min-height:44px;padding:5px 3px;font-size:13px}
+  .view-nav[data-count="8"] .view-tab {padding-inline:1px;font-size:12.5px}
   .tars-masthead .tars-lang-btn {min-width:42px;min-height:42px;padding:6px!important}
   .tars-masthead .tars-lang-toggle {border-radius:5px}
   #proc {margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter)}
@@ -276,13 +284,15 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   body:has(#proc.active) #mobileTabBar {padding-right:56px}
   body:has(#proc.active) .fab {display:flex;font:600 13px var(--ui)}
   #saveMessage {bottom:calc(76px + env(safe-area-inset-bottom))}
-  #morePopover {bottom:calc(64px + env(safe-area-inset-bottom));max-height:70dvh;overflow:auto;z-index:1003}
-  #morePopover button {min-height:44px}
-  #morePopover button.active {color:var(--accent);background:var(--wash)}
 }
 @media(max-width:379px) {
+  .view-nav[data-count="8"] .view-tab {font-size:11.5px}
   :root {--gutter:8px}
-  .tars-masthead .tars-wordmark-text {display:none}
+  .tars-masthead .tars-wordmark {display:none}
+  .tars-masthead h1 {font-size:15px;padding:0;border:0}
+  .tars-masthead .tars-masthead-inner {gap:6px}
+  .tars-masthead-tools {gap:2px}
+  .tars-masthead .tars-lang-btn {min-width:38px}
   #selection .group:has(#grade) {grid-template-columns:minmax(0,1fr);gap:3px}
   #entry,#processAtlas {padding:10px}
   #entry {--gap:7px;--cols:minmax(0,1.05fr) minmax(68px,.84fr) minmax(0,1.1fr)}

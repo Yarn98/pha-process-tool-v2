@@ -487,14 +487,6 @@ tr:hover { background: var(--paper-2) !important; }
     box-shadow: none !important;
   }
 }
-.more-popover {
-  background: var(--paper) !important;
-  border: var(--hair) solid var(--rule-strong) !important;
-  border-radius: var(--rad-sm) !important;
-  box-shadow: 0 2px 8px rgba(26,24,20,0.12) !important;
-}
-
-/* ── 23. Photo upload area. */
 
 /* ── 24. Kill remaining gradients, shadows, animations that
        bleed through more specific selectors. */

@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, relative, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { openView } from './support/open-view.mjs';
 
 // Isolated fixtures only: no saved browser profile, provider calls, or real records.
 // A test-only bridge exposes the existing private local tool dispatcher. Its code
@@ -154,9 +155,9 @@ try {
 
   await runCase('history-existing-malformed-preserved', 'Already stored malformed rows do not break navigation or get silently removed', { pha_hist: [fixtureRows[0], null, { ts: '2026-09-03', grade: 'LOCAL', proc: 'injection', params: null }] }, async (page, observed) => {
     const original = await page.evaluate(() => localStorage.getItem('pha_hist'));
-    await page.click('.tabs [data-tab="hist"]');
+    await openView(page, 'hist');
     observed.rows = await page.locator('#histBody tr').count();
-    await page.click('.tabs [data-tab="ana"]');
+    await openView(page, 'ana');
     await page.locator('[data-lang-choice="en"]').click();
     assert.equal(await page.evaluate(() => localStorage.getItem('pha_hist')), original);
     assert.equal(observed.rows, 3);
@@ -165,10 +166,10 @@ try {
 
   await runCase('history-malformed-container-recoverable', 'A malformed stored history container remains recoverable through export', { pha_hist: { recovery_fixture: true } }, async (page, observed) => {
     const original = await page.evaluate(() => localStorage.getItem('pha_hist'));
-    await page.click('.tabs [data-tab="ana"]');
+    await openView(page, 'ana');
     observed.message = await page.locator('#anaText').innerText();
     assert.match(observed.message, /보존|preserved/);
-    await page.click('.tabs [data-tab="proc"]');
+    await openView(page, 'proc');
     const downloadReady = page.waitForEvent('download');
     await page.click('button[onclick="exportHistory()"]');
     const download = await downloadReady;
@@ -202,7 +203,7 @@ try {
   });
 
   await runCase('analysis-zero-is-data-and-empty-clears', 'Measured zero remains data; empty and nonnumeric fields are excluded; empty history clears the previous chart', { pha_hist: fixtureRows.map(row => ({ ...row, params: { measured: 0, blank: '', invalid: 'unknown' } })) }, async (page, observed) => {
-    await page.click('.tabs [data-tab="ana"]');
+    await openView(page, 'ana');
     observed = Object.assign(observed, await page.evaluate(() => ({ values: Chart.getChart($('anaChart')).data.datasets[0].data, options: Array.from($('anaParamSelect').options, option => option.value) })));
     assert.deepEqual(observed.values, [0, 0]);
     assert.deepEqual(observed.options, ['measured']);
@@ -270,9 +271,9 @@ try {
   });
 
   await runCase('myai-local-tab-context-and-control', 'My AI local tools read current inputs, preserve the work tab, and honor control permission', { pha_hist: [fixtureRows[0]] }, async (page, observed) => {
-    await page.click('.tabs [data-tab="calc"]');
+    await openView(page, 'calc');
     await page.fill('#kpi_rate', '17');
-    await page.click('.tabs [data-tab="myai"]');
+    await openView(page, 'myai');
     observed.initial = await page.evaluate(() => __phaMyAITestHooks.execLocalTool('get_current_tab_context', {}));
     observed.blocked = await page.evaluate(() => __phaMyAITestHooks.execLocalTool('set_tab_inputs', { tab: 'calc', values: { kpi_rate: 20 } }));
     assert.ok(observed.blocked.error);
@@ -287,14 +288,34 @@ try {
     assert.equal(observed.initial['입력'].find(input => input.id === 'kpi_rate').value, '17');
   });
 
+  await runCase('myai-tab-names', 'My AI opens pages by spaced or earlier menu names and refuses unknown ones without blanking the app', {}, async (page, observed) => {
+    await openView(page, 'myai');
+    await page.check('#myaiAllowControl');
+    const go = value => page.evaluate(async value => {
+      const result = await __phaMyAITestHooks.execLocalTool('update_tars_feature', { action: 'set_tab', value });
+      return { ...result, pages: [...document.querySelectorAll('.tabpage.active')].map(node => node.id) };
+    }, value);
+    for (const [name, tab] of [['공정 조건', 'proc'], ['이력 관리', 'hist'], ['물성 DB', 'props'], ['Flash Control', 'flash']]) {
+      const result = await go(name);
+      assert.equal(result.tab, tab, name); assert.deepEqual(result.pages, [tab], name);
+    }
+    observed.unknown = await go('없는 화면');
+    assert.match(observed.unknown.error, /unknown tab/); assert.deepEqual(observed.unknown.pages, ['flash']);
+  });
+
+  await runCase('compounding-banner-autofill', 'Opening Compounding shows the selected grade and Auto-fill enters its verified composition', {}, async (page, observed) => {
+    await page.selectOption('#grade', 'S1000P');
+    await openView(page, 'compounding');
+    await page.locator('#phaBridge_classifyBanner button').click();
+    observed.s1000p = await page.inputValue('#cg_h_s1000p');
+    assert.equal(observed.s1000p, '100');
+  });
+
   await runCase('myai-first-visit-mobile-context', 'First mobile My AI visit remembers the calculator tab from actual navigation buttons', {}, async (page, observed) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const calcButton = page.locator('.mtb-item[data-tab="calc"]');
-    if (await calcButton.isVisible()) await calcButton.click();
-    else { await page.click('#moreBtn'); await page.click('#morePopover [data-tab="calc"]'); }
+    await openView(page, 'calc');
     await page.fill('#kpi_rate', '19');
-    await page.click('#moreBtn');
-    await page.click('#morePopover [data-tab="myai"]');
+    await openView(page, 'myai');
     observed.context = await page.evaluate(() => __phaMyAITestHooks.execLocalTool('get_current_tab_context', {}));
     assert.equal(observed.context.tab, 'calc');
     assert.equal(observed.context['입력'].find(input => input.id === 'kpi_rate').value, '19');

@@ -107,10 +107,6 @@
   .mtb-item{display:flex;flex-direction:column;align-items:center;border:0;background:transparent;padding:6px 4px;font-size:20px;color:#6b7280;cursor:pointer;min-width:56px;gap:2px}
   .mtb-item span{font-size:10px;font-weight:600}
   .mtb-item.active{color:var(--primary)}
-  .more-popover{position:fixed;bottom:62px;right:8px;background:#fff;border-radius:12px;box-shadow:0 -4px 20px rgba(0,0,0,.15);padding:8px;z-index:1001;min-width:180px}
-  .more-popover.hidden{display:none}
-  .more-popover button{display:block;width:100%;text-align:left;padding:12px 16px;border:0;background:transparent;font-size:14px;cursor:pointer;border-radius:8px;font-weight:600}
-  .more-popover button:hover{background:#f3f4f6}
   /* Checklist UX improvements */
   .checklist-checkbox{width:44px;height:44px;min-width:44px;min-height:44px;cursor:pointer;accent-color:var(--secondary)}
   .checklist-item{transition:all .3s;cursor:pointer}
@@ -260,22 +256,23 @@
     .log-header{flex-direction:column;align-items:stretch}
   }
 </style>
-<link rel="stylesheet" href="./tokens.css?v=42">
-<link rel="stylesheet" href="./overrides.css?v=42">
+<link rel="stylesheet" href="./tokens.css?v=43">
+<link rel="stylesheet" href="./overrides.css?v=43">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5D3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=42" defer></script>
+<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=43" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.185.1/build/three.module.js"}}</script>
-<script src="process-evidence.js?v=42"></script>
-<link rel="stylesheet" href="process-atlas.css?v=42">
-<link rel="stylesheet" href="crystallization-panel.css?v=42">
-<link rel="stylesheet" href="troubleshooting-visuals.css?v=42">
-<link rel="stylesheet" href="vent-guide.css?v=42">
-<link rel="stylesheet" href="flash-guide.css?v=42">
-<link rel="stylesheet" href="workspace.css?v=42">
+<script src="process-evidence.js?v=43"></script>
+<script src="navigation.js?v=43"></script>
+<link rel="stylesheet" href="process-atlas.css?v=43">
+<link rel="stylesheet" href="crystallization-panel.css?v=43">
+<link rel="stylesheet" href="troubleshooting-visuals.css?v=43">
+<link rel="stylesheet" href="vent-guide.css?v=43">
+<link rel="stylesheet" href="flash-guide.css?v=43">
+<link rel="stylesheet" href="workspace.css?v=43">
 </head>
 <body class="app-locked">
 <a class="skip-link" href="#mainContent">본문 바로가기 / Skip to content</a>
@@ -309,6 +306,7 @@
       <button type="button" id="findOpen" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
         <span data-icon="search" aria-hidden="true"></span><span data-ui="find">빠른 찾기</span><kbd>Ctrl K</kbd>
       </button>
+      <button type="button" id="openAI"><span data-icon="chat" aria-hidden="true"></span><span>My AI</span></button>
       <div class="view-toggle"><button id="btnDesktop" class="active" onclick="setView('desktop')">PC</button><button id="btnMobile" onclick="setView('mobile')">Mobile</button></div>
       <div class="tars-lang-toggle" role="group" aria-label="Language / 언어">
         <button type="button" class="tars-lang-btn active" data-lang-choice="ko">KO</button>
@@ -320,19 +318,8 @@
 
 <div class="container">
   <main class="main" id="mainContent">
-    <nav class="tabs" aria-label="메뉴">
-      <button class="tab active" data-tab="proc" data-i18n="tab_proc">공정 조건</button>
-      <button class="tab" data-tab="ts" data-i18n="tab_ts">트러블슈팅</button>
-      <button class="tab" data-tab="hist" data-i18n="tab_hist">이력 관리</button>
-      <button class="tab" data-tab="ana" data-i18n="tab_ana">데이터 분석</button>
-      <button class="tab" data-tab="calc" data-i18n="tab_calc">계산기</button>
-      <button class="tab" data-tab="props" data-i18n="tab_props">물성 DB</button>
-      <button class="tab" data-tab="photos" data-i18n="tab_photos">사진</button>
-      <button class="tab" data-tab="flash" data-i18n="tab_flash">플래시 제어</button>
-      <button class="tab" data-tab="compounding" data-i18n="tab_comp">컴파운딩 가이드</button>
-      <button class="tab" data-tab="straw" data-i18n="tab_straw">스트로 가이드</button>
-      <button class="tab" data-tab="myai" data-i18n="tab_myai">My AI</button>
-    </nav>
+    <nav class="tabs" id="mainNav"></nav>
+    <nav class="view-nav" id="viewNav" hidden></nav>
 
     <!-- Process Conditions -->
     <section id="proc" class="tabpage active">
@@ -341,9 +328,10 @@
           <label for="grade" data-ui="grade">재료 · 그레이드</label>
           <select id="grade" onchange="rebuildForm()"></select>
         </div>
-        <div class="group">
+        <!-- Holds the chosen process; the view row under the menu is its visible control. -->
+        <div class="state-only" aria-hidden="true">
           <label for="process" data-i18n="process">가공 유형</label>
-          <select id="process" onchange="rebuildForm()">
+          <select id="process" tabindex="-1" onchange="rebuildForm()">
             <option value="sheet">시트 압출 (Sheet)</option>
             <option value="extrusion">프로파일/일반 압출 (Extrusion)</option>
             <option value="injection">사출 성형 (Injection)</option>
@@ -445,7 +433,7 @@
     <!-- History -->
     <section id="hist" class="tabpage">
       <div class="history-tools">
-        <h2 data-i18n="tab_hist">이력 관리</h2>
+        <h2 data-i18n="hist_head">저장 이력</h2>
         <input type="search" id="historyQuery" aria-controls="histBody" autocomplete="off">
         <span id="historyCount" role="status"></span>
         <button type="button" class="btn secondary" onclick="exportHistory()" data-ui="exportAll">전체 내보내기</button>
@@ -466,7 +454,7 @@
 
     <!-- Analysis -->
     <section id="ana" class="tabpage">
-      <div style="margin:24px 0"><h3><span data-i18n="ana_head">데이터 분석</span></h3></div>
+      <div style="margin:24px 0"><h3><span data-i18n="ana_head">추이 분석</span></h3></div>
       <div class="card" id="anaCard"><div id="anaText" class="hint">분석 데이터 로딩 중...</div>
         <button id="anaStart" type="button" class="btn primary" onclick="switchTab('proc')" data-ui="start" hidden>공정 조건 열기</button>
       </div>
@@ -922,22 +910,7 @@
 </div>
 
 <!-- Mobile Bottom Tab Bar -->
-<nav id="mobileTabBar" class="mobile-tab-bar">
-  <button class="mtb-item active" data-tab="proc"><span class="mtb-n">01</span><span>공정조건</span></button>
-  <button class="mtb-item" data-tab="hist"><span class="mtb-n">02</span><span>이력</span></button>
-  <button class="mtb-item" data-tab="calc"><span class="mtb-n">03</span><span>계산기</span></button>
-  <button class="mtb-item" data-tab="flash"><span class="mtb-n">04</span><span>플래시</span></button>
-  <button class="mtb-item" data-tab="more" id="moreBtn" aria-controls="morePopover" aria-expanded="false"><span class="mtb-n">⋯</span><span>더보기</span></button>
-</nav>
-<div id="morePopover" class="more-popover hidden">
-  <button data-tab="ts" data-i18n="tab_ts_m">트러블슈팅</button>
-  <button data-tab="ana" data-i18n="tab_ana_m">데이터 분석</button>
-  <button data-tab="props" data-i18n="tab_props_m">물성 DB</button>
-  <button data-tab="photos" data-i18n="tab_photos_m">사진</button>
-  <button data-tab="compounding" data-i18n="tab_comp_m">컴파운딩</button>
-  <button data-tab="straw" data-i18n="tab_straw_m">스트로</button>
-  <button data-tab="myai" data-i18n="tab_myai_m">My AI</button>
-</div>
+<nav id="mobileTabBar" class="mobile-tab-bar"></nav>
 
 <!-- Lightbox for photo gallery -->
 <div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
@@ -948,42 +921,38 @@
 <script>
 /* ========= i18n ========= */
 const I18N = {
-  ko:{title:"PHA <em>공정</em> 조건·기록",tab_proc:"공정 조건",tab_ts:"트러블슈팅",tab_hist:"이력 관리",tab_ana:"데이터 분석",tab_calc:"계산기",tab_props:"물성 DB",tab_photos:"사진",tab_flash:"플래시 제어",tab_comp:"컴파운딩 가이드",tab_straw:"스트로 가이드",tab_myai:"My AI",
+  ko:{title:"PHA <em>공정</em> 조건·기록",
       series:"샘플 시리즈",process:"가공 유형",notes:"특이사항 메모",save:"저장 및 분석",export:"데이터 내보내기",reset:"초기화",
       param:"파라미터",current:"현재값",range:"참고 범위",status:"상태",ok:"정상",warn:"주의",crit:"위험",when:"날짜/시간",h_grade:"샘플",h_proc:"공정",h_key:"주요 파라미터",h_result:"결과",h_note:"메모",
-      ana_head:"데이터 분석",saved:"데이터가 저장되었습니다.",last:"마지막 업데이트",resetQ:"모든 입력을 초기화할까요?",
+      hist_head:"저장 이력",ana_head:"추이 분석",saved:"데이터가 저장되었습니다.",resetQ:"모든 입력을 초기화할까요?",
       photos_head:"사진 관리",photo_upload:"사진 업로드",
-      tab_ts_m:"트러블슈팅",tab_ana_m:"데이터 분석",tab_props_m:"물성 DB",tab_photos_m:"사진",tab_comp_m:"컴파운딩",tab_straw_m:"스트로",tab_myai_m:"My AI",
       json_import_ok:"JSON 가져오기 완료",json_format_err:"JSON 형식 오류",json_parse_err:"JSON 파싱 실패",csv_import_ok:"CSV 가져오기 완료",
       reco_reset_cur:"현재 공정의 수정값을 초기화했습니다.",reco_reset_all:"모든 수정값 초기화 완료",mat_import_ok:"물성 DB 가져오기 완료",
-      save_ok:"저장 완료",reset_ok:"초기화 완료",reset_all_ok:"전체 초기화 완료",input_all:"모든 값을 입력해주세요.",input_peak:"최대 사출압을 입력해주세요.",
+      save_ok:"저장 완료",reset_ok:"초기화 완료",reset_all_ok:"전체 초기화 완료",input_all:"모든 값을 입력해주세요.",
       no_log:"내보낼 로그 데이터가 없습니다.",no_log_save:"저장할 로그 데이터가 없습니다.",no_template:"저장된 템플릿이 없습니다.",
       tpl_saved:"템플릿이 저장되었습니다.",tpl_applied:"템플릿이 적용되었습니다.",tpl_deleted:"템플릿이 삭제되었습니다.",tpl_invalid:"올바른 번호를 입력하세요.",
       add_log_first:"먼저 로그를 추가해주세요.",weight_applied:"무게 데이터가 최신 로그에 적용되었습니다!",
       photo_too_big:"파일이 너무 큽니다 (최대 5MB)",photo_added:"사진이 추가되었습니다.",
       flash_title:"PHA 플래시 제어",
       flash_desc:"불량 위치와 발생 단계를 확인하고, 근거와 시험 결과로 다음 조치를 정합니다.",
-      flash_lang_notice:"아래 상세 내용은 현장 작업자용 한국어로 유지됩니다. 영문 전체 번역은 별도 세션에서 준비 중입니다.",
       flash_t0:"결함 알아보기",flash_t1:"점검·조정 순서",flash_t2:"계산 도구",flash_t3:"사출기 동작",
       flash_t4:"시험 체크리스트",flash_t5:"원인별 해결",flash_t6:"공정 로그",flash_t7:"근거·사용법",
       myai:{title:"My AI",intro:"LM Studio, Cerebras, OpenAI, Grok 또는 OpenAI-compatible API를 연결해 이 PHA 공정 앱의 계산기·데이터·가이드를 tool-calling으로 실행합니다. 설정과 대화는 이 브라우저에만 저장됩니다.",backend:"백엔드",lmUrl:"LM Studio 주소",model:"모델",test:"연결 테스트",unchecked:"미확인",lmNote:"PC에서는 localhost를 그대로 쓸 수 있습니다. 핸드폰/배포 HTTPS 페이지에서는 Cloudflare Tunnel 또는 Tailscale HTTPS 주소를 사용하세요.",apiProvider:"편집할 API 제공자",apiKey:"API 키",hybridBackends:"Hybrid 활성 백엔드",hybridChars:"이 글자 수 초과 시 클라우드/API",hybridKeywords:"복잡 요청 키워드",storageTitle:"개인 키와 기기 저장",storageNote:"API 키는 각 사용자가 직접 발급·관리합니다. 이 앱은 서버에 키를 저장하지 않으며, 아래 토글이 켜진 경우에만 현재 브라우저/기기의 localStorage에 저장합니다. 공용 기기에서는 끄고 사용 후 삭제하세요.",storeKeys:"API 키를 이 기기에 저장",storeKeysOn:"API 키 저장 켜짐 — 현재 브라우저/기기 localStorage에 저장됩니다.",storeKeysOff:"API 키 저장 꺼짐 — 입력한 키는 현재 페이지 세션에서만 사용되고 새로고침 후 사라질 수 있습니다.",deleteKeys:"저장된 API 키 삭제",deleteChat:"대화 기록 삭제",resetData:"My AI 데이터 초기화",deleteKeysOk:"API 키를 삭제했습니다.",deleteChatOk:"대화 기록을 삭제했습니다.",resetDataOk:"My AI 설정과 대화 기록을 초기화했습니다.",confirmDeleteKeys:"저장된 API 키를 삭제할까요?",confirmDeleteChat:"이 브라우저의 My AI 대화 기록을 삭제할까요?",confirmResetData:"이 브라우저의 My AI 설정, API 키, 동기화 코드, 대화 기록을 모두 초기화할까요?",allowControl:"앱 기능 제어 허용",personality:"어시스턴트 성격",advanced:"고급 · 검색 보강 · 커스텀 tool",searchUrl:"web_search 엔드포인트",customTools:"커스텀 tool",addTool:"tool 추가",sync:"기기 동기화 코드",syncNote:"내보내기 코드는 API 키 저장 토글이 켜진 경우에만 키를 포함합니다. 타인에게 공유하지 마세요.",export:"내보내기",copy:"복사",import:"가져오기",quickTab:"현재 탭 설명",quickResidence:"체류시간 계산",quickMaterial:"소재 정보",clearChat:"대화 초기화",send:"보내기",stop:"중지",idle:"대기 중",ready:"설정됨",incomplete:"미완성",testing:"테스트 중...",connected:"연결됨",failed:"실패",requesting:"요청 중...",toolRunning:"tool 실행: ",busy:"응답 대기 중입니다.",error:"오류",emptyResponse:"(빈 응답)",copyMsg:"복사",copiedMsg:"복사됨",startPrompt:"백엔드를 설정하고 대화를 시작하세요. 예: S1000P 물성과 권장 온도 알려줘.",inputPlaceholder:"구어체로 입력하세요. 예: 홀드업 2.5 L, 밀도 1100, 처리량 15 kg/h 체류시간은?",chatCleared:"대화 기록을 지웠습니다.",importOk:"설정을 가져왔습니다.",syncExported:"설정 코드를 만들었습니다.",syncParseFailed:"동기화 코드 해석 실패: ",syncStaged:"링크에 동기화 코드가 있습니다. 설정에서 확인 후 Import를 눌러 적용하세요 — API 키·앱 제어·커스텀 백엔드가 포함될 수 있습니다.",stopped:"중지됨.",toolLimit:"tool 호출 한도({max}) 초과",fallback:"실패 → {next} 폴백",singleBackendHint:"연결 실패 — endpoint/API 키를 확인하거나 Hybrid로 바꾸면 다른 백엔드로 폴백할 수 있습니다.",modelHint:"모델 (비우면 서버 첫 모델 자동)",cbUrl:"Cerebras API base URL",cbNote:"Cerebras 또는 Cloudflare AI Gateway의 OpenAI-호환 endpoint를 입력합니다. 키는 이 브라우저에만 저장됩니다.",subTitle:"구독형/API AI",hybridNote:"간단한 tool 호출·짧은 질문은 선택된 LM Studio를 우선 사용하고, 길거나 복잡한 요청은 준비된 클라우드/API 백엔드로 자동 분배합니다. 실패 시 다음 백엔드로 폴백합니다.",loadModels:"모델 불러오기",modelList:"모델 목록",loadingModels:"모델 불러오는 중…",models:"개 모델",modelsFallback:"추천 목록을 불러왔습니다",currentModel:"현재 입력값"}
   },
-  en:{title:"PHA <em>Process</em> Tool",tab_proc:"Process Conditions",tab_ts:"Troubleshooting",tab_hist:"History",tab_ana:"Data Analysis",tab_calc:"Calculators",tab_props:"Materials DB",tab_photos:"Photos",tab_flash:"Flash Control",tab_comp:"Compounding Guide",tab_straw:"Straw Guide",tab_myai:"My AI",
+  en:{title:"PHA <em>Process</em> Tool",
       series:"Sample Series",process:"Process Type",notes:"Process Notes",save:"Save & Analyze",export:"Export Data",reset:"Reset",
       param:"Parameter",current:"Current",range:"Reference",status:"Status",ok:"Normal",warn:"Warning",crit:"Critical",when:"Date/Time",h_grade:"Sample",h_proc:"Process",h_key:"Main Parameters",h_result:"Result",h_note:"Memo",
-      ana_head:"Data Analysis",saved:"Saved successfully.",last:"Last Update",resetQ:"Reset all inputs?",
+      hist_head:"Saved entries",ana_head:"Trends",saved:"Saved successfully.",resetQ:"Reset all inputs?",
       photos_head:"Photo Manager",photo_upload:"Upload Photos",
-      tab_ts_m:"Troubleshooting",tab_ana_m:"Analysis",tab_props_m:"Materials",tab_photos_m:"Photos",tab_comp_m:"Compounding",tab_straw_m:"Straw",tab_myai_m:"My AI",
       json_import_ok:"JSON import complete",json_format_err:"Invalid JSON format",json_parse_err:"JSON parse failed",csv_import_ok:"CSV import complete",
       reco_reset_cur:"Current process overrides have been reset.",reco_reset_all:"All overrides have been reset.",mat_import_ok:"Materials DB import complete",
-      save_ok:"Saved",reset_ok:"Reset complete",reset_all_ok:"Full reset complete",input_all:"Please fill in all fields.",input_peak:"Please enter max injection pressure.",
+      save_ok:"Saved",reset_ok:"Reset complete",reset_all_ok:"Full reset complete",input_all:"Please fill in all fields.",
       no_log:"No log data to export.",no_log_save:"No log data to save.",no_template:"No saved templates.",
       tpl_saved:"Template saved.",tpl_applied:"Template applied.",tpl_deleted:"Template deleted.",tpl_invalid:"Please enter a valid number.",
       add_log_first:"Please add a log entry first.",weight_applied:"Weight data applied to latest log!",
       photo_too_big:"File too large (max 5MB)",photo_added:"Photo added.",
       flash_title:"PHA Flash Control",
       flash_desc:"Identify the defect location and onset, then choose the next action from evidence and trial results.",
-      flash_lang_notice:"Detailed content below is maintained in Korean for field operators. A full English translation is scheduled; contact the TARS team for a narrated walk-through until then.",
       flash_t0:"Identify the defect",flash_t1:"Checks & adjustments",flash_t2:"Calculation tools",flash_t3:"Injection motion",
       flash_t4:"Trial checklist",flash_t5:"Cause-specific actions",flash_t6:"Process log",flash_t7:"Sources & use",
       myai:{title:"My AI",intro:"Connect LM Studio, Cerebras, OpenAI, Grok, or any OpenAI-compatible API and let the model call this PHA process app's calculators, data, and guide tools. Settings and chat stay in this browser only.",backend:"Backend",lmUrl:"LM Studio URL",model:"Model",test:"Test connection",unchecked:"Unchecked",lmNote:"On desktop you can use localhost. From a phone or deployed HTTPS page, use a Cloudflare Tunnel or Tailscale HTTPS URL.",apiProvider:"API provider to edit",apiKey:"API key",hybridBackends:"Hybrid enabled backends",hybridChars:"Use cloud/API over this length",hybridKeywords:"Complex-request keywords",storageTitle:"Personal keys and device storage",storageNote:"Each user creates and manages their own API key. This app does not store keys on a server; keys are saved only to this browser/device localStorage when the toggle below is on. Keep it off on shared devices and delete data after use.",storeKeys:"Save API keys on this device",storeKeysOn:"API key saving is on. Keys are stored in this browser/device localStorage.",storeKeysOff:"API key saving is off. Entered keys are used for this page session only and may disappear after reload.",deleteKeys:"Delete saved API keys",deleteChat:"Delete chat history",resetData:"Reset My AI data",deleteKeysOk:"API keys deleted.",deleteChatOk:"Chat history deleted.",resetDataOk:"My AI settings and chat history reset.",confirmDeleteKeys:"Delete saved API keys?",confirmDeleteChat:"Delete this browser's My AI chat history?",confirmResetData:"Reset this browser's My AI settings, API keys, sync code, and chat history?",allowControl:"Allow app control",personality:"Assistant personality",advanced:"Advanced · search and custom tools",searchUrl:"web_search endpoint",customTools:"Custom tools",addTool:"Add tool",sync:"Device sync code",syncNote:"Exported codes include API keys only when Save API keys is on. Do not share them.",export:"Export",copy:"Copy",import:"Import",quickTab:"Current tab",quickResidence:"Residence time",quickMaterial:"Material info",clearChat:"Clear chat",send:"Send",stop:"Stop",idle:"Idle",ready:"Ready",incomplete:"Incomplete",testing:"Testing...",connected:"Connected",failed:"Failed",requesting:"Requesting...",toolRunning:"Running tool: ",busy:"Waiting for response.",error:"Error",emptyResponse:"(empty response)",copyMsg:"Copy",copiedMsg:"Copied",startPrompt:"Configure a backend and start chatting. Example: explain S1000P material data and recommended temperatures.",inputPlaceholder:"Ask naturally. Example: residence time for hold-up 2.5 L, density 1100, throughput 15 kg/h?",chatCleared:"Chat history cleared.",importOk:"Settings imported.",syncExported:"Settings code created.",syncParseFailed:"Could not parse sync code: ",syncStaged:"A sync code was found in the link. Review it in Settings and press Import to apply — it may include API keys, app control, and a custom backend.",stopped:"Stopped.",toolLimit:"Tool round limit ({max}) exceeded",fallback:"failed -> fallback to {next}",singleBackendHint:"Connection failed. Check endpoint/API key, or switch to Hybrid to allow fallback.",modelHint:"Model (blank = server's first model)",cbUrl:"Cerebras API base URL",cbNote:"Use Cerebras directly or a Cloudflare AI Gateway OpenAI-compatible endpoint. The key is stored only in this browser.",subTitle:"Subscription / API AI",hybridNote:"Short tool calls and questions prefer the selected LM Studio; long or complex requests route to a ready cloud/API backend, falling back automatically on failure.",loadModels:"Load models",modelList:"Model list",loadingModels:"Loading models…",models:"models",modelsFallback:"Loaded suggested list",currentModel:"current"}
@@ -1948,11 +1917,6 @@ function renderFlashContent(){
 }
 
 /* ========= Tabs & events ========= */
-allSel('.tab').forEach(btn=> btn.addEventListener('click', e=>{
-  const to=e.currentTarget.dataset.tab;
-  if(typeof switchTab==='function'){switchTab(to);}
-  else{allSel('.tab').forEach(b=>b.classList.remove('active'));e.currentTarget.classList.add('active');allSel('.tabpage').forEach(p=>p.classList.remove('active'));$(to).classList.add('active');}
-}));
 document.addEventListener('input', e=>{ if(e.target && e.target.id && e.target.id.startsWith('f_')) refreshParamTable(); });
 function setLanguage(lang){
   if(lang!=='ko' && lang!=='en') return;
@@ -2577,9 +2541,8 @@ function applyPhaHandoffComposition(json){
        banner is visible. We only navigate if they aren't already
        somewhere within the flash tab group. */
     try{
-      const flashTab = document.querySelector('.tab[data-tab="flash"]');
-      if(flashTab && typeof flashTab.click === 'function') flashTab.click();
-      if(typeof showFlashTab === 'function') showFlashTab(6);
+      switchTab('flash');
+      showFlashTab(6);
     }catch(_){}
     return true;
   }catch(e){
@@ -3422,55 +3385,19 @@ function updateCharts() {
   processChart.update();
 }
 
-/* ========= Mobile Tab Bar ========= */
+/* ========= Page switching ========= */
+/* The menus and their names live in navigation.js; this only shows one page. */
 function switchTab(tabId){
-  allSel('.tab').forEach(b=>b.classList.remove('active'));
-  allSel('.tabpage').forEach(p=>p.classList.remove('active'));
-  const topTab=allSel('.tab').find(b=>b.dataset.tab===tabId);
-  if(topTab) topTab.classList.add('active');
   const page=$(tabId);
-  if(page) page.classList.add('active');
+  if(!page?.classList.contains('tabpage')){console.warn('Unknown page: '+tabId);return false;}
+  allSel('.tabpage').forEach(p=>p.classList.toggle('active',p===page));
   window.dispatchEvent(new CustomEvent('pha-tab-change',{detail:tabId}));
-  /* sync mobile tab bar */
-  document.querySelectorAll('.mtb-item').forEach(b=>{
-    b.classList.toggle('active',b.dataset.tab===tabId);
-  });
-  /* close more popover */
-  const pop=$('morePopover'); if(pop) pop.classList.add('hidden');
-  $('moreBtn')?.setAttribute('aria-expanded','false');
-  /* trigger chart init if switching to ana tab */
-  window.PHAWorkspace?.navigate(tabId);
+  window.scrollTo({top:0,behavior:'instant'});
   if(tabId==='ana') analyze();
   if(tabId==='myai' && typeof initMyAI==='function') initMyAI();
   window.PHAInjectionMotion?.syncSurface();
   window.PHAEquipmentMotion?.syncSurface();
-}
-function initMobileTabBar(){
-  document.querySelectorAll('.mtb-item').forEach(btn=>{
-    btn.addEventListener('click',function(){
-      const tab=this.dataset.tab;
-      if(tab==='more'){
-        $('morePopover').classList.toggle('hidden');
-        this.setAttribute('aria-expanded',String(!$('morePopover').classList.contains('hidden')));
-        return;
-      }
-      switchTab(tab);
-    });
-  });
-  document.querySelectorAll('#morePopover button').forEach(btn=>{
-    btn.addEventListener('click',function(){
-      switchTab(this.dataset.tab);
-    });
-  });
-  /* close popover on outside click */
-  document.addEventListener('click',function(e){
-    const pop=$('morePopover');
-    if(!pop||pop.classList.contains('hidden'))return;
-    if(!e.target.closest('#morePopover')&&!e.target.closest('[data-tab="more"]')){
-      pop.classList.add('hidden');
-      $('moreBtn')?.setAttribute('aria-expanded','false');
-    }
-  });
+  return true;
 }
 
 /* ========= Lightbox ========= */
@@ -3485,7 +3412,6 @@ function closeLightbox(){
 }
 
 // Navigation must work while images and other load-event resources are pending.
-initMobileTabBar();
 
 // Initialize on load
 window.addEventListener('load', () => {
@@ -3556,16 +3482,16 @@ window.addEventListener('load', () => {
     straw:['strawGuideContainer']
   };
   const MYAI_TAB_KNOWLEDGE = {
-    proc:{ label:{ko:'공정 조건',en:'Process Conditions'}, purpose:'선택 grade/process의 입력값과 출처 있는 참고범위 또는 사용자 기록을 비교한다. 범위 일치는 양품/안전 판정이 아니며 근거 없는 값은 추정하지 않는다.', outputSchema:{envelope:'sectioned',sections:['공정조건','상태판정','가이드']}, reading:'paramTable의 현재값/참고범위/출처를 읽고 제조사 조건과 현장 수정값을 구분한다.' },
-    ts:{ label:{ko:'트러블슈팅',en:'Troubleshooting'}, purpose:'증상별 원인, 진단, 빠른 조치, 근본 해결을 조회한다.', outputSchema:{envelope:'sectioned',sections:['증상','원인','조치']}, reading:'window.tsData 또는 렌더된 troubleshooting 카드에서 근거를 가져온다.' },
-    hist:{ label:{ko:'이력 관리',en:'History'}, purpose:'localStorage pha_hist 공정 기록을 요약하고 최근 경향을 확인한다.', outputSchema:{envelope:'sectioned',sections:['최근이력','패턴','조치']}, reading:'최근 200건 렌더와 원본 history를 함께 본다.' },
-    ana:{ label:{ko:'데이터 분석',en:'Data Analysis'}, purpose:'저장 이력의 최근 업데이트와 선택 파라미터 추세를 설명한다.', outputSchema:{envelope:'sectioned',sections:['데이터상태','트렌드','주의']}, reading:'anaText와 chart 대상 파라미터를 확인한다.' },
-    calc:{ label:{ko:'계산기',en:'Calculators'}, purpose:'체류시간, 냉각시간, 블로운필름 두께/DDR 계산을 수행한다.', outputSchema:{envelope:'sectioned',sections:['계산값','입력','해석']}, reading:'계산은 tool 결과를 기준으로 답한다.' },
-    props:{ label:{ko:'물성 DB',en:'Materials DB'}, purpose:'S1000P/A1000P/CA1180P/CB0104A 등 material DB의 물성을 조회한다.', outputSchema:{envelope:'property',properties:['density_g_cm3','MFR_g_10min_190_2_16','Tm_C','tensile_MPa','elongation_%','HDT_C']}, reading:'get_material_info 또는 get_material_db를 사용한다.' },
-    photos:{ label:{ko:'사진',en:'Photos'}, purpose:'현장 사진 목록/메타를 읽어 기록 맥락을 보강한다.', outputSchema:{envelope:'sectioned',sections:['사진','관찰','다음조치']}, reading:'photoGrid의 렌더 텍스트와 이미지 개수를 확인한다.' },
-    flash:{ label:{ko:'플래시 제어',en:'Flash Control'}, purpose:'플래시 점검을 위한 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 사용자가 입력한 보압비 환산값을 계산한다.', outputSchema:{envelope:'sectioned',sections:['계산값','권장','조치']}, reading:'flash 계산 tool 결과와 렌더된 recommendation을 함께 사용한다.' },
-    compounding:{ label:{ko:'컴파운딩 가이드',en:'Compounding Guide'}, purpose:'grade별 H/S/F 분류, 배합 가이드, 경고를 설명한다.', outputSchema:{envelope:'sectioned',sections:['분류','가이드','주의']}, reading:'PHA_DATA_BRIDGE.classifyForCompounding을 우선 사용한다.' },
-    straw:{ label:{ko:'스트로 가이드',en:'Straw Guide'}, purpose:'스트로 압출/성형 guide 컨텍스트를 읽고 공정 조치를 제안한다.', outputSchema:{envelope:'sectioned',sections:['조건','가이드','주의']}, reading:'strawGuideContainer 렌더 내용을 사용한다.' }
+    proc:{ purpose:'선택 grade/process의 입력값과 출처 있는 참고범위 또는 사용자 기록을 비교한다. 범위 일치는 양품/안전 판정이 아니며 근거 없는 값은 추정하지 않는다.', outputSchema:{envelope:'sectioned',sections:['공정조건','상태판정','가이드']}, reading:'paramTable의 현재값/참고범위/출처를 읽고 제조사 조건과 현장 수정값을 구분한다.' },
+    ts:{ purpose:'증상별 원인, 진단, 빠른 조치, 근본 해결을 조회한다.', outputSchema:{envelope:'sectioned',sections:['증상','원인','조치']}, reading:'window.tsData 또는 렌더된 troubleshooting 카드에서 근거를 가져온다.' },
+    hist:{ purpose:'localStorage pha_hist 공정 기록을 요약하고 최근 경향을 확인한다.', outputSchema:{envelope:'sectioned',sections:['최근이력','패턴','조치']}, reading:'최근 200건 렌더와 원본 history를 함께 본다.' },
+    ana:{ purpose:'저장 이력의 최근 업데이트와 선택 파라미터 추세를 설명한다.', outputSchema:{envelope:'sectioned',sections:['데이터상태','트렌드','주의']}, reading:'anaText와 chart 대상 파라미터를 확인한다.' },
+    calc:{ purpose:'체류시간, 냉각시간, 블로운필름 두께/DDR 계산을 수행한다.', outputSchema:{envelope:'sectioned',sections:['계산값','입력','해석']}, reading:'계산은 tool 결과를 기준으로 답한다.' },
+    props:{ purpose:'S1000P/A1000P/CA1180P/CB0104A 등 material DB의 물성을 조회한다.', outputSchema:{envelope:'property',properties:['density_g_cm3','MFR_g_10min_190_2_16','Tm_C','tensile_MPa','elongation_%','HDT_C']}, reading:'get_material_info 또는 get_material_db를 사용한다.' },
+    photos:{ purpose:'현장 사진 목록/메타를 읽어 기록 맥락을 보강한다.', outputSchema:{envelope:'sectioned',sections:['사진','관찰','다음조치']}, reading:'photoGrid의 렌더 텍스트와 이미지 개수를 확인한다.' },
+    flash:{ purpose:'플래시 점검을 위한 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 사용자가 입력한 보압비 환산값을 계산한다.', outputSchema:{envelope:'sectioned',sections:['계산값','권장','조치']}, reading:'flash 계산 tool 결과와 렌더된 recommendation을 함께 사용한다.' },
+    compounding:{ purpose:'grade별 H/S/F 분류, 배합 가이드, 경고를 설명한다.', outputSchema:{envelope:'sectioned',sections:['분류','가이드','주의']}, reading:'PHA_DATA_BRIDGE.classifyForCompounding을 우선 사용한다.' },
+    straw:{ purpose:'스트로 압출/성형 guide 컨텍스트를 읽고 공정 조치를 제안한다.', outputSchema:{envelope:'sectioned',sections:['조건','가이드','주의']}, reading:'strawGuideContainer 렌더 내용을 사용한다.' }
   };
 
   let MYAI_S = myaiLoadSettings();
@@ -4337,9 +4263,7 @@ window.addEventListener('load', () => {
     return { schema_version:'pha-history-v1', count:rows.length, rows:rows.slice(-limit) };
   }
   function myaiResolveTab(tab){
-    const raw = String(tab || '').trim().toLowerCase();
-    const aliases = { process:'proc','공정':'proc','공정조건':'proc', troubleshooting:'ts','트러블슈팅':'ts', history:'hist','이력':'hist', analysis:'ana','분석':'ana', calculator:'calc','계산기':'calc', materials:'props','물성':'props', photo:'photos','사진':'photos', flash:'flash','플래시':'flash', compounding:'compounding','컴파운딩':'compounding', straw:'straw','스트로':'straw', myai:'myai' };
-    return MYAI_TAB_KNOWLEDGE[raw] ? raw : (aliases[raw] || raw || 'proc');
+    return PHANavigation.resolve(tab) || String(tab || '').trim() || 'proc';
   }
   function myaiActiveTab(){
     const page = document.querySelector('.tabpage.active');
@@ -4413,7 +4337,7 @@ window.addEventListener('load', () => {
     const section = document.getElementById(tab);
     if(!section || tab === 'myai') return { error:'tab not found or unsupported', tab };
     const knowledge = MYAI_TAB_KNOWLEDGE[tab] || {};
-    const label = knowledge.label ? (knowledge.label[myaiLang()] || knowledge.label.ko || tab) : tab;
+    const label = PHANavigation.label(tab);
     const warnings = [];
     if(myaiActiveTab() !== tab) warnings.push({ '항목':'hidden_tab_read', '내용':'My AI에서 DOM에 남아 있는 값을 읽었습니다. 최신 계산이 필요하면 control 허용 후 switch_tab=true로 다시 읽으세요.' });
     const ctx = { schema_version:'pha-tab-context-v1', tab, '탭':label, source:'browser_dom', tab_purpose:knowledge.purpose || '', output_contract:knowledge.outputSchema || null, reading:knowledge.reading || '', '입력':myaiCollectInputs(section, options), '결과':myaiCollectResults(section, tab, options), tables:myaiCollectTables(section), '주의':warnings, '설명':label + ' tab context collected from the browser DOM.' };
@@ -4445,7 +4369,7 @@ window.addEventListener('load', () => {
     const values = args.values || {};
     const section = document.getElementById(tab);
     if(!section || !values || typeof values !== 'object' || Array.isArray(values)) return Promise.resolve({ error:'tab and values object are required' });
-    try{ switchTab(tab); }catch(e){}
+    switchTab(tab);
     const changed = [], skipped = [];
     function findField(key){
       const byId = section.querySelector('#' + CSS.escape(String(key)));
@@ -4479,7 +4403,7 @@ window.addEventListener('load', () => {
     if(!MYAI_S.allowControl) return { error:'app control is disabled' };
     const action = String(args && args.action || '');
     const value = String(args && args.value || '');
-    if(action === 'set_tab'){ const tab=myaiResolveTab(value); if(tab === 'myai') return { error:'cannot switch work context to myai' }; switchTab(tab); return { ok:true, tab }; }
+    if(action === 'set_tab'){ const tab=myaiResolveTab(value); if(tab === 'myai') return { error:'cannot switch work context to myai' }; if(!switchTab(tab)) return { error:'unknown tab: ' + value, available:PHANavigation.tabs }; return { ok:true, tab }; }
     if(action === 'set_language'){ if(value !== 'ko' && value !== 'en') return { error:'language must be ko or en' }; setLanguage(value); return { ok:true, language:value }; }
     if(action === 'set_personality'){ MYAI_S.personality = value; myaiSaveSettings(); myaiRenderSettings(); return { ok:true, personality:value }; }
     if(action === 'set_backend'){ if(MYAI_ROUTE_BACKENDS.concat(['hybrid']).indexOf(value) < 0) return { error:'unsupported backend' }; MYAI_S.backend = value; myaiSaveSettings(); myaiRenderSettings(); return { ok:true, backend:value }; }
@@ -4789,42 +4713,42 @@ window.addEventListener('load', () => {
 <!-- See custom.js for implementation -->
 
   <!-- Phase 4a shared batch-session contract -->
-<script src="anomaly-codes.js?v=42"></script>
-<script src="tars-batch-schema.js?v=42"></script>
-<script src="glossary.js?v=42"></script>
+<script src="anomaly-codes.js?v=43"></script>
+<script src="tars-batch-schema.js?v=43"></script>
+<script src="glossary.js?v=43"></script>
   <!-- Load external script containing material/troubleshooting/photo logic -->
-  <script src="troubleshooting-data.js?v=42"></script>
-  <script src="troubleshooting-visuals-data.js?v=42"></script>
-  <script src="vent-guide-data.js?v=42"></script>
-  <script src="vent-guide.js?v=42"></script>
-  <script src="flash-guide-data.js?v=42"></script>
-  <script src="flash-guide.js?v=42"></script>
-  <script src="troubleshooting-visuals.js?v=42"></script>
-  <script src="custom.js?v=42"></script>
-  <script src="troubleshooting-tree.js?v=42"></script>
-  <script src="grade-compare.js?v=42"></script>
+  <script src="troubleshooting-data.js?v=43"></script>
+  <script src="troubleshooting-visuals-data.js?v=43"></script>
+  <script src="vent-guide-data.js?v=43"></script>
+  <script src="vent-guide.js?v=43"></script>
+  <script src="flash-guide-data.js?v=43"></script>
+  <script src="flash-guide.js?v=43"></script>
+  <script src="troubleshooting-visuals.js?v=43"></script>
+  <script src="custom.js?v=43"></script>
+  <script src="troubleshooting-tree.js?v=43"></script>
+  <script src="grade-compare.js?v=43"></script>
   <!-- Compounding & Straw guide modules -->
-  <script src="compounding-guide.js?v=42"></script>
-  <script src="straw-guide.js?v=42"></script>
-  <script src="pha-integration.js?v=42"></script>
-  <script src="equipment-kinematics.js?v=42"></script>
-  <script src="equipment-study.js?v=42"></script>
-  <script src="equipment-models.js?v=42"></script>
-<script src="machine-surfaces.js?v=42"></script>
-<script src="machine-viewer.js?v=42"></script>
-<script src="equipment-trouble-data.js?v=42"></script>
-<script src="equipment-trouble-fx.js?v=42"></script>
-<script src="equipment-trouble.js?v=42"></script>
-<script src="equipment-motion.js?v=42"></script>
-<script src="injection-motion.js?v=42"></script>
-  <script src="process-atlas.js?v=42"></script>
-  <script src="hmi-panel.js?v=42"></script>
-  <script src="crystallization-data.js?v=42"></script>
-  <script src="crystallization-engine.js?v=42"></script>
-  <script src="crystallization-process.js?v=42"></script>
-  <script src="crystallization-doe.js?v=42"></script>
-  <script src="crystallization-panel.js?v=42"></script>
-  <script src="workspace.js?v=42"></script>
+  <script src="compounding-guide.js?v=43"></script>
+  <script src="straw-guide.js?v=43"></script>
+  <script src="pha-integration.js?v=43"></script>
+  <script src="equipment-kinematics.js?v=43"></script>
+  <script src="equipment-study.js?v=43"></script>
+  <script src="equipment-models.js?v=43"></script>
+<script src="machine-surfaces.js?v=43"></script>
+<script src="machine-viewer.js?v=43"></script>
+<script src="equipment-trouble-data.js?v=43"></script>
+<script src="equipment-trouble-fx.js?v=43"></script>
+<script src="equipment-trouble.js?v=43"></script>
+<script src="equipment-motion.js?v=43"></script>
+<script src="injection-motion.js?v=43"></script>
+  <script src="process-atlas.js?v=43"></script>
+  <script src="hmi-panel.js?v=43"></script>
+  <script src="crystallization-data.js?v=43"></script>
+  <script src="crystallization-engine.js?v=43"></script>
+  <script src="crystallization-process.js?v=43"></script>
+  <script src="crystallization-doe.js?v=43"></script>
+  <script src="crystallization-panel.js?v=43"></script>
+  <script src="workspace.js?v=43"></script>
   <script>
     // Initialize guide tabs and integration after all scripts loaded
     window.addEventListener('load', function(){

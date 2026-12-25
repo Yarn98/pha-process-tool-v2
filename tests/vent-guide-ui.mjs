@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,relative,extname} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import { openView } from './support/open-view.mjs';
 
 const root=resolve(process.env.PHA_TEST_ROOT||'.'),isSource=root===resolve('.');
 const out=resolve('output/playwright/vent-guide',isSource?'source':'dist');
@@ -35,13 +36,7 @@ async function unlock(page){
   }
 }
 async function enterTroubleshooting(page){
-  if(await page.locator('.tab[data-tab="ts"]').isVisible())await page.locator('.tab[data-tab="ts"]').click();
-  else{
-    await page.locator('#moreBtn').tap();
-    assert.equal(await page.locator('#moreBtn').getAttribute('aria-expanded'),'true');
-    await page.locator('#morePopover [data-tab="ts"]').tap();
-    assert.equal(await page.locator('#moreBtn').getAttribute('aria-expanded'),'false');
-  }
+  await openView(page,'ts',{tap:await page.locator('#mobileTabBar').isVisible()});
   await page.waitForSelector('[data-ts-open="pha-kb-16"]');
 }
 async function app(context){
@@ -143,7 +138,7 @@ try{
     assert.equal(await article.locator('details').getAttribute('open'),'');
     assert.ok((await article.textContent()).includes(item.interpretation.ko));
     for(const check of item.check)assert.ok((await article.textContent()).includes(check.ko));
-    assert.ok((await panel(page).locator('.vent-layout img').getAttribute('src')).includes(config+'_full.webp?v=42'));
+    assert.ok((await panel(page).locator('.vent-layout img').getAttribute('src')).includes(config+'_full.webp?v=43'));
   }
   for(const symptom of symptoms){
     await panel(page).locator(`[data-ts-vent-symptom="${symptom}"]`).click();
@@ -251,7 +246,7 @@ try{
     for(const config of configs){
       await configure(fp,config,'model');await ready(fp,'fallback');
       assert.equal(await fp.locator('#tsModelPoster').isVisible(),true);
-      assert.ok((await fp.locator('#tsModelPoster').getAttribute('src')).includes('vent-guide-'+config+'_full.webp?v=42'));
+      assert.ok((await fp.locator('#tsModelPoster').getAttribute('src')).includes('vent-guide-'+config+'_full.webp?v=43'));
       await imageLoaded(fp.locator('#tsModelPoster'));
     }
     await capture(fp,'fallback-'+failure);
@@ -281,8 +276,8 @@ try{
   await op.evaluate(()=>localStorage.setItem('vent-guide-retention-fixture','preserve'));
   await op.evaluate(async()=>{await navigator.serviceWorker.ready;});
   await op.waitForFunction(async()=>{
-    const cache=await caches.open('pha-cache-v42-equipment'),keys=await cache.keys();
-    return ['vent-guide.glb','vent-guide-without_reverse_full.webp','vent-guide-upstream_reverse_full.webp','vent-guide-data.js','vent-guide.js','vent-guide.css','data/vent_guide.json'].every(asset=>keys.some(key=>key.url.endsWith('/'+asset+'?v=42')));
+    const cache=await caches.open('pha-cache-v43-equipment'),keys=await cache.keys();
+    return ['vent-guide.glb','vent-guide-without_reverse_full.webp','vent-guide-upstream_reverse_full.webp','vent-guide-data.js','vent-guide.js','vent-guide.css','data/vent_guide.json'].every(asset=>keys.some(key=>key.url.endsWith('/'+asset+'?v=43')));
   },{},{timeout:60000});
   await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await enterTroubleshooting(op);
   await op.waitForFunction(()=>!!navigator.serviceWorker.controller);

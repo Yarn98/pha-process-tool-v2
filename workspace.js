@@ -26,16 +26,7 @@
     setup: ['선택', 'Setup'], entry: ['입력', 'Input'], model: ['설비 3D', '3D'],
     basis: ['근거', 'Refs'], results: ['결과', 'HMI'], crystal: ['결정화', 'Crystal'], notes: ['메모', 'Notes']
   };
-  const mobile = {
-    proc: ['공정', 'Process'], hist: ['이력', 'History'], calc: ['계산기', 'Calc'],
-    flash: ['플래시', 'Flash'], more: ['더보기', 'More']
-  };
-  const processes = {
-    injection: ['사출 성형', 'Injection molding'], sheet: ['시트 압출', 'Sheet extrusion'],
-    extrusion: ['프로파일/일반 압출', 'Profile / general extrusion'],
-    blownfilm: ['블로운 필름', 'Blown film'], blowmolding: ['블로우 몰딩', 'Blow molding'],
-    castfilm: ['캐스트 필름', 'Cast film']
-  };
+  const processes = PHANavigation.processNames;
   const paths = {
     search: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z',
     up: 'M5 12l7-7 7 7M12 5v15', input: 'M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4v4m5 2v4m-5 2v4',
@@ -47,7 +38,7 @@
     hist: 'M3 5v5h5M3 10a9 9 0 1 1 .8 6M12 7v6l3 2',
     calc: 'M5 2h14v20H5ZM8 6h8M8 11h1m3 0h.1M15 11h1M8 15h1m3 0h.1M15 15h1M8 18h1m3 0h.1M15 18h1',
     flash: 'M12 3 2 21h20ZM12 9v5m0 3v.2',
-    more: 'M3 4h18M3 12h18M3 20h18'
+    chat: 'M4 4h16v12h-9l-5 4v-4H4ZM8 8h8M8 12h5'
   };
   function icon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -76,18 +67,11 @@
       el.querySelector('.work-icon')?.remove();
       el.prepend(icon(el.dataset.icon));
     }
-    for (const btn of all('.mtb-item')) {
-      const key = btn.dataset.tab;
-      btn.firstElementChild.replaceChildren(icon(key === 'proc' ? 'input' : key));
-      btn.lastElementChild.textContent = t(...mobile[key]);
-    }
     for (const option of byId('process').options) {
       if (processes[option.value]) option.textContent = t(...processes[option.value]);
     }
-    document.querySelector('.tabs').setAttribute('aria-label', t('메뉴', 'Menu'));
     byId('workNav').setAttribute('aria-label', t('공정 바로가기', 'Process shortcuts'));
     byId('calcNav').setAttribute('aria-label', t('계산기 바로가기', 'Calculator shortcuts'));
-    byId('mobileTabBar').setAttribute('aria-label', t('메뉴', 'Menu'));
     document.querySelector('.fab').setAttribute('aria-label', I18N[LANG].save);
     for (const el of all('[data-lang-choice]')) el.setAttribute('aria-pressed', String(el.dataset.langChoice === LANG));
     for (const [id, hint] of [
@@ -115,6 +99,7 @@
   let onlyReferences = false;
   let lastTarget = '';
   function refresh(states) {
+    PHANavigation.sync();
     const entries = rows();
     const count = entries.filter(row => row.dataset.reference === 'true').length;
     if (!count) onlyReferences = false;
@@ -173,25 +158,6 @@
     };
     return matches;
   }
-  function markActive(tab) {
-    const direct = mobile[tab] !== undefined;
-    for (const button of all('.tab, .mtb-item, #morePopover button')) {
-      const current = button.dataset.tab === tab || (!direct && button.id === 'moreBtn');
-      button.classList.toggle('active', current);
-      if (current) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    }
-  }
-  function navigate(tab) {
-    markActive(tab);
-    const selected = document.querySelector('.tabs .active');
-    if (selected) {
-      const tabs = selected.parentElement;
-      tabs.scrollLeft += selected.getBoundingClientRect().left - tabs.getBoundingClientRect().left
-        - (tabs.clientWidth - selected.offsetWidth) / 2;
-    }
-    window.scrollTo({ top:0, behavior:'instant' });
-  }
   function jump(id, tab='proc') {
     if (!byId(tab).classList.contains('active')) switchTab(tab);
     const el = id === 'basis' ? document.querySelector('.atlas-evidence') : byId(id);
@@ -209,10 +175,10 @@
   function findItems() {
     const items = [];
     const add = (label, group, words, action) => items.push({label,group,words,action});
-    for (const button of all('.tabs .tab')) {
-      const key = button.dataset.i18n;
-      add(button.textContent, t('메뉴','Menu'), [I18N.ko[key],I18N.en[key]], () => switchTab(button.dataset.tab));
+    for (const group of PHANavigation.groups) for (const view of group.views) {
+      add(t(...(view.name || view.label)), t(...group.label), [...view.label, ...group.label, ...view.words], () => PHANavigation.open(view));
     }
+    add('My AI', t('메뉴','Menu'), ['AI'], () => PHANavigation.open(PHANavigation.assistant));
     for (const button of all('[data-jump]')) {
       const key = button.dataset.ui;
       const calc = !!button.closest('#calcNav');
@@ -296,10 +262,6 @@
         }
       }
       return;
-    }
-    if (event.key === 'Escape' && !byId('morePopover').classList.contains('hidden')) {
-      byId('moreBtn').click();
-      byId('moreBtn').focus();
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
       && !document.body.classList.contains('app-locked') && !document.querySelector('dialog[open]')) {
@@ -390,9 +352,8 @@
       });
     }
     window.addEventListener('pha-language-change', translate);
-    markActive(document.querySelector('.tab.active').dataset.tab);
     translate();
   }
-  window.PHAWorkspace = {navigate, refresh, notify, revealField, matchingHistory};
+  window.PHAWorkspace = {refresh, notify, revealField, matchingHistory};
   document.addEventListener('DOMContentLoaded', attach);
 })();
