@@ -28,7 +28,8 @@
       view('photos', ['사진', 'Photos'], '사진 관리', 'Photo')
     ] },
     { id: 'calc', icon: 'calc', label: ['계산', 'Calculate'], views: [
-      view('calc', ['계산기', 'Calculators'], 'Calculator')
+      view('calc', ['계산기', 'Calculators'], 'Calculator'),
+      view('crystal', ['결정화', 'Crystallization'], '결정화 이력', 'Crystallization history', '냉각 이력', 'cooling history')
     ] },
     { id: 'data', icon: 'book', label: ['자료', 'Reference'], views: [
       view('props', ['물성 DB', 'Materials DB'], '물성', '재료', 'Materials', 'Properties'),

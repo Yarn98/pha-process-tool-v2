@@ -24,49 +24,49 @@
           "kind": "extrusion",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.46653399999999967
+          "elapsed": 0.5001019999999972
         },
         {
           "kind": "compounding",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.1834000000000015
+          "elapsed": 0.21659999999999857
         },
         {
           "kind": "compounding",
           "drive": "cutter",
           "rpm": 15,
-          "elapsed": 0.1999340000000011
+          "elapsed": 0.18333399999999894
         },
         {
           "kind": "sheet",
           "drive": "roll",
           "rpm": 9.54929658551372,
-          "elapsed": 0.23323399999999672
+          "elapsed": 0.21660000000000218
         },
         {
           "kind": "sheet",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.19993399999999742
+          "elapsed": 0.1832340000000004
         },
         {
           "kind": "castfilm",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.1999340000000011
+          "elapsed": 0.18333400000000255
         },
         {
           "kind": "blownfilm",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.2999000000000015
+          "elapsed": 0.21659999999999857
         },
         {
           "kind": "blownfilm",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.283268
+          "elapsed": 0.1832999999999993
         }
       ]
     },
@@ -101,11 +101,11 @@
       }
     },
     {
-      "name": "Compounding and straw sub-tabs remain scoped to their own guides",
+      "name": "Compounding and straw pages show one of three tabs and keep it across the other guide and a language switch",
       "status": "passed",
       "evidence": {
-        "compoundingTab": 2,
-        "strawTab": 1
+        "compoundingTab": "cg-reference",
+        "strawTab": "straw-source"
       }
     },
     {
@@ -148,17 +148,17 @@
     }
   ],
   "source_sha256": {
-    "equipment-study.js": "a220fd6f2bed38fceee32d484e7d72a0d08e8e6906349e29f6dd96c8d50dcfcb",
+    "equipment-study.js": "f3cef35c839face4fe71a4cb290a2fd310d186e86acb2640e7b8419f5976ba84",
     "equipment-kinematics.js": "23d450bdd83093a43abf2a19a623700a74f7e609d4b4012afd7c67ff38e0bc53",
-    "equipment-motion.js": "aa6d0efd54382a39e310fff0de3baff81ba360b3f25c452bb24101beb8ede7ed",
+    "equipment-motion.js": "2e7fb0b6e4b7f7fa5c6c94bd7e8d97ff8356c5d066fd97cd2e1a19a8687fd1f7",
     "equipment-models.js": "23a472bb67857a939e442d6bc79bcb179fc3d4b31dad9cc693f53c4f20adb0fb",
     "machine-viewer.js": "113876b2418d7c4f585e846fd92b4a1398c33d8f72c2671db40f4a743773e19a",
     "process-atlas.js": "47aefcf2237eec6b4f06bfd66ebbeea25e24f74e5124389694b8973195b83380",
-    "process-atlas.css": "aa0e933343b39d4c9de4097ac8a3fd0eb0d21581c3ef6272a7eb63651eb7baef",
+    "process-atlas.css": "901ed48dfb7cf35d23580c95aaa4e3dab9f4206ecca30bdc782421f609a86573",
     "assets/equipment/extrusion-motion.glb": "e2cbc90fac9e23d01fa917e32cd51f8eeeebcad4eb0f8843ebfcbbd2a070ed98",
-    "injection-motion.js": "505fefcaf7a23a48442163d6c3abd712b4e2ebf23c055d6856d0a65750cbba64",
-    "troubleshooting-visuals.js": "6c320a63330d221fbc2d92767e0d78b80fe60f6ba6ac474c130094cc999b75cf",
-    "straw-guide.js": "dddcef5a07d7fadfa5beb4b08be9b557d54438199234841780193c21e4d71874"
+    "injection-motion.js": "c4cd616b73c286214ccbabe99fd9879859d6c66ca7c3dd7f0e23159e911c65b7",
+    "troubleshooting-visuals.js": "df84732adb57631dc4dc8a308c98bdda853d62121fd017bbe5926c8aaf341bbc",
+    "straw-guide.js": "5964fd36c8457590c0de35d06cb86394bcc071ecc5c941c63f6db56d89846c34"
   },
   "hash_basis": "UTF-8 text normalized to LF, binary GLB bytes unchanged.",
   "scope": "Supplementary browser checks for teaching geometry, equipment controls and tab connections. Isolated browser storage. No process solver acceptance or production claim."

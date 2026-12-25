@@ -72,17 +72,13 @@
     .password-gate-field button{min-height:48px}
     .main{padding:16px}
     .grid{grid-template-columns:1fr}
-    .weight-calc-grid{grid-template-columns:1fr}
     .group input,.group select,.group textarea{font-size:16px;min-height:44px}
     .tabs{display:none}
     .mobile-tab-bar{display:flex!important}
     .fab{bottom:80px}
     .row{flex-direction:column}
     .row .group{flex:1 1 auto}
-    .flash-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:4px;padding-bottom:12px;scrollbar-width:none}
-    .flash-tabs::-webkit-scrollbar{display:none}
-    .flash-tab{scroll-snap-align:start;flex-shrink:0;font-size:12px;padding:8px 10px}
-    .btn,.btn-template,.btn-filter,.btn-log-action,.calc-button{min-height:44px}
+    .btn,.btn-template,.btn-filter,.btn-log-action{min-height:44px}
     .tablewrap{margin:0 -16px;border-radius:0;border-left:0;border-right:0}
     .hist-table-wrap{position:relative}
     .hist-table-wrap td:first-child,.hist-table-wrap th:first-child{position:sticky;left:0;background:#fff;z-index:2}
@@ -93,15 +89,12 @@
   .force-mobile .container{border-radius:0}
   .force-mobile .main{padding:16px}
   .force-mobile .grid{grid-template-columns:1fr}
-  .force-mobile .weight-calc-grid{grid-template-columns:1fr}
   .force-mobile .group input,.force-mobile .group select,.force-mobile .group textarea{font-size:16px;min-height:44px}
   .force-mobile .tabs{display:none}
   .force-mobile .mobile-tab-bar{display:flex!important}
   .force-mobile .fab{bottom:80px}
   .force-mobile .row{flex-direction:column}
   .force-mobile .row .group{flex:1 1 auto}
-  .force-mobile .flash-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:4px}
-  .force-mobile .flash-tab{flex-shrink:0;font-size:12px;padding:8px 10px}
   /* Mobile Tab Bar */
   .mobile-tab-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);z-index:1000;justify-content:space-around;padding:4px 0;padding-bottom:max(4px,env(safe-area-inset-bottom))}
   .mtb-item{display:flex;flex-direction:column;align-items:center;border:0;background:transparent;padding:6px 4px;font-size:20px;color:#6b7280;cursor:pointer;min-width:56px;gap:2px}
@@ -118,25 +111,11 @@
   .lightbox img{max-width:92%;max-height:90%;border-radius:8px;object-fit:contain}
   .lightbox-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);border:0;color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
   /* Flash Control Guide Styles */
-  .flash-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:2px solid #dee2e6;padding-bottom:8px;margin:16px 0}
-  .flash-tab{border:0;background:#f8f9fa;padding:8px 12px;font-weight:600;color:#495057;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap;transition:.2s;font-size:14px}
-  .flash-tab.active{background:linear-gradient(135deg,#1e3c72,#2a5298);color:#fff}
-  .flash-tab:hover:not(.active){background:#e9ecef}
-  .flash-content{display:none;animation:fade .25s}.flash-content.active{display:block}
   .checklist{background:#f8f9fa;padding:20px;border-radius:8px;margin:20px 0}
   .checklist-item{display:flex;align-items:flex-start;padding:12px;margin:8px 0;background:white;border-radius:5px;border:1px solid #dee2e6;transition:all .3s}
   .checklist-item:hover{border-color:#1e3c72;box-shadow:0 2px 8px rgba(30,60,114,.1)}
   .checklist-checkbox{width:24px;height:24px;margin-right:15px;cursor:pointer;flex-shrink:0}
   .checklist-text{flex:1;line-height:1.6}
-  .success-box{background:linear-gradient(135deg,#11998e,#38ef7d);color:white;padding:20px;border-radius:8px;margin:20px 0;border-left:5px solid #099268}
-  .success-box h3{margin-bottom:10px;font-size:1.3em}
-  .calculator{background:#f8f9fa;padding:25px;border-radius:10px;margin:20px 0;border:2px solid #dee2e6}
-  .calc-input-group{margin:15px 0}
-  .calc-input-group label{display:block;font-weight:bold;margin-bottom:8px;color:#495057}
-  .calc-input-group input{width:100%;padding:12px;border:2px solid #ced4da;border-radius:5px;font-size:1em;transition:border-color .3s;color:#212529;background:#fff}
-  .calc-input-group input:focus{outline:none;border-color:#1e3c72}
-  .calc-button{background:linear-gradient(135deg,#1e3c72,#2a5298);color:white;padding:12px 30px;border:none;border-radius:5px;font-size:1.1em;font-weight:bold;cursor:pointer;transition:transform .2s;margin:10px 5px}
-  .calc-button:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(30,60,114,.3)}
   .calc-result{background:white;padding:20px;border-radius:8px;margin-top:20px;border:2px solid #1e3c72}
   .calc-result h4{color:#1e3c72;margin-bottom:10px}
   .calc-result-value{font-size:1.8em;font-weight:bold;color:#2a5298;margin:10px 0}
@@ -228,11 +207,6 @@
   .recommendation-item{background:white;padding:15px;border-radius:8px;margin:10px 0;border-left:4px solid #10b981}
   .recommendation-item.warning{border-left-color:#ef4444}
   .recommendation-item.caution{border-left-color:#f59e0b}
-  .weight-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin:15px 0}
-  .weight-input-box{background:white;padding:15px;border-radius:8px;border:2px solid #dee2e6}
-  .weight-input-box label{display:block;font-weight:bold;margin-bottom:8px;color:#495057;font-size:14px}
-  .weight-input-box input{width:100%;padding:10px;border:2px solid #ced4da;border-radius:5px;font-size:14px;color:#212529;background:#fff}
-  .weight-input-box input:focus{outline:none;border-color:#1e3c72}
   .density-display{background:linear-gradient(135deg,#e0f2fe,#bae6fd);padding:15px;border-radius:8px;text-align:center;font-size:18px;font-weight:bold;color:#0c4a6e}
   /* Chart Container Styles */
   .chart-container{background:white;padding:20px;border-radius:10px;margin:20px 0;box-shadow:0 2px 8px rgba(0,0,0,.1)}
@@ -251,23 +225,23 @@
     .log-header{flex-direction:column;align-items:stretch}
   }
 </style>
-<link rel="stylesheet" href="./tokens.css?v=45">
-<link rel="stylesheet" href="./overrides.css?v=45">
+<link rel="stylesheet" href="./tokens.css?v=46">
+<link rel="stylesheet" href="./overrides.css?v=46">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5D3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=45" defer></script>
+<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=46" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.185.1/build/three.module.js"}}</script>
-<script src="process-evidence.js?v=45"></script>
-<script src="navigation.js?v=45"></script>
-<link rel="stylesheet" href="process-atlas.css?v=45">
-<link rel="stylesheet" href="crystallization-panel.css?v=45">
-<link rel="stylesheet" href="troubleshooting-visuals.css?v=45">
-<link rel="stylesheet" href="vent-guide.css?v=45">
-<link rel="stylesheet" href="flash-guide.css?v=45">
-<link rel="stylesheet" href="workspace.css?v=45">
+<script src="process-evidence.js?v=46"></script>
+<script src="navigation.js?v=46"></script>
+<link rel="stylesheet" href="process-atlas.css?v=46">
+<link rel="stylesheet" href="crystallization-panel.css?v=46">
+<link rel="stylesheet" href="troubleshooting-visuals.css?v=46">
+<link rel="stylesheet" href="vent-guide.css?v=46">
+<link rel="stylesheet" href="flash-guide.css?v=46">
+<link rel="stylesheet" href="workspace.css?v=46">
 </head>
 <body class="app-locked">
 <a class="skip-link" href="#mainContent">본문 바로가기 / Skip to content</a>
@@ -350,7 +324,7 @@
         <button type="button" data-jump="processAtlas" data-icon="cube" data-ui="model">설비 3D</button>
         <button type="button" data-jump="basis" data-icon="book" data-ui="basis">자료 근거</button>
         <button type="button" data-jump="hmiPanel" data-icon="chart" data-ui="results">입력 결과</button>
-        <button type="button" data-jump="xtalPanel" data-icon="crystal" data-ui="crystal">결정화</button>
+        <button type="button" onclick="switchTab('crystal')" data-icon="crystal" data-ui="crystal">결정화</button>
         <button type="button" data-jump="notes" data-icon="note" data-ui="notes">메모</button>
         <button type="button" class="work-save" onclick="saveEntry()" data-icon="save" data-i18n="save">저장 및 분석</button>
       </nav>
@@ -522,6 +496,9 @@
       </div>
     </section>
 
+    <!-- Crystallization history: the whole page comes from crystallization-panel.js -->
+    <section id="crystal" class="tabpage"></section>
+
     <!-- Materials DB -->
     <section id="props" class="tabpage">
       <div class="row">
@@ -568,14 +545,10 @@
     <section id="flash" class="tabpage"></section>
 
     <!-- Compounding Guide -->
-    <section id="compounding" class="tabpage">
-      <div id="compGuideContainer"></div>
-    </section>
+    <section id="compounding" class="tabpage"></section>
 
     <!-- Straw Guide -->
-    <section id="straw" class="tabpage">
-      <div id="strawGuideContainer"></div>
-    </section>
+    <section id="straw" class="tabpage"></section>
 
     <!-- My AI -->
     <section id="myai" class="tabpage">
@@ -3096,8 +3069,9 @@ window.addEventListener('load', () => {
     props:['mat_tbody'],
     photos:['photoGrid'],
     flash:['fg-results'],
-    compounding:['compGuideContainer'],
-    straw:['strawGuideContainer']
+    crystal:['xtalResult'],
+    compounding:['compounding'],
+    straw:['straw']
   };
   const MYAI_TAB_KNOWLEDGE = {
     proc:{ purpose:'선택 grade/process의 입력값과 출처 있는 참고범위 또는 사용자 기록을 비교한다. 범위 일치는 양품/안전 판정이 아니며 근거 없는 값은 추정하지 않는다.', outputSchema:{envelope:'sectioned',sections:['공정조건','상태판정','가이드']}, reading:'paramTable의 현재값/참고범위/출처를 읽고 제조사 조건과 현장 수정값을 구분한다.' },
@@ -3106,13 +3080,14 @@ window.addEventListener('load', () => {
     ana:{ purpose:'저장 이력의 최근 업데이트와 선택 파라미터 추세를 설명한다.', outputSchema:{envelope:'sectioned',sections:['데이터상태','트렌드','주의']}, reading:'anaText와 chart 대상 파라미터를 확인한다.' },
     log:{ purpose:'현재 배치, 배치 이벤트, 공정 조건 로그(processLog)와 최근 추이를 읽는다.', outputSchema:{envelope:'sectioned',sections:['배치','최근로그','확인할점']}, reading:'batchContextSummary, batchEventRecentList, processLogTable의 기록값을 읽는다. 기록값만으로 원인을 판정하지 않는다.' },
     calc:{ purpose:'체류시간, 냉각시간, 블로운필름 두께/DDR, 금형 벌어짐 힘, 캐비티 평균압력 역산, 겉보기 전단률, 입력한 보압비 환산, 샷 중량을 계산한다.', outputSchema:{envelope:'sectioned',sections:['계산값','입력','해석']}, reading:'계산은 tool 결과를 기준으로 답한다.' },
+    crystal:{ purpose:'입력한 공정 조건으로 계산한 수지 온도 이력, 온도 구간별 체류시간, 판정과 경고를 읽는다.', outputSchema:{envelope:'sectioned',sections:['온도이력','판정','경고']}, reading:'xtalResult의 계산 결과를 읽는다. 결과가 비어 있으면 아직 계산하지 않은 상태다. 참고값의 근거 등급을 함께 읽는다.' },
     props:{ purpose:'S1000P/A1000P/CA1180P/CB0104A 등 material DB의 물성을 조회한다.', outputSchema:{envelope:'property',properties:['density_g_cm3','MFR_g_10min_190_2_16','Tm_C','tensile_MPa','elongation_%','HDT_C']}, reading:'get_material_info 또는 get_material_db를 사용한다.' },
     photos:{ purpose:'현장 사진 목록/메타를 읽어 기록 맥락을 보강한다.', outputSchema:{envelope:'sectioned',sections:['사진','관찰','다음조치']}, reading:'photoGrid의 렌더 텍스트와 이미지 개수를 확인한다.' },
     flash:{ purpose:'플래시가 생긴 위치와 시점으로 먼저 확인할 원인, 조건부 조치, 재확인 순서를 좁힌다. 관련 계산은 calc 탭에 있다.', outputSchema:{envelope:'sectioned',sections:['관찰','확인순서','조치']}, reading:'fg-results의 조건부 점검 순서를 읽는다. 확정 진단이 아니다.' },
     glossary:{ purpose:'현장 용어의 뜻과 중요한 이유를 조회한다.', outputSchema:{envelope:'sectioned',sections:['용어','의미']}, reading:'glossary의 용어 정의를 읽는다.' },
     sources:{ purpose:'계산·점검 안내의 근거 문서, 용어, 적용 범위를 조회한다.', outputSchema:{envelope:'sectioned',sections:['근거','적용범위']}, reading:'렌더된 문서 목록과 적용 범위를 함께 읽는다.' },
     compounding:{ purpose:'grade별 H/S/F 분류, 배합 가이드, 경고를 설명한다.', outputSchema:{envelope:'sectioned',sections:['분류','가이드','주의']}, reading:'PHA_DATA_BRIDGE.classifyForCompounding을 우선 사용한다.' },
-    straw:{ purpose:'스트로 압출/성형 guide 컨텍스트를 읽고 공정 조치를 제안한다.', outputSchema:{envelope:'sectioned',sections:['조건','가이드','주의']}, reading:'strawGuideContainer 렌더 내용을 사용한다.' }
+    straw:{ purpose:'스트로 압출/성형 guide 컨텍스트를 읽고 공정 조치를 제안한다.', outputSchema:{envelope:'sectioned',sections:['조건','가이드','주의']}, reading:'straw 화면의 렌더 내용을 사용한다. 증상별 점검은 ts 탭에 있다.' }
   };
 
   let MYAI_S = myaiLoadSettings();
@@ -3910,7 +3885,7 @@ window.addEventListener('load', () => {
       const byFor = root.querySelector('label[for="' + CSS.escape(el.id) + '"]');
       if(byFor) return byFor.textContent.trim();
     }
-    const group = el.closest('.group,.calc-input-group,.myai-field');
+    const group = el.closest('.group,.myai-field');
     const label = group && group.querySelector('label');
     return (label ? label.textContent : el.id || el.name || '').trim();
   }
@@ -4334,42 +4309,42 @@ window.addEventListener('load', () => {
 <!-- See custom.js for implementation -->
 
   <!-- Phase 4a shared batch-session contract -->
-<script src="anomaly-codes.js?v=45"></script>
-<script src="tars-batch-schema.js?v=45"></script>
-<script src="glossary.js?v=45"></script>
+<script src="anomaly-codes.js?v=46"></script>
+<script src="tars-batch-schema.js?v=46"></script>
+<script src="glossary.js?v=46"></script>
   <!-- Load external script containing material/troubleshooting/photo logic -->
-  <script src="troubleshooting-data.js?v=45"></script>
-  <script src="troubleshooting-visuals-data.js?v=45"></script>
-  <script src="vent-guide-data.js?v=45"></script>
-  <script src="vent-guide.js?v=45"></script>
-  <script src="flash-guide-data.js?v=45"></script>
-  <script src="flash-guide.js?v=45"></script>
-  <script src="troubleshooting-visuals.js?v=45"></script>
-  <script src="custom.js?v=45"></script>
-  <script src="troubleshooting-tree.js?v=45"></script>
-  <script src="grade-compare.js?v=45"></script>
+  <script src="troubleshooting-data.js?v=46"></script>
+  <script src="troubleshooting-visuals-data.js?v=46"></script>
+  <script src="vent-guide-data.js?v=46"></script>
+  <script src="vent-guide.js?v=46"></script>
+  <script src="flash-guide-data.js?v=46"></script>
+  <script src="flash-guide.js?v=46"></script>
+  <script src="troubleshooting-visuals.js?v=46"></script>
+  <script src="custom.js?v=46"></script>
+  <script src="troubleshooting-tree.js?v=46"></script>
+  <script src="grade-compare.js?v=46"></script>
   <!-- Compounding & Straw guide modules -->
-  <script src="compounding-guide.js?v=45"></script>
-  <script src="straw-guide.js?v=45"></script>
-  <script src="pha-integration.js?v=45"></script>
-  <script src="equipment-kinematics.js?v=45"></script>
-  <script src="equipment-study.js?v=45"></script>
-  <script src="equipment-models.js?v=45"></script>
-<script src="machine-surfaces.js?v=45"></script>
-<script src="machine-viewer.js?v=45"></script>
-<script src="equipment-trouble-data.js?v=45"></script>
-<script src="equipment-trouble-fx.js?v=45"></script>
-<script src="equipment-trouble.js?v=45"></script>
-<script src="equipment-motion.js?v=45"></script>
-<script src="injection-motion.js?v=45"></script>
-  <script src="process-atlas.js?v=45"></script>
-  <script src="hmi-panel.js?v=45"></script>
-  <script src="crystallization-data.js?v=45"></script>
-  <script src="crystallization-engine.js?v=45"></script>
-  <script src="crystallization-process.js?v=45"></script>
-  <script src="crystallization-doe.js?v=45"></script>
-  <script src="crystallization-panel.js?v=45"></script>
-  <script src="workspace.js?v=45"></script>
+  <script src="compounding-guide.js?v=46"></script>
+  <script src="straw-guide.js?v=46"></script>
+  <script src="pha-integration.js?v=46"></script>
+  <script src="equipment-kinematics.js?v=46"></script>
+  <script src="equipment-study.js?v=46"></script>
+  <script src="equipment-models.js?v=46"></script>
+<script src="machine-surfaces.js?v=46"></script>
+<script src="machine-viewer.js?v=46"></script>
+<script src="equipment-trouble-data.js?v=46"></script>
+<script src="equipment-trouble-fx.js?v=46"></script>
+<script src="equipment-trouble.js?v=46"></script>
+<script src="equipment-motion.js?v=46"></script>
+<script src="injection-motion.js?v=46"></script>
+  <script src="process-atlas.js?v=46"></script>
+  <script src="hmi-panel.js?v=46"></script>
+  <script src="crystallization-data.js?v=46"></script>
+  <script src="crystallization-engine.js?v=46"></script>
+  <script src="crystallization-process.js?v=46"></script>
+  <script src="crystallization-doe.js?v=46"></script>
+  <script src="crystallization-panel.js?v=46"></script>
+  <script src="workspace.js?v=46"></script>
   <script>
     // Initialize guide tabs and integration after all scripts loaded
     window.addEventListener('load', function(){

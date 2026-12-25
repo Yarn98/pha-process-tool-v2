@@ -273,21 +273,7 @@ tr:hover { background: var(--paper-2) !important; }
 
 /* ── 14. Flow steps: remove lift animation + colored borders. */
 
-/* ── 15. Flash control tabs + checklists. */
-.flash-tabs { border-bottom: var(--hair) solid var(--rule-strong) !important; }
-.flash-tab {
-  background: transparent !important;
-  color: var(--muted) !important;
-  font-family: var(--mono);
-  font-size: 10.5px !important;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  border-radius: 0 !important;
-}
-.flash-tab.active {
-  background: var(--ink) !important;
-  color: var(--paper) !important;
-}
+/* ── 15. Checklists. */
 .checklist { background: var(--paper-2) !important; border-radius: 0 !important; }
 .checklist-item {
   background: var(--paper) !important;
@@ -335,9 +321,7 @@ tr:hover { background: var(--paper-2) !important; }
 
 .number-input-group input,
 .log-note-input,
-.filter-input,
-.calc-input-group input,
-.weight-input-box input {
+.filter-input {
   background: var(--paper) !important;
   border: var(--hair) solid var(--rule-strong) !important;
   border-radius: var(--rad-sm) !important;
@@ -368,19 +352,6 @@ tr:hover { background: var(--paper-2) !important; }
 }
 .recommendation-item.warning { border-left-color: var(--err) !important; }
 .recommendation-item.caution { border-left-color: var(--accent-warm) !important; }
-.success-box {
-  background: var(--paper-2) !important;
-  color: var(--ink) !important;
-  border: var(--hair) solid var(--rule) !important;
-  border-left: var(--stroke) solid var(--accent) !important;
-  border-radius: 0 !important;
-}
-.success-box h3 {
-  font-family: var(--serif-display);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent);
-}
 .density-display {
   background: var(--paper-2) !important;
   color: var(--ink) !important;
@@ -417,18 +388,6 @@ tr:hover { background: var(--paper-2) !important; }
   font-variant-numeric: tabular-nums;
 }
 
-.calc-button {
-  background: var(--ink) !important;
-  color: var(--paper) !important;
-  font-family: var(--mono) !important;
-  font-size: 11px !important;
-  letter-spacing: 0.18em !important;
-  text-transform: uppercase !important;
-  border-radius: var(--rad-sm) !important;
-  box-shadow: none !important;
-}
-.calc-button:hover { transform: none !important; background: var(--accent) !important; }
-
 /* ── 20. Diagram wrapper + chart container. */
 .chart-container {
   background: var(--paper) !important;
@@ -456,15 +415,6 @@ tr:hover { background: var(--paper-2) !important; }
 }
 .mtb-item { color: var(--muted) !important; }
 .mtb-item.active { color: var(--accent) !important; }
-.mtb-n {
-  font-family: var(--mono);
-  font-size: 15px !important;
-  font-weight: 400 !important;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-}
-.mtb-item.active .mtb-n { border-bottom: 2px solid var(--accent); }
 /* Reserve a slot for quick save so it cannot cover a checkpoint or a field. */
 @media (max-width: 768px) {
   .mobile-tab-bar { padding-right: 56px; }
@@ -481,15 +431,14 @@ tr:hover { background: var(--paper-2) !important; }
 
 /* ── 24. Kill remaining gradients, shadows, animations that
        bleed through more specific selectors. */
-[class]:where(.btn, .tab, .flash-tab, .card, .container,
+[class]:where(.btn, .tab, .card, .container,
                .chart-container,
-               .log-container, .calculator) {
+               .log-container) {
   box-shadow: none !important;
   text-shadow: none !important;
 }
 
 /* ── 25. Korean-specific letter-spacing tidy-up. */
-html[data-lang="ko"] .success-box h3,
 html[data-lang="ko"] .calc-recommendation h4,
 html[data-lang="ko"] .calc-result h4,
 html[data-lang="ko"] .password-gate-card h2 {

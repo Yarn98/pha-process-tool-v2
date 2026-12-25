@@ -77,8 +77,8 @@ body .tars-masthead {position:static;background:var(--forest);border:0;color:whi
   display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1px solid transparent;
   border-radius:6px;font:600 14px/1.4 var(--ui);color:var(--ink-soft);padding:9px 12px;min-height:42px
 }
-#workNav button[data-jump] span:last-child {display:none}
-#workNav button[data-jump]:is(:hover,:focus),#calcNav button:is(:hover,:focus),.entry-actions button:not(:disabled):hover,
+#workNav button:not(.work-save) span:last-child {display:none}
+#workNav button:not(.work-save):is(:hover,:focus),#calcNav button:is(:hover,:focus),.entry-actions button:not(:disabled):hover,
 .entry-foot button:hover,#findClose:hover,.work-heading button:hover {background:#dceae4;color:var(--accent)}
 #workNav button[data-jump=selection] {padding-left:0}
 #workNav .work-save,body .fab {color:white!important;background:var(--accent)!important;border-radius:7px;box-shadow:none!important}
@@ -87,8 +87,8 @@ body .tars-masthead {position:static;background:var(--forest);border:0;color:whi
 body .fab {display:none}
 #workNav {border-block:1px solid var(--rule);margin:0 0 12px}
 body.pha-machine-manual :is(#workNav,.tabs) {position:static}
-#proc :is(#entry,#processAtlas,.atlas-evidence,#hmiPanel,#xtalPanel,#notes,#dynamicFields input),#calc .card {scroll-margin-top:72px}
-#proc :is(#entry,#processAtlas,.atlas-evidence,#hmiPanel,#xtalPanel):focus {outline-offset:-3px!important}
+#proc :is(#entry,#processAtlas,.atlas-evidence,#hmiPanel,#notes,#dynamicFields input),#calc .card {scroll-margin-top:72px}
+#proc :is(#entry,#processAtlas,.atlas-evidence,#hmiPanel):focus {outline-offset:-3px!important}
 
 /* One editable register alongside the inspection surface. */
 .work-grid {display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.1fr);gap:18px;align-items:start;margin-bottom:20px}
@@ -211,9 +211,9 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 @media(max-width:999px) {
   .work-grid {grid-template-columns:minmax(0,1fr)}
   .tars-wordmark-text span {display:none}
-  #workNav button[data-jump] span:first-of-type,#findOpen kbd {display:none}
-  #workNav button[data-jump] span:last-child {display:inline}
-  #workNav button[data-jump] {flex:1;padding-inline:3px}
+  #workNav button:not(.work-save) span:first-of-type,#findOpen kbd {display:none}
+  #workNav button:not(.work-save) span:last-child {display:inline}
+  #workNav button:not(.work-save) {flex:1;padding-inline:3px}
   #workNav .work-save {padding-inline:12px}
   #processAtlas .atlas-step {flex-direction:row;gap:5px}
 }
@@ -245,7 +245,7 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   #selection select {font-size:16px!important;padding:7px 5px!important;text-overflow:ellipsis}
   #moldNotice {font-size:12px}
   #workNav {margin:0 calc(-1 * var(--gutter)) 10px;gap:0;background:#fff;padding:2px 6px;box-shadow:0 2px 4px #12332a08}
-  #workNav button[data-jump] {flex:1 1 0;min-width:0;flex-direction:column;gap:4px;min-height:50px;padding:4px 0;font-size:12px;white-space:nowrap}
+  #workNav button:not(.work-save) {flex:1 1 0;min-width:0;flex-direction:column;gap:4px;min-height:50px;padding:4px 0;font-size:12px;white-space:nowrap}
   #workNav .work-save {display:none}
   #entry,#processAtlas,#recordNotes {padding:12px;border-radius:8px}
   #entry {--gap:10px;--cols:minmax(0,1.05fr) minmax(76px,.83fr) minmax(0,1.13fr)}
@@ -281,7 +281,6 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   #modal .row>.btn,.history-tools .btn {font-size:13px!important;padding:6px 8px!important}
   #modal #modalBody {grid-template-columns:minmax(0,1fr)}
   .mobile-tab-bar .mtb-item span {font:600 11px/1.25 var(--ui)}
-  .mobile-tab-bar .mtb-item .mtb-n {border:0;line-height:1}
   .mtb-item .work-icon {width:20px;height:20px}
   body #mobileTabBar {border-top:1px solid var(--rule)!important;min-height:58px;background:white!important;padding-right:6px}
   body:has(#proc.active) #mobileTabBar {padding-right:56px}
@@ -300,7 +299,7 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   #entry,#processAtlas {padding:10px}
   #entry {--gap:7px;--cols:minmax(0,1.05fr) minmax(68px,.84fr) minmax(0,1.1fr)}
   #workNav {padding-inline:4px}
-  #workNav button[data-jump] {font-size:11px}
+  #workNav button:not(.work-save) {font-size:11px}
   .work-heading {gap:6px}
   .work-heading h2 {font-size:16px}
   #entryCount {font-size:12px}
@@ -333,8 +332,29 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   .main :is(button,select,input) {transition:none!important}
 }
 
+/* Guides and crystallization */
+.page-tabs {display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.page-tabs button {min-height:44px;padding:8px 16px;border:1px solid var(--rule);border-radius:6px;background:white;color:var(--ink);font:500 14px/1.3 var(--ui);cursor:pointer}
+.page-tabs button:hover {border-color:var(--accent)}
+.page-tabs button[aria-selected=true] {border-color:var(--accent);background:var(--accent);color:white;font-weight:600}
+:is(#compounding,#straw,#crystal) h3 {margin:20px 0 6px;font:700 17px/1.35 var(--ui)}
+:is(#compounding,#straw,#crystal) h4 {margin:0 0 8px;font:600 15px/1.4 var(--ui)}
+:is(#compounding,#straw)>p {line-height:1.7;margin:0 0 12px;color:var(--muted)}
+#compounding .grid,#straw .grid {gap:12px}
+:is(#compounding,#straw) [role=tabpanel] :is(p,ul) {margin:0 0 10px;line-height:1.65}
+:is(#compounding,#straw) [role=tabpanel] ul {padding-left:20px;list-style:disc}
+:is(#compounding,#straw,#crystal) .tablewrap {margin-inline:0}
+:is(#compounding,#straw) .tablewrap {margin-bottom:12px}
+#cg_doe_steps,#straw-checks .grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px 28px;margin:16px 0 28px}
+:is(#compounding,#straw) .checklist {margin:0;padding:0;background:none!important}
+:is(#compounding,#straw) .checklist-item {align-items:center;min-height:44px;margin:0;padding:2px 0;border:0!important;border-top:1px solid var(--rule)!important}
+:is(#compounding,#straw) .checklist-checkbox {width:22px;height:22px;min-width:22px;min-height:22px;margin-right:12px}
+:is(#compounding,#straw) .checklist-text {padding:8px 0;cursor:pointer}
+#compounding .card .group {margin-bottom:8px}
+#compounding .log-header h3 {margin:0}
+
 /* Process log */
-#glossary h2 {margin:0;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
+:is(#glossary,#crystal,#compounding,#straw) h2 {margin:0;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
 #log h2 {margin:18px 0 12px;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
 #log h3 {margin:0;font:700 17px/1.35 var(--ui)}
 #log .batch-banner {background:white!important;border:1px solid var(--rule)!important;border-radius:8px;padding:16px;margin:0 0 12px}
@@ -348,11 +368,11 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 #batchContextSummary {margin-top:10px;font-size:14px;line-height:1.6}
 .log-actions,#log .template-buttons {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #log .template-buttons {margin-top:12px}
-#log :is(.btn-log-action,.btn-filter,.btn-template,.chart-toggle-btn) {min-height:40px;padding:8px 14px;border:1px solid var(--rule-strong)!important;border-radius:6px!important;background:white!important;color:var(--ink)!important;font:600 14px/1.2 var(--ui)!important;letter-spacing:0!important;text-transform:none!important}
-#log :is(.btn-log-action,.btn-filter,.btn-template,.chart-toggle-btn):hover {border-color:var(--accent)!important}
-#log :is(.btn-add-log,.chart-toggle-btn.active) {border-color:var(--accent)!important;background:var(--accent)!important;color:white!important}
-#log :is(.btn-clear-log,.btn-template.delete,.btn-delete-log) {color:var(--err)!important}
-#log .log-container {padding:16px;border:1px solid var(--rule);border-radius:8px;background:white}
+:is(#log,#compounding) :is(.btn-log-action,.btn-filter,.btn-template,.chart-toggle-btn) {min-height:40px;padding:8px 14px;border:1px solid var(--rule-strong)!important;border-radius:6px!important;background:white!important;color:var(--ink)!important;font:600 14px/1.2 var(--ui)!important;letter-spacing:0!important;text-transform:none!important}
+:is(#log,#compounding) :is(.btn-log-action,.btn-filter,.btn-template,.chart-toggle-btn):hover {border-color:var(--accent)!important}
+:is(#log,#compounding) :is(.btn-add-log,.chart-toggle-btn.active) {border-color:var(--accent)!important;background:var(--accent)!important;color:white!important}
+:is(#log,#compounding) :is(.btn-clear-log,.btn-template.delete,.btn-delete-log) {color:var(--err)!important}
+:is(#log,#compounding) .log-container {padding:16px;border:1px solid var(--rule);border-radius:8px;background:white}
 #log .batch-event-field label {font:500 13px/1.4 var(--ui);letter-spacing:0;text-transform:none}
 #log .batch-event-summary {display:block}
 #log .batch-event-summary strong {margin-right:10px;font-size:16px}
@@ -361,7 +381,7 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 #log .filter-row {margin-bottom:10px}
 #log .filter-date {flex:0 1 170px;min-width:0}
 .log-scroll {overflow-x:auto}
-#log .log-empty {padding:20px 14px;text-align:left;font-style:normal}
+:is(#log,#compounding) .log-empty {padding:20px 14px;text-align:left;font-style:normal}
 .log-help {margin:12px 0;padding:0 16px;border:1px solid var(--rule);border-radius:8px;background:white}
 .log-help summary {min-height:44px;padding:11px 0;font-weight:600;cursor:pointer}
 .log-help ul {margin:0 0 14px 20px;font-size:14px;line-height:1.7}

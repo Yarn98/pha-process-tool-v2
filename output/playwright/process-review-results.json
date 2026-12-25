@@ -18,6 +18,7 @@
     "existing compounding trial/checklist preserved; revised meaning does not reuse an old completion",
     "8 additional desktop/mobile x KO/EN compounding/straw views",
     "UI/My AI packing ratios, no shear safety label, language retention and measured-density lookup/unknown-density handling",
+    "straw and compounding guides open their own symptoms; the straw notes by appearance are kept and searchable",
     "process/search filters and identical embedded KB when JSON fetch fails",
     "missing film gap and invalid supplied gap remain distinct in My AI",
     "real service-worker offline reload and second equipment view",

@@ -4,7 +4,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { extname, relative, resolve } from 'node:path';
 import { chromium } from 'playwright';
 
-// Crystallization-history panel in the Process tab: Korea straw example with test-only k, ρ, h,
+// Crystallization page under Calculate: Korea straw example with test-only k, ρ, h,
 // KO/EN switching, mobile stacking and no change to the existing Process tab fields.
 const root = resolve(process.env.PHA_TEST_ROOT || '.');
 const shots = resolve(root, 'output/playwright/crystallization');
@@ -46,8 +46,9 @@ async function fill(page, values) {
 try {
   const { context, page, errors } = await open({ width: 1360, height: 1000 });
   const fieldsBefore = await page.$$eval('#dynamicFields input, #dynamicFields select', els => els.map(e => e.id));
-  assert.ok(await page.locator('#proc #xtalPanel').count() === 1, 'panel is inside the Process tab');
-  await page.locator('#xtalPanel summary').first().click();
+  await page.locator('#mainNav [data-nav=calc]').click();
+  await page.locator('#viewNav [data-tab=crystal]').click();
+  assert.equal(await page.locator('#crystal details details').count(), 0, 'no fold inside another fold');
   await page.locator('#xtal_process').selectOption('straw');
   // Start conditions are prefilled and badged; k, ρ, h are empty.
   assert.equal(await page.locator('#xtal_b1_T_C').inputValue(), '35');
@@ -66,7 +67,7 @@ try {
   record(/W13/.test(text) && /W09/.test(text) && !/W02/.test(text) && /60 °C 실측 t½ 1점 보정 · lot 3ACF240209 25\.0 s/.test(text), 'S1000P shows the measured 60 °C t½ banner with W13 and W09');
   record(/상온 2차 결정화 진행/.test(text), 'secondary-crystallization badge with aging checks');
   record(await page.locator('#xtalResult .xtal-chart rect').count() >= 3, 'chart shades the 30–40, 60–70 and 80–90 °C bands');
-  await page.locator('#xtalPanel').screenshot({ path: resolve(shots, 'straw-desktop.png') });
+  await page.locator('#crystal').screenshot({ path: resolve(shots, 'straw-desktop.png') });
 
   // Grade branch: A1000P disables the module.
   await page.locator('#xtal_grade').selectOption('A1000P');
@@ -86,7 +87,7 @@ try {
   // English.
   await page.evaluate(() => setLanguage('en'));
   await page.locator('[data-xtal-act="run"]').click();
-  text = await page.locator('#xtalPanel').innerText();
+  text = await page.locator('#crystal').innerText();
   record(/Crystallization history/.test(text) && /Zone residence/.test(text) && /Warnings/.test(text), 'English labels after switching language');
   await page.evaluate(() => setLanguage('ko'));
 
@@ -111,6 +112,7 @@ try {
   record(/신규 기준 후보/.test(text) && /Welch/.test(text), 'DOE decision promotes the faster condition with mean ± SD and Welch t');
 
   const fieldsAfter = await page.$$eval('#dynamicFields input, #dynamicFields select', els => els.map(e => e.id));
+  await page.locator('#mainNav [data-nav=process]').click();
   await page.locator('#process').selectOption('injection');
   record(JSON.stringify(fieldsBefore) === JSON.stringify(fieldsAfter), 'existing Process tab fields unchanged');
   record(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
@@ -119,17 +121,17 @@ try {
   // Mobile: cards stack in one column and the panel does not scroll horizontally.
   const m = await open({ width: 390, height: 860 });
   await m.page.evaluate(() => { localStorage.removeItem('pha_xtal_inputs'); });
-  await m.page.locator('#xtalPanel summary').first().click();
+  await m.page.evaluate(() => switchTab('crystal'));
   await fill(m.page, { k_W_mK: 0.2, rho_kg_m3: 1250, dieExit_C: 180, wall_mm: 0.2, output_ea_min: 400, cutLength_m: 0.26, b1_L_m: 1.0, b1_T_C: 22, b1_h: 800, b2_L_m: 3.3, b2_T_C: 60, b2_h: 800 });
   await m.page.locator('[data-xtal-act="run"]').click();
   await m.page.waitForSelector('#xtalResult svg.xtal-chart');
   const layout = await m.page.evaluate(() => {
     const cards = [...document.querySelectorAll('.xtal-card')].map(c => c.getBoundingClientRect());
-    const panel = document.getElementById('xtalPanel');
+    const panel = document.getElementById('crystal');
     return { oneColumn: cards.every(c => Math.abs(c.left - cards[0].left) < 1), overflow: panel.scrollWidth - panel.clientWidth, docOverflow: document.documentElement.scrollWidth - window.innerWidth };
   });
   record(layout.oneColumn && layout.overflow <= 1, `mobile: cards stack and the panel has no horizontal overflow (${layout.overflow}px)`);
-  await m.page.locator('#xtalPanel').screenshot({ path: resolve(shots, 'straw-mobile.png') });
+  await m.page.locator('#crystal').screenshot({ path: resolve(shots, 'straw-mobile.png') });
   record(m.errors.length === 0, 'mobile: no page errors');
   await m.context.close();
 } catch (error) {

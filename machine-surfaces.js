@@ -5,7 +5,7 @@
    its own grinding marks. machine-viewer.js owns the stage and decides which quality level is affordable. */
 (function(){
   'use strict';
-  const BASE='./assets/equipment/studio/',VERSION='?v=45';
+  const BASE='./assets/equipment/studio/',VERSION='?v=46';
   const DETAIL=['paint','ground','brushed','cast','rubber'];
   /* Material class by name prefix of the Blender palette (pha_blender_kit.palette). tile: metres per texture repeat;
      tone/rough/bump: strength of the height map in colour, roughness and normal; stain: oil and handling dirt;

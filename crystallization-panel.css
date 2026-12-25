@@ -1,8 +1,5 @@
-/* Crystallization-history panel (crystallization-panel.js). Uses the app's existing tokens. */
-.xtal-panel{border:1px solid var(--border);border-radius:var(--radius);background:#fff;margin:12px 0}
-.xtal-panel>summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--primary);list-style-position:inside}
-.xtal-sub{display:block;font-weight:400;font-size:13px;color:#5b5648;margin-top:2px}
-.xtal-body{padding:0 14px 14px}
+/* Crystallization page (crystallization-panel.js). Uses the app's existing tokens. */
+.xtal-sub{font-size:13px;color:#5b5648;margin:2px 0 10px}
 .xtal-h{margin:14px 0 4px;font-size:15px}
 .xtal-unit{font-weight:400;color:#6b6556;font-size:12px}
 .xtal-checks{gap:16px;flex-wrap:wrap}
@@ -37,17 +34,16 @@
 .xtal-key.xtal-band-nuc{background:rgba(31,78,121,.25)}.xtal-key.xtal-band-cryst{background:rgba(44,93,63,.3)}.xtal-key.xtal-band-growth{background:rgba(154,79,36,.25)}
 .xtal-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
 .xtal-card{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;background:#fff;font-size:14px;min-width:0}
-.xtal-card h5{margin:0 0 6px;font-size:14px}
+.xtal-card h4{margin:0 0 6px;font-size:14px}
 .xtal-card p{margin:4px 0}
 .xtal-card ul{margin:4px 0;padding-left:18px}
 .xtal-card table{font-size:13px}
 .xtal-card th,.xtal-card td{padding:4px 6px}
 .xtal-warnings{margin-top:10px;border-left:4px solid var(--warning);padding:6px 12px;background:#fbf6ec}
-.xtal-warnings h5{margin:0 0 4px}
+.xtal-warnings h4{margin:0 0 4px}
 .xtal-warnings ul{margin:0;padding-left:18px;font-size:14px}
 .xtal-ref,.xtal-doe{margin-top:10px}
 @media (max-width:768px){
   .xtal-cards{grid-template-columns:1fr}
-  .xtal-body{padding:0 10px 12px}
 }
 .force-mobile .xtal-cards{grid-template-columns:1fr}

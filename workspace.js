@@ -55,7 +55,7 @@
     for (const el of all('[data-ui]')) {
       const key = el.dataset.ui;
       el.textContent = t(...labels[key]);
-      if (short[key] && el.dataset.jump) {
+      if (short[key] && el.closest('#workNav')) {
         const compact = document.createElement('span');
         compact.textContent = t(...short[key]);
         const full = document.createElement('span');
@@ -163,7 +163,6 @@
     if (!byId(tab).classList.contains('active')) switchTab(tab);
     const el = id === 'basis' ? document.querySelector('.atlas-evidence') : byId(id);
     if (!el) return;
-    if (id === 'xtalPanel') el.querySelector('details').open = true;
     if (id === 'selection') {
       window.scrollTo({top:0,behavior:'instant'});
       byId('grade').focus({preventScroll:true});
@@ -172,6 +171,39 @@
     if (!el.matches('input,textarea,button,select')) el.tabIndex = -1;
     el.focus({preventScroll:true});
     el.scrollIntoView({block:id === 'notes' ? 'center' : 'start',behavior:'instant'});
+  }
+  // Pages inside a guide: one row of tabs over one open page, given as markup or as the page's own element.
+  // The open page survives a re-render of the host.
+  function tabs(host, name, items) {
+    const row = document.createElement('div');
+    row.className = 'page-tabs';
+    row.setAttribute('role', 'tablist');
+    row.setAttribute('aria-label', name);
+    host.append(row);
+    const pages = items.map(([id, label, content]) => {
+      const tab = document.createElement('button');
+      const page = typeof content === 'string' ? document.createElement('div') : content;
+      if (page !== content) page.innerHTML = content;
+      tab.type = 'button';
+      tab.textContent = label;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', id);
+      tab.addEventListener('click', () => show(id));
+      page.id = id;
+      page.setAttribute('role', 'tabpanel');
+      page.setAttribute('aria-label', label);
+      row.append(tab);
+      host.append(page);
+      return {tab, page};
+    });
+    function show(id) {
+      host.dataset.page = id;
+      for (const {tab, page} of pages) {
+        page.hidden = page.id !== id;
+        tab.setAttribute('aria-selected', String(!page.hidden));
+      }
+    }
+    show(host.dataset.page || items[0][0]);
   }
   function findItems() {
     const items = [];
@@ -358,6 +390,6 @@
     window.addEventListener('pha-language-change', translate);
     translate();
   }
-  window.PHAWorkspace = {refresh, notify, revealField, matchingHistory, jump};
+  window.PHAWorkspace = {refresh, notify, revealField, matchingHistory, jump, tabs};
   document.addEventListener('DOMContentLoaded', attach);
 })();

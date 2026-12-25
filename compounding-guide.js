@@ -1,9 +1,10 @@
 /**
  * compounding-guide.js
- * PHA Compounding Guide – 4 sub-tabs rendered inside #compGuideContainer
+ * PHA compounding guide: the 3D line, then composition/screw layout, DOE/trials and reference as page tabs in #compounding.
+ * Fault diagnosis belongs to the symptom page.
  *
  * Entry point: initCompoundingGuide()
- * Dependencies: global LANG ('ko'|'en'), existing CSS classes from index.html
+ * Dependencies: global LANG ('ko'|'en'), PHAWorkspace.tabs, existing CSS classes from index.html
  * Storage: localStorage keys 'comp_doe_checklist', 'comp_trial_log'
  */
 
@@ -17,12 +18,12 @@ const CG_SCREW_TYPES = {
     reason_ko: '상류 공급·용융·혼합의 개념 배치',
     reason_en: 'Conceptual upstream feeding, melting and mixing',
     zones: [
-      { name_ko: 'Feed',              name_en: 'Feed',              temp: null  },
-      { name_ko: 'Melting',           name_en: 'Melting',           temp: null },
-      { name_ko: 'Mixing',            name_en: 'Mixing',            temp: null },
-      { name_ko: 'Melt-conveying',    name_en: 'Melt-conveying',    temp: null },
-      { name_ko: 'Devolatilization',  name_en: 'Devolatilization',  temp: null },
-      { name_ko: 'Die',               name_en: 'Die',               temp: null },
+      { name_ko: 'Feed', name_en: 'Feed' },
+      { name_ko: 'Melting', name_en: 'Melting' },
+      { name_ko: 'Mixing', name_en: 'Mixing' },
+      { name_ko: 'Melt-conveying', name_en: 'Melt-conveying' },
+      { name_ko: 'Devolatilization', name_en: 'Devolatilization' },
+      { name_ko: 'Die', name_en: 'Die' },
     ]
   },
   B: {
@@ -30,14 +31,14 @@ const CG_SCREW_TYPES = {
     reason_ko: '분리 공급의 효과를 시험할 때 비교할 개념 배치',
     reason_en: 'Conceptual layout for testing the effect of split feeding',
     zones: [
-      { name_ko: 'Main-feed',          name_en: 'Main-feed',          temp: null  },
-      { name_ko: 'Melting',            name_en: 'Melting',            temp: null },
-      { name_ko: 'Pre-mix',            name_en: 'Pre-mix',            temp: null },
-      { name_ko: 'Side-feed',          name_en: 'Side-feed',          temp: null  },
-      { name_ko: 'Distributive-mix',   name_en: 'Distributive-mix',   temp: null },
-      { name_ko: 'Melt-conveying',     name_en: 'Melt-conveying',     temp: null },
-      { name_ko: 'Devolatilization',   name_en: 'Devolatilization',   temp: null },
-      { name_ko: 'Die',                name_en: 'Die',                temp: null },
+      { name_ko: 'Main-feed', name_en: 'Main-feed' },
+      { name_ko: 'Melting', name_en: 'Melting' },
+      { name_ko: 'Pre-mix', name_en: 'Pre-mix' },
+      { name_ko: 'Side-feed', name_en: 'Side-feed' },
+      { name_ko: 'Distributive-mix', name_en: 'Distributive-mix' },
+      { name_ko: 'Melt-conveying', name_en: 'Melt-conveying' },
+      { name_ko: 'Devolatilization', name_en: 'Devolatilization' },
+      { name_ko: 'Die', name_en: 'Die' },
     ]
   },
   C: {
@@ -45,15 +46,15 @@ const CG_SCREW_TYPES = {
     reason_ko: '추가 공급·탈가스 위치를 비교할 개념 배치',
     reason_en: 'Conceptual layout for comparing additional feed and vent positions',
     zones: [
-      { name_ko: 'Main-feed',                  name_en: 'Main-feed',                  temp: null  },
-      { name_ko: 'Melting',                    name_en: 'Melting',                    temp: null },
-      { name_ko: 'Pre-mix',                    name_en: 'Pre-mix',                    temp: null },
-      { name_ko: 'Side-feed-1',                name_en: 'Side-feed-1',                temp: null  },
-      { name_ko: 'Kneading',                   name_en: 'Kneading',                   temp: null },
-      { name_ko: 'Side-feed-2/Vent',           name_en: 'Side-feed-2/Vent',           temp: null  },
-      { name_ko: 'Melt-conveying',             name_en: 'Melt-conveying',             temp: null },
-      { name_ko: 'Vacuum-devolatilization',    name_en: 'Vacuum-devolatilization',    temp: null },
-      { name_ko: 'Die',                        name_en: 'Die',                        temp: null },
+      { name_ko: 'Main-feed', name_en: 'Main-feed' },
+      { name_ko: 'Melting', name_en: 'Melting' },
+      { name_ko: 'Pre-mix', name_en: 'Pre-mix' },
+      { name_ko: 'Side-feed-1', name_en: 'Side-feed-1' },
+      { name_ko: 'Kneading', name_en: 'Kneading' },
+      { name_ko: 'Side-feed-2/Vent', name_en: 'Side-feed-2/Vent' },
+      { name_ko: 'Melt-conveying', name_en: 'Melt-conveying' },
+      { name_ko: 'Vacuum-devolatilization', name_en: 'Vacuum-devolatilization' },
+      { name_ko: 'Die', name_en: 'Die' },
     ]
   }
 };
@@ -103,7 +104,7 @@ const CG_DOE_STEPS = [
   },
 ];
 
-const CG_REF_SECTIONS = [["재료 분류와 연속상","Material groups and continuous phase","H/S/F는 입력을 정리하는 분류입니다. 중량비로 연속상을 선언하지 마세요. 혼합물의 점도비·계면·혼합 이력과 현미경 관찰 등으로 형태를 확인합니다.","H/S/F organizes material inputs. Weight fractions do not establish the continuous phase. Check viscosity ratio, interfaces, mixing history and morphology measurements."],["건조와 수분 측정","Drying and water measurement","별도 원료인 S1000P와 A1000P는 건조 온도 범위가 다릅니다. 이미 혼련된 컴파운드는 그 컴파운드의 지침을 따릅니다. 건조공기 이슬점은 펠릿 수분량의 대체 측정값이 아닙니다.","Separate S1000P and A1000P feedstocks have different drying temperature limits. For pre-compounded pellets, use that compound’s instructions. Drying-air dew point is not a substitute for pellet water measurement."],["공급·벤트·용융 씰","Feeding, venting and melt seals","사이드 피드·벤트는 포트 역할이며 배럴 설정온도가 아닙니다. 진공 벤트 전 용융 씰과 벤트의 충만도를 장비·스크류 도면에서 확인하세요. 이송 엘리먼트를 길게 하는 것만으로 씰 형성을 보장하지 않습니다.","Side feeders and vents describe port functions, not barrel setpoints. Check the upstream melt seal and vent fill level against the equipment/screw drawing. Longer conveying elements alone do not establish a melt seal."],["토크·압력·열 이력","Torque, pressure and thermal history","토크·압력 감소만으로 분자량 감소를 확정하지 않습니다. 공급량·충만도·측정 용융온도·체류 이력을 확인하고 같은 조건에서 MFR 또는 점도 추이를 비교합니다. RPM과 토출량은 각각 시험하며 무조건 한쪽을 올리는 규칙은 없습니다.","Torque or pressure reduction alone does not prove molecular-weight loss. Check feeding, fill level, measured melt temperature and residence history; compare MFR or viscosity trends under consistent conditions. Trial RPM and output separately; neither has a universal adjustment direction."],["필러·반응성 첨가제","Fillers and reactive additives","표면 처리·흡착 수분·입도·열/화학 안정성·투입량과 최종 용도를 함께 평가합니다. OH기 존재만으로 적합성을 서열화하지 않습니다. 상용화제·사슬연장제는 반응과 잔류물·물성·적용 요건을 확인한 별도 배합 시험으로 검토합니다.","Evaluate surface treatment, adsorbed water, particle size, thermal/chemical stability, loading and final use together. OH groups alone do not rank compatibility. Evaluate compatibilizers/chain extenders through separate formulation trials covering reaction, residues, properties and use requirements."],["퍼지와 작업 전환","Purging and transitions","이전 수지와 다음 그레이드, 장비·퍼지제의 온도 범위에 맞는 절차를 확인합니다. CA1180P의 PET/PA/HDPE 후 전환은 단계적 절차이고, CB0400A는 적합 퍼지제 우선·LDPE 대안을 제시합니다. PLA·PETG·HDPE를 범용 퍼지 수지로 지정하지 않습니다.","Match the procedure to previous and next resins, equipment and purge-material temperature limits. CA1180P specifies staged transitions after PET/PA/HDPE; CB0400A prefers a suitable purge compound with LDPE as a fallback. PLA, PETG and HDPE are not universal purge recommendations."]].map((r,i)=>({id:'R-'+(i+1),title_ko:r[0],title_en:r[1],render:ko=>'<p>'+r[ko?2:3]+'</p>'+(i===1?Object.entries(PHAEvidence.GRADES).map(([grade,g])=>'<p><a target="_blank" rel="noopener noreferrer" href="'+g.source+'">'+grade+' TDS</a>: '+g.drying.temperature+' × '+g.drying.hours+'</p>').join(''):'')}));
+const CG_REF_SECTIONS = [["재료 분류와 연속상","Material groups and continuous phase","H/S/F는 입력을 정리하는 분류입니다. 중량비로 연속상을 선언하지 마세요. 혼합물의 점도비·계면·혼합 이력과 현미경 관찰 등으로 형태를 확인합니다.","H/S/F organizes material inputs. Weight fractions do not establish the continuous phase. Check viscosity ratio, interfaces, mixing history and morphology measurements."],["건조와 수분 측정","Drying and water measurement","별도 원료인 S1000P와 A1000P는 건조 온도 범위가 다릅니다. 이미 혼련된 컴파운드는 그 컴파운드의 지침을 따릅니다. 건조공기 이슬점은 펠릿 수분량의 대체 측정값이 아닙니다.","Separate S1000P and A1000P feedstocks have different drying temperature limits. For pre-compounded pellets, use that compound’s instructions. Drying-air dew point is not a substitute for pellet water measurement."],["공급·벤트·용융 씰","Feeding, venting and melt seals","사이드 피드·벤트는 포트 역할이며 배럴 설정온도가 아닙니다. 진공 벤트 전 용융 씰과 벤트의 충만도를 장비·스크류 도면에서 확인하세요. 이송 엘리먼트를 길게 하는 것만으로 씰 형성을 보장하지 않습니다.","Side feeders and vents describe port functions, not barrel setpoints. Check the upstream melt seal and vent fill level against the equipment/screw drawing. Longer conveying elements alone do not establish a melt seal."],["토크·압력·열 이력","Torque, pressure and thermal history","토크·압력 감소만으로 분자량 감소를 확정하지 않습니다. 공급량·충만도·측정 용융온도·체류 이력을 확인하고 같은 조건에서 MFR 또는 점도 추이를 비교합니다. RPM과 토출량은 각각 시험하며 무조건 한쪽을 올리는 규칙은 없습니다.","Torque or pressure reduction alone does not prove molecular-weight loss. Check feeding, fill level, measured melt temperature and residence history; compare MFR or viscosity trends under consistent conditions. Trial RPM and output separately; neither has a universal adjustment direction."],["필러·반응성 첨가제","Fillers and reactive additives","표면 처리·흡착 수분·입도·열/화학 안정성·투입량과 최종 용도를 함께 평가합니다. OH기 존재만으로 적합성을 서열화하지 않습니다. 상용화제·사슬연장제는 반응과 잔류물·물성·적용 요건을 확인한 별도 배합 시험으로 검토합니다.","Evaluate surface treatment, adsorbed water, particle size, thermal/chemical stability, loading and final use together. OH groups alone do not rank compatibility. Evaluate compatibilizers/chain extenders through separate formulation trials covering reaction, residues, properties and use requirements."],["퍼지와 작업 전환","Purging and transitions","이전 수지와 다음 그레이드, 장비·퍼지제의 온도 범위에 맞는 절차를 확인합니다. CA1180P의 PET/PA/HDPE 후 전환은 단계적 절차이고, CB0400A는 적합 퍼지제 우선·LDPE 대안을 제시합니다. PLA·PETG·HDPE를 범용 퍼지 수지로 지정하지 않습니다.","Match the procedure to previous and next resins, equipment and purge-material temperature limits. CA1180P specifies staged transitions after PET/PA/HDPE; CB0400A prefers a suitable purge compound with LDPE as a fallback. PLA, PETG and HDPE are not universal purge recommendations."]].map((r,i)=>({title_ko:r[0],title_en:r[1],body:ko=>'<p>'+r[ko?2:3]+'</p>'+(i===1?Object.entries(PHAEvidence.GRADES).map(([grade,g])=>'<p><a target="_blank" rel="noopener noreferrer" href="'+g.source+'">'+grade+' TDS</a>: '+g.drying.temperature+' × '+g.drying.hours+'</p>').join(''):'')}));
 
 /** Stored checklist keys and trial rows remain compatible with previous versions. */
 let cgDoeChecklist = [];
@@ -116,54 +117,29 @@ let cgTrialLog = [];
 ───────────────────────────────────────────────────────────────────────── */
 
 function initCompoundingGuide() {
-  const container = document.getElementById('compGuideContainer');
-  if (!container) return;
-
-  const entered=Object.fromEntries([...container.querySelectorAll('.cg-comp-input')].map(i=>[i.id,i.value]));
-  const previousLayout=container.querySelector('#cg-layout')?.value;
-  const previousTab=[...container.querySelectorAll('#cgSubTabs .flash-tab')].findIndex(b=>b.classList.contains('active'));
+  const root = document.getElementById('compounding');
+  const entered=Object.fromEntries([...root.querySelectorAll('.cg-comp-input')].map(i=>[i.id,i.value]));
+  const previousLayout=root.querySelector('#cg-layout')?.value;
   _cgLoadStorage();
 
   const ko = (typeof LANG !== 'undefined' ? LANG : 'ko') === 'ko';
 
-  container.innerHTML = `
-    <h2 style="color:#1e3c72;margin-bottom:16px">
-      🧪 ${ko ? 'PHA 컴파운딩 가이드' : 'PHA Compounding Guide'}
-    </h2>
+  root.innerHTML = `
+    <h2>${ko ? 'PHA 컴파운딩 가이드' : 'PHA Compounding Guide'}</h2>
     <figure class="guide-equipment"><div class="equipment-motion" data-equipment-model="compounding"></div><figcaption>${ko?'공급 → 용융·혼합 → 탈가스 → 다이 → 펠릿. 회전·이동은 설명용이며 스크류 간극·유동·온도 해석이나 생산 설정값이 아닙니다.':'Feed → melt/mix → vent → die → pellets. Motion is illustrative, not screw-clearance, flow or thermal analysis or production settings.'}</figcaption></figure>
-    <p style="color:#6b7280;line-height:1.7;margin:0 0 16px">
-      ${ko
-        ? '이 가이드는 PHA · PHA 블렌드 컴파운딩에서 현장 엔지니어가 가장 자주 보는 4가지만 묶었습니다: 스크류 설계, 존 온도 프로파일, 탈가스, 퍼지 SOP.'
-        : 'This guide covers the four items field compounders hit most often with PHA and PHA blends: screw design, zone-temperature profile, devolatilization, and purge SOP.'}
-    </p>
-
     <p class="atlas-note">${ko ? '스크류 배치는 기능을 이해하기 위한 개념도입니다. 배합비만으로 연속상·분산·안정성을 확정하지 않습니다. 제조사 도면·TDS와 실제 용융온도·토크·제품을 대조하세요.' : 'Screw layouts illustrate functions. Composition alone does not establish morphology, dispersion or stability. Check manufacturer drawings/TDS against measured melt temperature, torque and product.'}</p>
-    <div class="flash-tabs" id="cgSubTabs">
-      <button class="flash-tab active" onclick="cgShowTab(0)">
-        ST-1: ${ko ? '배합 확인·스크류 배치' : 'Composition / screw layout'}
-      </button>
-      <button class="flash-tab" onclick="cgShowTab(1)">
-        ST-2: ${ko ? '트러블슈팅' : 'Troubleshooting'}
-      </button>
-      <button class="flash-tab" onclick="cgShowTab(2)">
-        ST-3: ${ko ? 'DOE 체크리스트' : 'DOE Checklist'}
-      </button>
-      <button class="flash-tab" onclick="cgShowTab(3)">
-        ST-4: ${ko ? '레퍼런스' : 'Reference'}
-      </button>
-    </div>
-
-    <div class="flash-content active" id="cg-tab-0">${_cgBuildST1(ko)}</div>
-    <div class="flash-content"        id="cg-tab-1">${_cgBuildST2(ko)}</div>
-    <div class="flash-content"        id="cg-tab-2">${_cgBuildST3(ko)}</div>
-    <div class="flash-content"        id="cg-tab-3">${_cgBuildST4(ko)}</div>
   `;
+  root.append(PHASymptoms.link('compounding'));
+  PHAWorkspace.tabs(root, ko ? '컴파운딩 가이드 화면' : 'Compounding guide pages', [
+    ['cg-blend', ko ? '배합·스크류' : 'Blend & screw', _cgBuildBlend(ko)],
+    ['cg-doe', ko ? 'DOE·시험' : 'DOE & trials', _cgBuildDoe(ko)],
+    ['cg-reference', ko ? '레퍼런스' : 'Reference', _cgBuildReference(ko)],
+  ]);
 
-  _cgBindGlossary(container, ko);
+  _cgBindGlossary(root, ko);
   Object.entries(entered).forEach(([id,value])=>{if(document.getElementById(id))document.getElementById(id).value=value;});
   if(previousLayout)document.getElementById('cg-layout').value=previousLayout;
   cgUpdateComposition();
-  if(previousTab>=0)cgShowTab(previousTab);
   _cgRenderDoeChecklist();
   _cgRenderTrialLog();
   window.PHAEquipmentMotion?.syncSurface();
@@ -171,7 +147,6 @@ function initCompoundingGuide() {
 
 function _cgBindGlossary(root, ko) {
   const lang = ko ? 'ko' : 'en';
-  if (!root) return;
   if (typeof window.glossFirstInRoot === 'function') window.glossFirstInRoot(root, lang);
   if (typeof window.glossAttach === 'function') {
     root.querySelectorAll('[data-cg-gloss]').forEach(node => {
@@ -192,13 +167,13 @@ function _cgBuildScrewGlossary(ko) {
   ];
   const glossary = window.GLOSSARY_PHA || {};
   return `
-    <div class="card" data-glossary-skip="true" style="margin:0 0 16px;border-left-color:#2C5D3F">
-      <div style="font-weight:800;color:#2C5D3F;margin-bottom:6px">${ko ? '스크류 코드 용어표' : 'Screw-code glossary'}</div>
-      <div style="color:#6b7280;line-height:1.65;margin-bottom:10px">
+    <div data-glossary-skip="true">
+      <h3>${ko ? '스크류 코드 용어표' : 'Screw-code glossary'}</h3>
+      <p>
         ${ko
-          ? '코드부터 읽고 시작하세요. 이후 본문에서 나오는 CE · KB · LE · ZME는 제조사별 코드·피치·방향을 도면으로 확인하세요.'
-          : 'Start with the code chart. Later mentions of CE, KB, LE, and ZME require verification against the manufacturer code and geometry.'}
-      </div>
+          ? '본문에 나오는 CE · KB · LE · ZME는 제조사별 코드·피치·방향을 도면으로 확인하세요.'
+          : 'CE, KB, LE and ZME in this guide require verification against the manufacturer code and geometry.'}
+      </p>
       <div class="tablewrap">
         <table>
           <thead><tr>
@@ -225,43 +200,27 @@ function _cgBuildScrewGlossary(ko) {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   TAB NAVIGATION
+   COMPOSITION AND SCREW LAYOUT
 ───────────────────────────────────────────────────────────────────────── */
 
-function cgShowTab(index) {
-  const tabs = document.querySelectorAll('#cgSubTabs .flash-tab');
-  const contents = [
-    document.getElementById('cg-tab-0'),
-    document.getElementById('cg-tab-1'),
-    document.getElementById('cg-tab-2'),
-    document.getElementById('cg-tab-3'),
-  ];
-  tabs.forEach((t, i) => t.classList.toggle('active', i === index));
-  contents.forEach((c, i) => { if (c) c.classList.toggle('active', i === index); });
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   ST-1: SCREW RECOMMENDER
-───────────────────────────────────────────────────────────────────────── */
-
-function _cgBuildST1(ko) {
+function _cgBuildBlend(ko) {
   const lbl = (k, e) => ko ? k : e;
   return `
-    <h3 style="color:#1e3c72;margin:16px 0 12px">${lbl('배합 확인·스크류 배치', 'Composition / screw layout')}</h3>
-    <p style="color:#6b7280;line-height:1.7;margin:0 0 12px">
+    <h3>${lbl('배합 확인·스크류 배치', 'Composition / screw layout')}</h3>
+    <p>
       ${ko
         ? '배합 합계를 확인하고 비교할 개념 배치를 선택하세요. 조성비만으로 스크류 구성·연속상·설정온도를 확정하지 않습니다.'
         : 'Check the composition total and select a conceptual layout for comparison. Fractions alone do not establish screw configuration, continuous phase or set temperatures.'}
     </p>
-    ${_cgBuildScrewGlossary(ko)}
+    <div id="phaBridge_classifyBanner"></div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px">
+    <div class="grid">
 
       <!-- Hard Phase -->
       <div class="card" style="border-left-color:#ef4444;margin:0">
         <div style="font-weight:800;color:#ef4444;margin-bottom:10px">H – ${lbl('고강성 재료군', 'Stiffer material group')}</div>
         ${['S1000P','P3HB','PLA'].map(n => `
-          <div class="calc-input-group" style="margin-bottom:8px">
+          <div class="group">
             <label>${n} (wt%)</label>
             <input type="number" min="0" max="100" step="0.1" value="0"
                    id="cg_h_${n.toLowerCase().replace(/[^a-z0-9]/g,'')}"
@@ -274,7 +233,7 @@ function _cgBuildST1(ko) {
       <div class="card" style="border-left-color:#3b82f6;margin:0">
         <div style="font-weight:800;color:#3b82f6;margin-bottom:10px">S – ${lbl('유연 재료군', 'Flexible material group')}</div>
         ${['A1000P','PBAT','PBS','PBSA'].map(n => `
-          <div class="calc-input-group" style="margin-bottom:8px">
+          <div class="group">
             <label>${n} (wt%)</label>
             <input type="number" min="0" max="100" step="0.1" value="0"
                    id="cg_s_${n.toLowerCase().replace(/[^a-z0-9]/g,'')}"
@@ -287,7 +246,7 @@ function _cgBuildST1(ko) {
       <div class="card" style="border-left-color:#10b981;margin:0">
         <div style="font-weight:800;color:#10b981;margin-bottom:10px">F – ${lbl('Filler', 'Filler')}</div>
         ${['Talc','CaCO₃','Other Filler'].map(n => `
-          <div class="calc-input-group" style="margin-bottom:8px">
+          <div class="group">
             <label>${n} (wt%)</label>
             <input type="number" min="0" max="100" step="0.1" value="0"
                    id="cg_f_${n.toLowerCase().replace(/[^a-z0-9₃]/g,'').replace('₃','3')}"
@@ -315,7 +274,7 @@ function _cgBuildST1(ko) {
       </div>
     </div>
 
-    <label for="cg-layout">${ko?'비교할 개념 배치':'Conceptual layout to compare'}</label><select id="cg-layout" onchange="cgUpdateComposition()"><option value="A">A · ${ko?'상류 공급':'Upstream feed'}</option><option value="B">B · ${ko?'분리 공급':'Split feed'}</option><option value="C">C · ${ko?'추가 공급·탈가스':'Additional feed / vent'}</option></select>
+    <div class="group"><label for="cg-layout">${ko?'비교할 개념 배치':'Conceptual layout to compare'}</label><select id="cg-layout" onchange="cgUpdateComposition()"><option value="A">A · ${ko?'상류 공급':'Upstream feed'}</option><option value="B">B · ${ko?'분리 공급':'Split feed'}</option><option value="C">C · ${ko?'추가 공급·탈가스':'Additional feed / vent'}</option></select></div>
     <!-- Warnings -->
     <div id="cg_warnings"></div>
 
@@ -438,7 +397,7 @@ function cgUpdateComposition() {
   if (zoneEl) {
     zoneEl.style.display = 'block';
     zoneEl.innerHTML = `
-      <h4 style="color:#1e3c72;margin-bottom:8px">${ko ? '존 구성표' : 'Zone Configuration'} – ${typeData.label}</h4>
+      <h4>${ko ? '존 구성표' : 'Zone Configuration'} – ${typeData.label}</h4>
       <div class="tablewrap">
         <table>
           <thead><tr>
@@ -465,17 +424,11 @@ function cgUpdateComposition() {
   }
 }
 
-function _cgBuildST2(ko) {
-  const data=window.PHA_TROUBLESHOOTING_DATA||window.tsData||[];
-  const selected=data.filter(d=>['compounding','extrusion'].includes(d.process));
-  return '<h3>'+(ko?'원인 후보와 조건부 조치':'Possible causes and conditional actions')+'</h3>'+selected.map(d=>'<details class="card"><summary>'+_cgEsc(ko?d.symptom_ko:d.symptom)+'</summary><p>'+_cgEsc(ko?d.diagnostics_ko:d.diagnostics)+'</p><ul>'+(ko?d.quick_fixes_ko:d.quick_fixes).map(s=>'<li>'+_cgEsc(s)+'</li>').join('')+'</ul><p>'+_cgEsc((ko?d.root_fixes_ko:d.root_fixes).join(' '))+'</p><p class="atlas-note"><strong>'+(ko?'복귀·중단: ':'Revert / stop: ')+'</strong>'+_cgEsc(ko?d.stop_conditions_ko:d.stop_conditions)+'</p></details>').join('');
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
-   ST-3: DOE CHECKLIST + TRIAL LOG
+   DOE CHECKLIST + TRIAL LOG
 ───────────────────────────────────────────────────────────────────────── */
 
-function _cgBuildST3(ko) {
+function _cgBuildDoe(ko) {
   const stepsHtml = CG_DOE_STEPS.map(step => {
     const title = ko ? step.title_ko : step.title_en;
     const items = ko ? step.items_ko : step.items_en;
@@ -490,9 +443,9 @@ function _cgBuildST3(ko) {
     }).join('');
 
     return `
-      <div class="card" style="margin:8px 0">
-        <div style="font-weight:700;color:#1e3c72;margin-bottom:8px">${title}</div>
-        <div class="checklist">${itemsHtml}</div>
+      <div class="checklist">
+        <h4>${title}</h4>
+        ${itemsHtml}
       </div>`;
   }).join('');
 
@@ -501,7 +454,7 @@ function _cgBuildST3(ko) {
     : ['Date/Time','Matrix Resin','Feed Order','Barrel Peak(°C)','RPM','Throughput(kg/h)','Torque(%)','Die Pressure(bar)','Pellet Appearance','Notes'];
 
   return `
-    <h3 style="color:#1e3c72;margin:16px 0 8px">${ko ? 'DOE 체크리스트' : 'DOE Checklist'}</h3>
+    <h3>${ko ? 'DOE 체크리스트' : 'DOE Checklist'}</h3>
 
     <div style="background:#f3f4f6;border-radius:8px;padding:12px;margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -518,11 +471,9 @@ function _cgBuildST3(ko) {
     ${cgDoeChecklist.some(k=>['s0_1','s4_1'].includes(k))?`<details><summary>${ko?'이전 체크 기록':'Earlier checklist records'}</summary><p>${ko?'의미가 바뀐 연속상·상용화제 검토 항목은 다시 확인합니다. 기존 체크 기록은 보존했습니다.':'Recheck the revised matrix/compatibilizer review items. Earlier check records are retained.'}</p><ul>${cgDoeChecklist.includes('s0_1')?'<li>'+(ko?'연속상 선언: 이전 체크됨':'Declare matrix: previously checked')+'</li>':''}${cgDoeChecklist.includes('s4_1')?'<li>'+(ko?'상용화제 도입: 이전 체크됨':'Introduce compatibilizer: previously checked')+'</li>':''}</ul></details>`:''}
     <div id="cg_doe_steps">${stepsHtml}</div>
 
-    <h3 style="color:#1e3c72;margin:24px 0 8px">${ko ? '시험 로그' : 'Trial Log'}</h3>
-
     <div class="log-container">
       <div class="log-header">
-        <h4 style="color:#1e3c72;margin:0">${ko ? '컴파운딩 시험 기록' : 'Compounding Trial Log'}</h4>
+        <h3>${ko ? '컴파운딩 시험 기록' : 'Compounding Trial Log'}</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn-log-action btn-add-log"    onclick="cgAddTrialRow()">➕ ${ko ? '추가' : 'Add'}</button>
           <button class="btn-log-action btn-export-log" onclick="cgExportTrialLog()">📥 ${ko ? 'CSV' : 'CSV'}</button>
@@ -703,39 +654,12 @@ function cgExportTrialLog() {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   ST-4: REFERENCE (ACCORDION)
+   REFERENCE
 ───────────────────────────────────────────────────────────────────────── */
 
-function _cgBuildST4(ko) {
-  const sections = CG_REF_SECTIONS.map(sec => {
-    const title = ko ? sec.title_ko : sec.title_en;
-    const body  = sec.render(ko);
-    return `
-      <div class="card" style="margin:8px 0">
-        <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"
-             onclick="cgToggleRef('${sec.id}')">
-          <strong style="font-size:14px">${title}</strong>
-          <span id="cg_ref_arrow_${sec.id}" style="font-size:18px;transition:.2s">▼</span>
-        </div>
-        <div id="cg_ref_body_${sec.id}" style="display:none;margin-top:8px">
-          ${body}
-        </div>
-      </div>`;
-  }).join('');
-
-  return `
-    <h3 style="color:#1e3c72;margin:16px 0 12px">${ko ? '레퍼런스' : 'Reference'}</h3>
-    ${sections}
-  `;
-}
-
-function cgToggleRef(id) {
-  const body  = document.getElementById(`cg_ref_body_${id}`);
-  const arrow = document.getElementById(`cg_ref_arrow_${id}`);
-  if (!body) return;
-  const open = body.style.display !== 'none';
-  body.style.display  = open ? 'none' : 'block';
-  if (arrow) arrow.style.transform = open ? '' : 'rotate(180deg)';
+function _cgBuildReference(ko) {
+  return CG_REF_SECTIONS.map(section => `<h3>${ko ? section.title_ko : section.title_en}</h3>${section.body(ko)}`).join('')
+    + _cgBuildScrewGlossary(ko);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

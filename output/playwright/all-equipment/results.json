@@ -1,6 +1,6 @@
 {
   "status": "pass",
-  "root": "D:\\My_PJT\\Application\\pha_optimizer_convertor",
+  "root": "C:\\Users\\soris\\AppData\\Local\\Temp\\claude\\s\\951105529400\\scratchpad\\snap",
   "checks": [
     "extrusion: start-up order with interlocks - the product grows from the die, the actuator closes on it, locks hold, the first cut frees a piece, and the running line returns closed and fully threaded",
     "sheet: start-up order with interlocks - the product grows from the die, the actuator closes on it, locks hold, the wound roll grows, and the running line returns closed and fully threaded",

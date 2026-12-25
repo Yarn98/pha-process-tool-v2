@@ -718,6 +718,28 @@
     ],
     "diagnostics": "Locate the first defect along die, bath, haul-off and cutter. Record lane count, diameter/wall thickness, effective bath length and residence time; compare conditioned dimensions.",
     "diagnostics_ko": "다이·수조·인취·절단 중 최초 결함 위치를 찾습니다. 가닥 수·외경/벽 두께·유효 수조 길이·체류시간을 기록하고 보관 후 치수를 비교합니다.",
+    "appearance_checks": [
+      {
+        "appearance": "Rough surface / sharkskin",
+        "appearance_ko": "표면 거칠음·샤크스킨",
+        "check": "Distinguish unmelted material, die contamination, flow variation and high die shear. Compare magnified surfaces, feed rate, pressure and measured melt temperature; test whether lower output improves the surface.",
+        "check_ko": "미용융·다이 오염·유량 변동·높은 다이 전단을 구분합니다. 표면 확대 관찰과 공급량·압력·측정 용융온도를 비교하고 낮은 토출량의 시험에서 개선되는지 확인하세요."
+      },
+      {
+        "appearance": "Tearing / cutting cracks",
+        "appearance_ko": "찢어짐·절단 균열",
+        "check": "Possible causes include degradation, incomplete shape setting, excessive draw and cutter/blade issues. Locate the first defect and compare wall thickness, residence time, cut faces and post-storage changes. Composition alone does not identify the continuous phase or justify reactive additives.",
+        "check_ko": "열화·불충분한 형상 고정·과도한 인취·칼날과 절단 동기화가 원인 후보입니다. 처음 발생하는 위치를 찾고 두께·체류시간·절단면·보관 후 변화를 비교하세요. 조성비만으로 연속상을 단정하거나 반응성 첨가제를 바로 투입하지 않습니다."
+      },
+      {
+        "appearance": "Ovality / dimensional variation / bending",
+        "appearance_ko": "타원·치수 변동·휨",
+        "check": "Distinguish haul-off, internal air pressure, sizing, asymmetric cooling and feed variation. Record diameter and wall thickness around the tube and over time; check alignment, support and contact before adjusting one variable.",
+        "check_ko": "인취·내부 공기압·사이징·냉각 비대칭·공급 변동을 구분합니다. 여러 방향의 외경·벽 두께와 시간별 변화를 기록하고 정렬·지지·접촉을 확인한 뒤 한 변수씩 조정하세요."
+      }
+    ],
+    "appearance_note": "These are conditional checks; symptoms alone cannot establish molecular-weight loss or crosslinking. Stop increasing speed if jams, cracks or dimensional deviations worsen. For blockage/overload, depressurize and stop according to the equipment procedure before inspection; do not insert tools into moving equipment or vents.",
+    "appearance_note_ko": "조건부 점검 절차입니다. 증상만으로 분자량 감소나 가교를 확정하지 않습니다. 잼·균열·치수 이탈이 증가하면 증속을 중단합니다. 막힘·과부하는 설비 절차에 따라 감압·정지 후 점검하고 회전부·벤트 안에 공구를 넣지 않습니다.",
     "quick_fixes": [
       "Correct confirmed alignment/cutter problems; trial draw or bath residence based on the grade document and measured shape-setting response."
     ],

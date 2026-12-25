@@ -72,7 +72,7 @@
     // A winding roll and the upstream roll have separate diameters, including blank drafts.
     const fieldKey=key=>key==='diameter'&&state.drive==='winder'?'windingDiameter':key;
     const figure=document.createElement('figure');figure.className='study-photo';figure.hidden=true;
-    figure.innerHTML=`<img src="assets/equipment/render/${kind}.webp?v=45" width="1600" height="900" decoding="async" alt="${descriptions[kind][en?1:0]}"><figcaption><span>${descriptions[kind][en?1:0]}</span><small>${t('3D와 같은 Blender 모델의 경로 추적 렌더 · 설명용 설비','Path-traced from the same Blender model as the 3D view · Illustrative equipment')}</small></figcaption>`;
+    figure.innerHTML=`<img src="assets/equipment/render/${kind}.webp?v=46" width="1600" height="900" decoding="async" alt="${descriptions[kind][en?1:0]}"><figcaption><span>${descriptions[kind][en?1:0]}</span><small>${t('3D와 같은 Blender 모델의 경로 추적 렌더 · 설명용 설비','Path-traced from the same Blender model as the 3D view · Illustrative equipment')}</small></figcaption>`;
     host.querySelector('.motion-modes').after(figure);
     const panel=document.createElement('section');panel.className='equipment-study';panel.setAttribute('aria-label',t('속도 계산과 3D 동작 확인','Motion calculator & 3D study'));
     const fields=[

@@ -6,7 +6,7 @@
  * Exposes globals:
  *   window.PHA_DATA_BRIDGE       – unified data/navigation API
  *   window.updateGuideLinks      – call from rebuildForm() in index.html
- *   window._cgApplyPreset        – programmatic fill of compounding ST-1 inputs
+ *   window._cgApplyPreset        – programmatic fill of the compounding composition inputs
  *
  * Load order: after straw-guide.js, before </body>
  */
@@ -106,7 +106,7 @@
     return { components, warnings };
   }
 
-  /* ── _cgApplyPreset: fill ST-1 composition inputs ────────────────────── */
+  /* ── _cgApplyPreset: fill the composition inputs ────────────────────── */
 
   function _cgApplyPreset(preset) {
     if (!preset || typeof preset !== 'object') return;
@@ -124,7 +124,7 @@
     if (typeof cgUpdateComposition === 'function') cgUpdateComposition();
   }
 
-  /* ── applyAutoClassification: banner + auto-fill button in ST-1 ─────── */
+  /* ── applyAutoClassification: grade banner + auto-fill button above the composition ─────── */
 
   function applyAutoClassification() {
     const gradeEl = typeof $ === 'function' ? $('grade') : null;
@@ -153,19 +153,7 @@
       ? '<div style="margin-top:6px;font-size:12px;color:#92400e">' + warnings.map(function(w){ return '<div>' + w + '</div>'; }).join('') + '</div>'
       : '';
 
-    const bannerId = 'phaBridge_classifyBanner';
-    let banner = el(bannerId);
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = bannerId;
-      const st1 = el('cg-tab-0');
-      if (st1) {
-        const firstCard = st1.querySelector('.card');
-        firstCard ? st1.insertBefore(banner, firstCard) : st1.prepend(banner);
-      }
-    }
-
-    banner.innerHTML =
+    el('phaBridge_classifyBanner').innerHTML =
       '<div class="card" style="border-left-color:var(--primary);margin:0 0 12px;background:#eff6ff">' +
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
           '<span style="font-size:13px;color:#1e3c72;font-weight:700">ℹ️ ' +
@@ -194,7 +182,7 @@
 
     const strawBtn = showStraw
       ? '<button class="btn secondary guide-links-btn" onclick="switchTab(\'straw\')">' +
-          t('스트로 가이드 참조','Straw Guide') + '</button>'
+          t('스트로','Straw') + '</button>'
       : '';
 
     const plaNotice = isPlaBlend
@@ -211,7 +199,7 @@
           '<span class="guide-links-label">' + t('관련 가이드','Related Guides') + '</span>' +
           '<button class="btn secondary guide-links-btn"' +
                   ' onclick="switchTab(\'compounding\')">' +
-            t('컴파운딩 가이드','Compounding Guide') +
+            t('컴파운딩','Compounding') +
           '</button>' +
           strawBtn +
         '</div>' +
@@ -244,6 +232,7 @@
     window.addEventListener('pha-tab-change', function (event) {
       if (event.detail === 'compounding') applyAutoClassification();
     });
+    window.addEventListener('pha-language-change', applyAutoClassification);
 
     // ── TARS API: merge grades into material registry (graceful fallback) ──
     (function loadTarsGrades() {

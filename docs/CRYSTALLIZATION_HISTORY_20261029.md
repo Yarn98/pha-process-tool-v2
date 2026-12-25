@@ -25,8 +25,8 @@ KR/EN 전환을 지원하고, 모바일에서는 그래프와 카드를 세로�
 |---|---|---|---|
 | grade library | `process-evidence.js` `GRADES`, `index.html` `GRADES`·`MAT_DEFAULT`, `custom.js` `MATERIAL_CARDS`, `pha-integration.js` 레지스트리 | `data/process/crystallization_presets.json` `grades` | 기존 객체는 수정하지 않고 grade id로 결정화 분류를 따로 조회 |
 | kinetics 상수 | 없음 | `data/crystallization/p3hb_ref_2026.json` → `crystallization-data.js` | `scripts/sync-crystallization.cjs`로 생성, `npm run check:crystal`로 확인 |
-| 공정조건 화면 | `index.html` `#proc` 탭, `hmi-panel.js` | `crystallization-panel.js`, `crystallization-panel.css` | `#hmiPanel` 바로 뒤에 `#xtalPanel` 삽입 |
-| 계산기 | `process-evidence.js` `cooling`·`strawCapacity`, `straw-guide.js` ST-1, `equipment-kinematics.js` | `crystallization-engine.js` | 기존 계산기는 그대로 두고 별도 함수 제공 |
+| 공정조건 화면 | `index.html` `#proc` 탭, `hmi-panel.js` | `crystallization-panel.js`, `crystallization-panel.css` | 처음에는 `#hmiPanel` 뒤에 삽입. 2026-12-25부터 **계산 → 결정화** 화면(`#crystal`) |
+| 계산기 | `process-evidence.js` `cooling`·`strawCapacity`, `straw-guide.js` 생산속도, `equipment-kinematics.js` | `crystallization-engine.js` | 기존 계산기는 그대로 두고 별도 함수 제공 |
 | 공정 규칙 | `straw-guide.js`, `process-atlas.js` | `crystallization-process.js` | 빨대 S1–S7, 사출 I1–I6, 시트 H1–H6 |
 | 트러블슈팅 | `troubleshooting-data.js`, `flash-guide.js` | 사출 I2 flash 분기 | 기존 KB는 수정하지 않음 |
 | 공정 기록 | `index.html` `pha_hist`(`collectEntry`), Flash `processLog`, `tars-batch-schema.js` | `crystallization-doe.js` | DOE 결과는 별도 localStorage 키 `pha_xtal_doe`에 저장(아래 미구현 참조) |

@@ -170,15 +170,20 @@ try{
     assert.equal(await page.locator('#sg-result .calc-result').count(),0);await page.locator('#sg-calc').click();assert.notEqual(await page.locator('#sg-result').textContent(),original);
     return {invalidEditClears:true,validEditClears:true,localeKeepsInputs:true};
   });
-  await check('Compounding and straw sub-tabs remain scoped to their own guides',async()=>{
-    await page.evaluate(()=>switchTab('compounding'));await page.locator('#cgSubTabs .flash-tab').nth(2).click();
-    assert.equal(await page.locator('#cg-tab-2').isVisible(),true);await page.evaluate(()=>switchTab('straw'));
-    await page.locator('#strawGuideContainer .flash-tabs .flash-tab').nth(1).click();assert.equal(await page.locator('#straw-tab-1').isVisible(),true);
-    await page.evaluate(()=>switchTab('compounding'));assert.equal(await page.locator('#cg-tab-2').isVisible(),true);
-    return {compoundingTab:2,strawTab:1};
+  await check('Compounding and straw pages show one of three tabs and keep it across the other guide and a language switch',async()=>{
+    const open=id=>page.evaluate(id=>[...document.getElementById(id).querySelectorAll(':scope>[role=tabpanel]')].filter(panel=>!panel.hidden).map(panel=>panel.id),id);
+    const tab=(guide,id)=>page.locator(`#${guide} .page-tabs [aria-controls="${id}"]`);
+    await page.evaluate(()=>switchTab('compounding'));assert.equal(await page.locator('#compounding .page-tabs [role=tab]').count(),3);
+    await tab('compounding','cg-reference').click();assert.deepEqual(await open('compounding'),['cg-reference']);
+    await page.evaluate(()=>switchTab('straw'));assert.equal(await page.locator('#straw .page-tabs [role=tab]').count(),3);
+    await tab('straw','straw-source').click();assert.deepEqual(await open('straw'),['straw-source']);
+    await page.evaluate(()=>{setLanguage(LANG==='ko'?'en':'ko');switchTab('compounding');});
+    assert.deepEqual([await open('compounding'),await open('straw')],[['cg-reference'],['straw-source']]);
+    assert.equal(await tab('compounding','cg-reference').getAttribute('aria-selected'),'true');
+    return {compoundingTab:'cg-reference',strawTab:'straw-source'};
   });
   await check('Straw checkpoints follow a click on their text and survive a language switch',async()=>{
-    await page.evaluate(()=>{switchTab('straw');document.querySelectorAll('#strawGuideContainer .flash-tab')[3].click();});
+    await page.evaluate(()=>switchTab('straw'));await page.locator('#straw [aria-controls="straw-checks"]').click();
     await page.locator('#straw-cl-ck0 label').click();await page.locator('#straw-cb-ck5').click();
     const checked=()=>page.evaluate(()=>[...document.querySelectorAll('#straw .checklist-checkbox')].filter(box=>box.checked).map(box=>box.id));
     assert.deepEqual(await checked(),['straw-cb-ck0','straw-cb-ck5']);

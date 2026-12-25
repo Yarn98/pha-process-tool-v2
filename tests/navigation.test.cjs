@@ -33,7 +33,7 @@ test('current, earlier and spaced menu names resolve; unknown names do not', () 
   const expected = {
     proc: ['proc', '공정', '공정 조건', '공정조건', 'process', 'Process Conditions'], ts: ['ts', '트러블슈팅', '증상 찾기', 'Troubleshooting', '문제 해결'],
     hist: ['이력', '이력 관리', 'History', '기록'], ana: ['분석', '데이터 분석', 'analysis'], calc: ['계산기', 'Calculator'],
-    props: ['물성', '물성 DB', 'materials', '자료'], photos: ['사진', 'photo'], flash: ['플래시', '플래시 제어', 'Flash Control'],
+    props: ['물성', '물성 DB', 'materials', '자료'], photos: ['사진', 'photo'], glossary: ['용어 사전', '현장 용어'], sources: ['근거 자료', 'evidence'], log: ['공정 로그', '배치'], crystal: ['결정화', '결정화 이력', 'Crystallization history'], flash: ['플래시', '플래시 제어', 'Flash Control'],
     compounding: ['컴파운딩', '컴파운딩 가이드'], straw: ['스트로', 'Straw Guide'], myai: ['myai', 'My AI']
   };
   for (const [tab, names] of Object.entries(expected)) for (const name of names) assert.equal(nav.resolve(name), tab, name);

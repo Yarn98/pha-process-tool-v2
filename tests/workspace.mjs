@@ -98,12 +98,15 @@ try {
   await shot('desktop-ko');
   passed('Quick find respects the lock, Korean and English keywords, no matches, keyboard navigation and focus recovery');
   await page.setViewportSize({width:390,height:844});await atTop();await shot('mobile-ko');
-  for (const [link,sel] of [['processAtlas','#processAtlas'],['basis','.atlas-evidence'],['hmiPanel','#hmiPanel'],['xtalPanel','#xtalPanel'],['entry','#entry']]) {
+  for (const [link,sel] of [['processAtlas','#processAtlas'],['basis','.atlas-evidence'],['hmiPanel','#hmiPanel'],['entry','#entry']]) {
     await go(link);
     const position=await page.locator(sel).evaluate(el=>({y:el.getBoundingClientRect().top,nav:document.querySelector('#workNav').getBoundingClientRect().bottom}));
     assert.ok(position.y>=position.nav-1&&position.y<160,link+' '+JSON.stringify(position));
   }
-  assert.equal(await page.locator('#xtalPanel details').first().evaluate(el=>el.open),true);
+  await page.locator('#workNav button[data-ui=crystal]').click();
+  assert.deepEqual(await page.evaluate(()=>[document.querySelector('.tabpage.active').id,scrollY]),['crystal',0]);
+  assert.equal(await page.locator('#crystal details details').count(),0);
+  await page.evaluate(()=>switchTab('proc'));
   await page.setViewportSize({width:320,height:720});
   await page.click('#editRanges');
   assert.equal(await active(),'modalCloseBtn');

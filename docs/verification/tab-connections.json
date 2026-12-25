@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-25T08:21:45.292Z",
+  "reviewed": "2026-12-25T08:54:05.802Z",
   "scope": [
     "proc",
     "hist",
@@ -19,7 +19,7 @@
   "testOnlyInstrumentation": "Expose unchanged myaiExecTool in the existing localhost-only test hook; no production file altered.",
   "chartVersion": "4.4.0",
   "sourceSha256": {
-    "index.html": "4bf8482c8ed7ef4771404cd9be57018c38d2095f21a1c406139fabfba189ee4f",
+    "index.html": "ef95248d381e0a8f1b707ff4e83c183e7322119c367365d4bc5afa9282ecca1a",
     "custom.js": "f1e71e4dd2cfbe935328232f378c87aeb342271afcc6762742185996e9481266"
   },
   "baseline": {
@@ -682,7 +682,7 @@
       "status": "passed",
       "observations": {
         "saved": {
-          "ts": "2026-12-25T08:20:47.205Z",
+          "ts": "2026-12-25T08:53:06.303Z",
           "proc": "extrusion",
           "grade": "CA1180P",
           "params": {
@@ -1474,7 +1474,9 @@
             "ana",
             "photos",
             "calc",
+            "crystal",
             "props",
+            "glossary",
             "sources"
           ],
           "pages": [
@@ -1511,10 +1513,10 @@
           "$schema": "tars-batch-v1",
           "version": 1,
           "batch_id": "AUDIT-01",
-          "created_at": "2026-12-25T08:21:38.528Z",
+          "created_at": "2026-12-25T08:53:51.751Z",
           "status": "running",
           "operator": "KS",
-          "started_at": "2026-12-25T08:21:38.619Z"
+          "started_at": "2026-12-25T08:53:51.858Z"
         },
         "ended": "finalized"
       },

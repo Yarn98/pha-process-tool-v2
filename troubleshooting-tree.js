@@ -57,6 +57,11 @@
       +decision(t('다시 발생하는가?','Does it recur?'),t('예 → 재발 방지 검토','Yes → recurrence review'),bullets(lines(pick(item,'root_fixes'))))
       +'</ol>';
   }
+  // The same symptom group told apart by what the product looks like, where the entry has that breakdown.
+  function appearances(item){
+    const checks=item.appearance_checks||[];
+    return checks.length?'<div class="ts-appearance"><h3>'+esc(t('보이는 모양으로 먼저 구분','Tell them apart by appearance'))+'</h3><dl>'+checks.map(check=>'<div><dt>'+esc(pick(check,'appearance'))+'</dt><dd>'+esc(pick(check,'check'))+'</dd></div>').join('')+'</dl><p>'+esc(pick(item,'appearance_note'))+'</p></div>':'';
+  }
   function detail(item){
     const plain=pick(item,'plain'),knobs=lines(pick(item,'control_knobs')),notes=pick(item,'notes');
     const sources=(Array.isArray(item.sources)?item.sources:[]).filter(source=>/^https:\/\//.test(source.url));
@@ -64,6 +69,7 @@
       +(plain?'<p class="ts-flow-plain">'+esc(plain)+'</p>':'')
       +(window.PHATroubleVisuals?.card(item)||'')
       +'<div class="ts-examples">'+(window.PHAEquipmentTrouble?.links(item.id,lang())||'')+'</div>'
+      +appearances(item)
       +flow(item)
       +(knobs.length?'<p><strong>'+esc(t('조절 변수','Control knobs'))+'</strong> '+esc(knobs.join(', '))+'</p>':'')
       +(notes?'<p>'+esc(notes)+'</p>':'')
@@ -90,6 +96,17 @@
     heading.focus({preventScroll:true});
     byId('tsDetail').scrollIntoView({block:'start',behavior:'instant'});
   }
+  // Button for a process page: the symptom list, already narrowed to that process.
+  function link(process){
+    const button=document.createElement('button');
+    button.type='button';button.className='btn secondary ts-link';
+    button.textContent=t(processLabel(process)+' 증상 찾기','Find a symptom · '+processLabel(process));
+    button.addEventListener('click',()=>{
+      byId('tsSearch').value='';byId('tsProcessFilter').value=process;
+      render();window.switchTab('ts');
+    });
+    return button;
+  }
   document.addEventListener('DOMContentLoaded',()=>{
     render();
     byId('tsContainer').addEventListener('click',event=>{
@@ -100,5 +117,5 @@
     });
   });
   window.renderTS=render;
-  window.PHASymptoms={show};
+  window.PHASymptoms={show,link};
 })();

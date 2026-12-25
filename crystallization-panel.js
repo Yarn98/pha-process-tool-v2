@@ -1,4 +1,4 @@
-/* "결정화 이력" panel in the Process tab: inputs, resin T(t) at surface/centre/mean, zone residence,
+/* "결정화 이력" page (계산 > 결정화): inputs, resin T(t) at surface/centre/mean, zone residence,
    CR1/CR2, nuclei survival, speed limit, warnings, presets with evidence badges and the DOE helper.
    Start conditions are estimates and are always shown next to the control. Nothing here has a default
    for k, ρ or h. Work order chapter 9 (2026-10-29). */
@@ -64,7 +64,6 @@
       `<input id="xtal_${f.id}" data-xtal="${f.id}" type="number" step="any" inputmode="decimal" value="${esc(v)}"></div>`;
   }
   function render() {
-    if (!host) return;
     const s = state();
     const proc = s.process;
     const procOpt = ['straw', 'injection', 'sheet'].map(p => `<option value="${p}"${p === proc ? ' selected' : ''}>${esc({ straw: t('빨대 (2단 수조)', 'Straw (2 baths)'), injection: t('사출', 'Injection'), sheet: t('시트 (3롤)', 'Sheet (3 rolls)') }[p])}</option>`).join('');
@@ -77,24 +76,22 @@
           `<div class="group"><label for="xtal_flash">${esc(t('flash 발생 시점', 'Flash occurs during'))}</label><select id="xtal_flash" data-xtal-sel="flashTiming"><option value="">—</option>${['fill', 'hold'].map(x => `<option value="${x}"${x === s.flashTiming ? ' selected' : ''}>${esc(x === 'fill' ? t('충전 중', 'Fill') : t('보압 중', 'Hold'))}</option>`).join('')}</select></div>`
         : `<label class="xtal-check"><input type="checkbox" data-xtal-chk="plaMatrix"${s.plaMatrix ? ' checked' : ''}> ${esc(t('PLA 매트릭스 시트', 'PLA-matrix sheet'))}</label>`;
     host.innerHTML =
-      `<details class="xtal-panel"${s.open ? ' open' : ''}><summary>${esc(t('결정화 이력', 'Crystallization history'))} <span class="xtal-sub">${esc(t('수지 온도–시간 이력으로 판정 · P3HB 논문값 기반, S1000P는 60 °C 실측 t½ 보정', 'Judged from the resin temperature–time history · pure-P3HB literature basis, S1000P calibrated with a measured 60 °C t½'))}</span></summary>` +
-      `<div class="xtal-body">` +
+      `<h2>${esc(t('결정화 이력', 'Crystallization history'))}</h2><p class="xtal-sub">${esc(t('수지 온도–시간 이력으로 판정 · P3HB 논문값 기반, S1000P는 60 °C 실측 t½ 보정', 'Judged from the resin temperature–time history · pure-P3HB literature basis, S1000P calibrated with a measured 60 °C t½'))}</p>` +
       `<p class="hint">${esc(t('설비 온도가 아니라 수지가 각 온도대에 실제로 머문 시간으로 판정합니다. 시작 조건은 S1000P 주성분 배합 가정의 추정안이며 현행 control과 함께 봅니다. k, ρ, h는 기본값이 없습니다.', 'Judged by how long the resin actually stays in each band, not by equipment setpoints. Start conditions are estimates for an S1000P-based compound and are shown next to the control. k, ρ and h have no defaults.'))}</p>` +
       `<div class="grid"><div class="group"><label for="xtal_process">${esc(t('공정', 'Process'))}</label><select id="xtal_process" data-xtal-sel="process">${procOpt}</select></div>` +
       `<div class="group"><label for="xtal_grade">${esc(t('grade', 'Grade'))}</label><select id="xtal_grade" data-xtal-sel="gradeId">${gradeOpt}</select></div>${extra}</div>` +
       `<div class="row xtal-checks"><label class="xtal-check"><input type="checkbox" data-xtal-chk="hasNucleatingAgent"${s.hasNucleatingAgent ? ' checked' : ''}> ${esc(t('핵제·talc·PHB 포함', 'Contains nucleant / talc / PHB'))}</label>` +
       `<label class="xtal-check"><input type="checkbox" data-xtal-chk="tgShift"${s.tgShift ? ' checked' : ''}> ${esc(t('Tg 기준 핵생성 구간 추정 (Tg + 25–35 K, 추정됨)', 'Tg-based nucleation band (Tg + 25–35 K, estimated)'))}</label></div>` +
-      `<h4 class="xtal-h">${esc(t('열물성', 'Thermal properties'))}</h4><div class="grid">${COMMON.map(f => field(f, s)).join('')}</div>` +
+      `<h3 class="xtal-h">${esc(t('열물성', 'Thermal properties'))}</h3><div class="grid">${COMMON.map(f => field(f, s)).join('')}</div>` +
       `<p class="hint">cp ${esc(t('용융 2.073 / 고화 1.858 J/g/K (P3HB Tm0 값, 배합 미보정). Tm이 없으면 2.073을 전 구간에 사용', 'melt 2.073 / solid 1.858 J/g/K (P3HB at Tm0, not calibrated). Without Tm, 2.073 is used throughout'))}</p>` +
-      `<h4 class="xtal-h">${esc(t('공정 입력', 'Process inputs'))}</h4><div class="grid">${PROC[proc].map(f => field(f, s)).join('')}</div>` +
+      `<h3 class="xtal-h">${esc(t('공정 입력', 'Process inputs'))}</h3><div class="grid">${PROC[proc].map(f => field(f, s)).join('')}</div>` +
       `<details class="xtal-sub-details"><summary>${esc(t('배합·비정질 입력', 'Blend and amorphous inputs'))}</summary><div class="grid">${BLEND.map(f => field(f, s)).join('')}</div></details>` +
       `<details class="xtal-sub-details"><summary>${esc(t('실측 kinetics (CSV)', 'Measured kinetics (CSV)'))}</summary><p class="hint">${esc(t('형식: figure_or_test,series,T_C,time_s,method,melt_T_C,melt_time_s,cooling_K_s,evidence. series에 half_time 또는 nuc_onset이 들어간 행을 곡선으로 씁니다. 비어 있으면 앵커 모드입니다.', 'Format: figure_or_test,series,T_C,time_s,method,melt_T_C,melt_time_s,cooling_K_s,evidence. Rows whose series contains half_time or nuc_onset become curves. Empty means anchor mode.'))}</p>` +
       `<textarea id="xtal_curves" data-xtal-text="curvesCSV" rows="4">${esc(s.curvesCSV || '')}</textarea></details>` +
       `<div class="row"><button type="button" class="btn primary" data-xtal-act="run">${esc(t('계산', 'Calculate'))}</button><button type="button" class="btn secondary" data-xtal-act="preset">${esc(t('시작 조건 다시 채우기', 'Refill start conditions'))}</button></div>` +
       `<div id="xtalResult" class="xtal-result" aria-live="polite"></div>` +
       `<div id="xtalRef" class="xtal-ref">${referenceHTML(proc)}</div>` +
-      `<div id="xtalDoe" class="xtal-doe">${doeHTML(proc)}</div>` +
-      `</div></details>`;
+      `<div id="xtalDoe" class="xtal-doe">${doeHTML(proc)}</div>`;
     if (lastResult && lastResult.process === proc) showResult(lastResult);
   }
 
@@ -107,9 +104,9 @@
     if (proc === 'straw') rows = p.straw.stages.map(s => `<tr><td>${esc(t(s.ko, s.en))}</td><td>${s.start ?? t('입력값', 'input')}</td><td>${s.range.join('–')} ${esc(s.unit)}</td><td>${esc(s.role)}</td><td>${badge(s.evidence)} <span class="xtal-src">${esc(s.source)}</span></td></tr>`).join('');
     if (proc === 'injection') rows = p.injection.moldPresets.map(m => `<tr><td>${esc(t('금형 표면', 'Mold surface'))}</td><td>${m.T_C}</td><td>°C</td><td>${esc(m.situation)} · ${esc(m.criterion)}</td><td>${badge(m.evidence)} <span class="xtal-src">${esc(m.source)}</span></td></tr>`).join('');
     if (proc === 'sheet') rows = p.sheet.rolls.map(r => `<tr><td>${esc(r.name)}</td><td>${r.start}</td><td>${r.range.join('–')} ${esc(r.unit)}</td><td>${esc(r.role)}</td><td>${badge(r.evidence)}</td></tr>`).join('');
-    const controls = proc === 'straw' ? `<h5>${esc(t('현행 control (사내 기록)', 'Current controls (in-house records)'))}</h5><div class="tablewrap"><table><thead><tr><th>${esc(t('라인', 'Line'))}</th><th>${esc(t('1차', 'Bath 1'))}</th><th>${esc(t('2차', 'Bath 2'))}</th><th>${esc(t('속도', 'Speed'))}</th><th>${esc(t('비고', 'Note'))}</th></tr></thead><tbody>` +
+    const controls = proc === 'straw' ? `<h4>${esc(t('현행 control (사내 기록)', 'Current controls (in-house records)'))}</h4><div class="tablewrap"><table><thead><tr><th>${esc(t('라인', 'Line'))}</th><th>${esc(t('1차', 'Bath 1'))}</th><th>${esc(t('2차', 'Bath 2'))}</th><th>${esc(t('속도', 'Speed'))}</th><th>${esc(t('비고', 'Note'))}</th></tr></thead><tbody>` +
       p.straw.controls.map(c => `<tr><td>${esc(t(c.ko, c.en))}</td><td>${esc(c.bath1)}</td><td>${esc(c.bath2)}</td><td>${esc(c.speed)}</td><td>${esc(c.note)} ${badge(c.evidence)}</td></tr>`).join('') + `</tbody></table></div>`
-      : proc === 'injection' ? `<h5>${esc(t('목적별 금형 프리셋 (병기)', 'Mold presets by purpose (side by side)'))}</h5><div class="tablewrap"><table><thead><tr><th>${esc(t('목적', 'Purpose'))}</th><th>${esc(t('금형', 'Mold'))} °C</th><th>${esc(t('출처', 'Source'))}</th></tr></thead><tbody>` +
+      : proc === 'injection' ? `<h4>${esc(t('목적별 금형 프리셋 (병기)', 'Mold presets by purpose (side by side)'))}</h4><div class="tablewrap"><table><thead><tr><th>${esc(t('목적', 'Purpose'))}</th><th>${esc(t('금형', 'Mold'))} °C</th><th>${esc(t('출처', 'Source'))}</th></tr></thead><tbody>` +
         p.injection.purposePresets.map(x => `<tr><td>${esc(x.purpose)}</td><td>${esc(Array.isArray(x.mold_C) ? x.mold_C.join('–') : x.mold_C)}${x.coolingTime_s ? ` · ${esc(t('냉각', 'cooling'))} ${x.coolingTime_s.join('–')} s` : ''}</td><td>${badge(x.evidence)} <span class="xtal-src">${esc(x.source)}${x.note ? ' · ' + esc(x.note) : ''}</span></td></tr>`).join('') + `</tbody></table></div>`
         : `<p class="hint">${esc(p.sheet.note)} ${esc(t('기존 sticking 규칙', 'Existing sticking rule'))}: R2 ${p.sheet.stickingRule.R2_C.join('–')} °C, ${p.sheet.stickingRule.hold_C} °C — ${esc(p.sheet.stickingRule.note)}</p>`;
     const conflicts = p.conflicts.map(c => `<li><b>${esc(c.topic)}</b>: ${esc(t('작업지시서', 'work order'))} ${esc(c.workOrder)} | ${esc(t('기존', 'existing'))} ${esc(c.existing)} <span class="xtal-src">(${esc(c.existingSource)})</span></li>`).join('');
@@ -121,9 +118,6 @@
   /* ---------- run ---------- */
   function readInputs() {
     const s = state();
-    // The toggle event that saves `open` is async; read the live state so a re-render right after opening keeps it open.
-    const panel = host.querySelector('details.xtal-panel');
-    if (panel) s.open = panel.open;
     host.querySelectorAll('[data-xtal]').forEach(el => { s[el.dataset.xtal] = el.value; });
     host.querySelectorAll('[data-xtal-sel]').forEach(el => { s[el.dataset.xtalSel] = el.value; });
     host.querySelectorAll('[data-xtal-chk]').forEach(el => { s[el.dataset.xtalChk] = el.checked; });
@@ -175,7 +169,7 @@
 
   /* ---------- chart (inline SVG) ---------- */
   function chartSVG(profile, zones) {
-    const W = Math.max(300, Math.round((host?.clientWidth || 700) - 40)), H = 260, m = { l: 44, r: 12, t: 12, b: 34 };
+    const W = Math.max(300, Math.round((host.clientWidth || 700) - 40)), H = 260, m = { l: 44, r: 12, t: 12, b: 34 };
     const tMax = profile.t_s[profile.t_s.length - 1] || 1;
     const all = [].concat(profile.T_surfaceA, profile.T_center, profile.T_mean, profile.T_surfaceB);
     const yMin = Math.min(0, Math.floor(Math.min(...all) / 10) * 10), yMax = Math.ceil(Math.max(...all) / 10) * 10 + 10;
@@ -200,9 +194,9 @@
   }
 
   /* ---------- results ---------- */
-  function card(title, body) { return `<div class="xtal-card"><h5>${esc(title)}</h5>${body}</div>`; }
+  function card(title, body) { return `<div class="xtal-card"><h4>${esc(title)}</h4>${body}</div>`; }
   function showResult(r) {
-    const box = host && host.querySelector('#xtalResult');
+    const box = host.querySelector('#xtalResult');
     if (!box) return;
     const parts = [];
     const g = r.grade;
@@ -252,7 +246,7 @@
     if (r.rules && r.rules.length) cards.push(card(t('판정 규칙', 'Rules'), `<ul>${r.rules.map(x => `<li><b>${esc(x.rule)}</b> ${x.label ? esc(L(x.label)) : ''}${x.text ? esc(L(x.text)) : ''}${x.rule === 'S1' ? `${t('2차 입구 T_mean', 'Bath-2 entry T_mean')} ${fmt(x.entry_T_mean_C)} °C / ${t('수온', 'water')} ${x.water_C} °C` : ''}${x.rule === 'H1' ? ` · max ΔT_AB ${fmt(x.maxDeltaAB_C)} K` : ''}${x.actions ? `<ul>${x.actions.map(a => `<li>${esc(L(a))}</li>`).join('')}</ul>` : ''}${x.checks ? `<ul>${x.checks.map(a => `<li>${esc(L(a))}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`));
     if (r.badge) cards.push(card(L(r.badge), `<ul>${r.checks.map(x => `<li><label><input type="checkbox"> ${esc(L(x))}</label></li>`).join('')}</ul>`));
     parts.push(`<div class="xtal-cards">${cards.join('')}</div>`);
-    if (r.warnings && r.warnings.length) parts.push(`<div class="xtal-warnings"><h5>${esc(t('경고', 'Warnings'))}</h5><ul>${r.warnings.map(w => `<li class="xtal-w xtal-w-${esc(w.code)}"><b>${esc(w.code)}</b> ${esc(lang() === 'en' ? w.en : w.ko)}${w.detail ? ` <span class="xtal-src">(${esc(w.detail)})</span>` : ''}</li>`).join('')}</ul></div>`);
+    if (r.warnings && r.warnings.length) parts.push(`<div class="xtal-warnings"><h4>${esc(t('경고', 'Warnings'))}</h4><ul>${r.warnings.map(w => `<li class="xtal-w xtal-w-${esc(w.code)}"><b>${esc(w.code)}</b> ${esc(lang() === 'en' ? w.en : w.ko)}${w.detail ? ` <span class="xtal-src">(${esc(w.detail)})</span>` : ''}</li>`).join('')}</ul></div>`);
     if (r.profile && r.profile.cpWarning) parts.push(`<p class="xtal-src">cp: ${esc(r.profile.cpWarning)} · Δt ${r.profile.dt_s.toExponential(2)} s${r.profile.dtReduced ? ' (' + t('안정 조건으로 축소', 'reduced for stability') + ')' : ''} · ${r.profile.nodes} ${t('격자', 'nodes')}</p>`);
     box.innerHTML = parts.join('');
   }
@@ -318,17 +312,11 @@
     else if (e.target.matches('[data-xtal-sel="gradeId"]')) { readInputs(); }
   }
   function attach() {
-    const proc = document.getElementById('proc');
-    if (!proc || document.getElementById('xtalPanel')) return;
-    host = document.createElement('div');
-    host.id = 'xtalPanel';
-    const anchor = document.getElementById('hmiPanel');
-    if (anchor && anchor.parentNode === proc) anchor.insertAdjacentElement('afterend', host); else proc.appendChild(host);
+    host = document.getElementById('crystal');
     host.addEventListener('click', onClick);
     host.addEventListener('change', onChange);
-    host.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('xtal-panel')) { const s = state(); s.open = e.target.open; save(STORE, s); } }, true);
     render();
   }
-  window.addEventListener('pha-language-change', () => { if (host) { readInputs(); render(); } });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach); else attach();
+  window.addEventListener('pha-language-change', () => { readInputs(); render(); });
+  attach();
 })();
