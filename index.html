@@ -251,23 +251,23 @@
     .log-header{flex-direction:column;align-items:stretch}
   }
 </style>
-<link rel="stylesheet" href="./tokens.css?v=44">
-<link rel="stylesheet" href="./overrides.css?v=44">
+<link rel="stylesheet" href="./tokens.css?v=45">
+<link rel="stylesheet" href="./overrides.css?v=45">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5D3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=44" defer></script>
+<script src="./vendor/chart-4.4.0/chart.umd.min.js?v=45" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three-0.185.1/build/three.module.js"}}</script>
-<script src="process-evidence.js?v=44"></script>
-<script src="navigation.js?v=44"></script>
-<link rel="stylesheet" href="process-atlas.css?v=44">
-<link rel="stylesheet" href="crystallization-panel.css?v=44">
-<link rel="stylesheet" href="troubleshooting-visuals.css?v=44">
-<link rel="stylesheet" href="vent-guide.css?v=44">
-<link rel="stylesheet" href="flash-guide.css?v=44">
-<link rel="stylesheet" href="workspace.css?v=44">
+<script src="process-evidence.js?v=45"></script>
+<script src="navigation.js?v=45"></script>
+<link rel="stylesheet" href="process-atlas.css?v=45">
+<link rel="stylesheet" href="crystallization-panel.css?v=45">
+<link rel="stylesheet" href="troubleshooting-visuals.css?v=45">
+<link rel="stylesheet" href="vent-guide.css?v=45">
+<link rel="stylesheet" href="flash-guide.css?v=45">
+<link rel="stylesheet" href="workspace.css?v=45">
 </head>
 <body class="app-locked">
 <a class="skip-link" href="#mainContent">본문 바로가기 / Skip to content</a>
@@ -378,7 +378,18 @@
         </section>
         <div id="processAtlas"></div>
       </div>
-      <div id="hmiPanel" class="hmi-panel" hidden></div>
+      <div id="hmiPanel" hidden>
+        <div id="hmiView"></div>
+        <div id="allValues" class="tablewrap" role="tabpanel" hidden>
+          <table>
+            <thead><tr>
+              <th data-i18n="param">파라미터</th><th data-i18n="current">현재값</th>
+              <th data-i18n="range">권장 범위</th><th data-i18n="status">상태</th>
+            </tr></thead>
+            <tbody id="paramTable"></tbody>
+          </table>
+        </div>
+      </div>
 
       <div class="group" id="recordNotes">
         <label for="notes" data-i18n="notes">특이사항 메모</label>
@@ -394,35 +405,20 @@
         <button class="btn secondary" onclick="triggerImport('csv')" data-ui="csv">CSV 가져오기</button>
         <button class="btn secondary" onclick="triggerImport('json')" data-ui="json">JSON 가져오기</button>
       </div>
-
-      <details id="allValues">
-        <summary data-ui="allValues">전체 입력값과 참고 범위 비교</summary>
-        <div class="tablewrap">
-        <table>
-          <thead><tr>
-            <th data-i18n="param">파라미터</th><th data-i18n="current">현재값</th>
-            <th data-i18n="range">권장 범위</th><th data-i18n="status">상태</th>
-          </tr></thead>
-          <tbody id="paramTable"></tbody>
-        </table>
-        </div>
-      </details>
     </section>
 
     <!-- Troubleshooting -->
     <section id="ts" class="tabpage">
-      <div class="row" id="tsFilters">
+      <div id="tsFilters">
         <div class="group"><label id="tsProcessLabel" for="tsProcessFilter">공정</label><select id="tsProcessFilter" onchange="renderTS()"></select></div>
         <div class="group"><label id="tsSearchLabel" for="tsSearch">증상 검색</label><input id="tsSearch" type="search" oninput="renderTS()"></div>
-      </div>
-      <div class="ts-search-state">
-        <p id="tsResultCount" class="muted" aria-live="polite"></p>
+        <p id="tsResultCount" aria-live="polite"></p>
         <button type="button" class="btn secondary" id="tsClear" hidden>필터 지우기</button>
       </div>
-      <div id="defectVisual"></div>
-      <div id="tsGlossaryMount"></div>
-      <div id="tsTree" class="ts-tree-panel" hidden></div>
-      <div id="tsContainer"></div>
+      <div id="tsContainer">
+        <nav id="tsTree"></nav>
+        <section id="tsDetail"></section>
+      </div>
     </section>
 
     <!-- History -->
@@ -555,6 +551,7 @@
     </section>
 
     <!-- Evidence: rendered by flash-guide.js -->
+    <section id="glossary" class="tabpage"></section>
     <section id="sources" class="tabpage"></section>
 
     <!-- Photos Tab -->
@@ -1319,94 +1316,7 @@ function flashLocale(){return LANG==='ko'?'ko-KR':'en-US';}
 function i18nApply(){document.documentElement.lang=LANG; allSel('[data-i18n]').forEach(el=>{const k=el.dataset.i18n; const v=_t(k); if(typeof v==='string') el.innerHTML=v;});
   $('notes').placeholder=(LANG==='ko'?'가공 중 특이사항/개선 아이디어 기록':'Record anomalies or ideas');
   if(workPagesReady) renderWorkPages();
-  renderTS(); renderHistory(); refreshParamTable(); renderMat()}
-function renderTS(){
-  const cont = $('tsContainer');
-  const glossaryMount = $('tsGlossaryMount');
-  cont.innerHTML = '';
-  const data=window.tsData||window.PHA_TROUBLESHOOTING_DATA||[];
-  const filter=$('tsProcessFilter'),search=$('tsSearch');
-  const chosen=filter?.value||'all',term=(search?.value||'').trim().toLowerCase();
-  if(filter){filter.innerHTML='<option value="all">'+(LANG==='ko'?'전체 공정':'All processes')+'</option>'+[...new Set(data.map(x=>x.process))].map(p=>'<option value="'+phaEscapeHtml(p)+'">'+phaEscapeHtml(tsProcLabel(p,LANG))+'</option>').join('');filter.value=chosen;}
-  $('tsProcessLabel').textContent=LANG==='ko'?'공정':'Process';$('tsSearchLabel').textContent=LANG==='ko'?'증상·점검 내용 검색':'Search symptoms / checks';
-  const visible=data.filter(d=>(chosen==='all'||d.process===chosen)&&(!term||JSON.stringify(d).toLowerCase().includes(term)));
-  $('tsSearch').placeholder=LANG==='ko'?'예) 기포, 플래시, 과부하':'e.g. bubbles, flash, overload';
-  $('tsClear').hidden=chosen==='all'&&!term;
-  $('tsClear').textContent=LANG==='ko'?'필터 지우기':'Clear filters';
-  $('tsResultCount').textContent=!visible.length
-    ? (LANG==='ko'?'검색 결과가 없습니다. 다른 증상이나 공정을 선택해 보세요.':'No matches. Try a different symptom or process.')
-    : LANG==='ko'?visible.length+'개 점검 항목 · 원인 확인 → 조건부 조치 → 제품 재검사':visible.length+' checks · diagnose → conditional action → recheck parts';
-  if (glossaryMount) {
-    glossaryMount.innerHTML = '';
-    if (typeof window.renderPhaGlossary === 'function') window.renderPhaGlossary(glossaryMount, LANG);
-  }
-  // Section-header labels per language. Korean versions come from the same
-  // voice as the translated KB so everything reads consistently.
-  const TS_LABELS = LANG === 'ko'
-    ? { plain: '현장 한줄 설명', causes: '주요 원인', diagnostics: '진단 방법', quick: '원인 확인 후 조치', root: '재발 방지 검토', knobs: '조절 변수' }
-    : { plain: 'In plain words', causes: 'Likely causes', diagnostics: 'Diagnostics', quick: 'Action after diagnosis', root: 'Recurrence review', knobs: 'Control knobs' };
-  const pick = (item, field) => (typeof tsFieldByLang === 'function') ? tsFieldByLang(item, field, LANG) : item[field];
-  // Use dynamic troubleshooting data if available
-  if (Array.isArray(data)) {
-    const groups = {};
-    visible.forEach(item => {
-      const proc = item.process || 'general';
-      if (!groups[proc]) groups[proc] = [];
-      groups[proc].push(item);
-    });
-    Object.keys(groups).forEach(proc => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      const procName = (typeof tsProcLabel === 'function') ? tsProcLabel(proc, LANG) : (proc.charAt(0).toUpperCase() + proc.slice(1));
-      let html = `<h3 style="margin-bottom:8px">${procName}</h3>`;
-      groups[proc].forEach(item => {
-        const symptom = pick(item, 'symptom');
-        const causes = pick(item, 'likely_causes');
-        const diagnostics = pick(item, 'diagnostics');
-        const quickFixes = pick(item, 'quick_fixes');
-        const rootFixes = pick(item, 'root_fixes');
-        const knobs = pick(item, 'control_knobs');
-        const notes = pick(item, 'notes');
-        const plain = pick(item, 'plain');
-        const stopConditions=pick(item,'stop_conditions');
-        html += `<article class="ts-kb-item"><h4 style="margin-top:12px">${phaEscapeHtml(symptom)}</h4>`;
-        if (plain) {
-          html += `<p style="color:var(--muted);font-style:italic;margin:4px 0 8px;"><strong>${phaEscapeHtml(TS_LABELS.plain)}:</strong> ${phaEscapeHtml(plain)}</p>`;
-        }
-        if(window.PHATroubleVisuals)html+=window.PHATroubleVisuals.card(item,LANG);
-        const examples=window.PHAEquipmentTrouble?.links(item.id,LANG);if(examples)html+=`<div class="ts-examples">${examples}</div>`;
-        html+=`<details class="ts-kb-detail"${term?' open':''}><summary>${LANG==='ko'?'진단·조치 전체 보기':'Full diagnostics and actions'}</summary>`;
-        if (Array.isArray(causes) && causes.length) {
-          html += `<strong>${phaEscapeHtml(TS_LABELS.causes)}:</strong><ul>` + causes.map(x => `<li>${phaEscapeHtml(x)}</li>`).join('') + `</ul>`;
-        }
-        if (diagnostics) {
-          html += `<strong>${phaEscapeHtml(TS_LABELS.diagnostics)}:</strong><p>${phaEscapeHtml(diagnostics)}</p>`;
-        }
-        if (Array.isArray(quickFixes) && quickFixes.length) {
-          html += `<strong>${phaEscapeHtml(TS_LABELS.quick)}:</strong><ul>` + quickFixes.map(x => `<li>${phaEscapeHtml(x)}</li>`).join('') + `</ul>`;
-        }
-        if (Array.isArray(rootFixes) && rootFixes.length) {
-          html += `<strong>${phaEscapeHtml(TS_LABELS.root)}:</strong><ul>` + rootFixes.map(x => `<li>${phaEscapeHtml(x)}</li>`).join('') + `</ul>`;
-        }
-        if (Array.isArray(knobs) && knobs.length) {
-          html += `<strong>${phaEscapeHtml(TS_LABELS.knobs)}:</strong><p>${phaEscapeHtml(knobs.join(', '))}</p>`;
-        }
-        if (Array.isArray(item.sources)) html += '<details><summary>'+(LANG==='ko'?'근거·적용 범위':'Sources / scope')+'</summary>'+item.sources.filter(s=>/^https:\/\//.test(s.url)).map(s=>'<p><a target="_blank" rel="noopener noreferrer" href="'+phaEscapeHtml(s.url)+'">'+phaEscapeHtml(s.title)+'</a><br>'+phaEscapeHtml(s.scope||'')+'</p>').join('')+'</details>';
-        if (notes) {
-          html += `<p><em>${phaEscapeHtml(notes)}</em></p>`;
-        }
-        if(stopConditions)html+=`<p class="atlas-note"><strong>${LANG==='ko'?'복귀·중단 기준: ':'Revert / stop: '}</strong>${phaEscapeHtml(stopConditions)}</p>`;
-        html+='</details></article>';
-      });
-      card.innerHTML = html;
-      cont.appendChild(card);
-    });
-    if (typeof window.glossFirstInRoot === 'function') window.glossFirstInRoot(cont, LANG);
-    return;
-  }
-  cont.textContent=LANG==='ko'?'점검 자료를 불러올 수 없습니다.':'Troubleshooting data is unavailable.';
-}
-
+  window.renderTS?.(); renderHistory(); refreshParamTable(); renderMat()}
 /* ========= Grade & profile helpers ========= */
 function buildGradeOptions(){const sel=$('grade'); sel.innerHTML=''; GRADES.forEach(g=>{const o=document.createElement('option');o.value=g.value;o.textContent=g.label;sel.appendChild(o)});
   const msel=$('mat_grade'); msel.innerHTML=''; GRADES.forEach(g=>{const o=document.createElement('option');o.value=g.value;o.textContent=g.value;msel.appendChild(o)});}
@@ -1686,6 +1596,7 @@ function renderWorkPages(){
   renderProcessLogPage();
   renderMoldCalculators();
   PHAFlashGuide.mount(LANG);
+  renderPhaGlossary($('glossary'),LANG);
 }
 
 /* ========= Tabs & events ========= */
@@ -3181,6 +3092,7 @@ window.addEventListener('load', () => {
     calc:['kpi_res_out','cool_out','bf_out','flash-clamp-result','flash-pressure-result','flash-shear-result','flash-packing-result','shotWeightResult'],
     log:['batchContextSummary','batchEventRecentList','processLogTable','recommendationContent'],
     sources:['sources'],
+    glossary:['glossary'],
     props:['mat_tbody'],
     photos:['photoGrid'],
     flash:['fg-results'],
@@ -3189,7 +3101,7 @@ window.addEventListener('load', () => {
   };
   const MYAI_TAB_KNOWLEDGE = {
     proc:{ purpose:'선택 grade/process의 입력값과 출처 있는 참고범위 또는 사용자 기록을 비교한다. 범위 일치는 양품/안전 판정이 아니며 근거 없는 값은 추정하지 않는다.', outputSchema:{envelope:'sectioned',sections:['공정조건','상태판정','가이드']}, reading:'paramTable의 현재값/참고범위/출처를 읽고 제조사 조건과 현장 수정값을 구분한다.' },
-    ts:{ purpose:'증상별 원인, 진단, 빠른 조치, 근본 해결을 조회한다.', outputSchema:{envelope:'sectioned',sections:['증상','원인','조치']}, reading:'window.tsData 또는 렌더된 troubleshooting 카드에서 근거를 가져온다.' },
+    ts:{ purpose:'증상별 원인, 진단, 빠른 조치, 근본 해결을 조회한다.', outputSchema:{envelope:'sectioned',sections:['증상','원인','조치']}, reading:'window.tsData에서 근거를 가져온다. 화면에는 증상 목록과 선택한 증상 한 건의 점검 순서가 보인다.' },
     hist:{ purpose:'localStorage pha_hist 공정 기록을 요약하고 최근 경향을 확인한다.', outputSchema:{envelope:'sectioned',sections:['최근이력','패턴','조치']}, reading:'최근 200건 렌더와 원본 history를 함께 본다.' },
     ana:{ purpose:'저장 이력의 최근 업데이트와 선택 파라미터 추세를 설명한다.', outputSchema:{envelope:'sectioned',sections:['데이터상태','트렌드','주의']}, reading:'anaText와 chart 대상 파라미터를 확인한다.' },
     log:{ purpose:'현재 배치, 배치 이벤트, 공정 조건 로그(processLog)와 최근 추이를 읽는다.', outputSchema:{envelope:'sectioned',sections:['배치','최근로그','확인할점']}, reading:'batchContextSummary, batchEventRecentList, processLogTable의 기록값을 읽는다. 기록값만으로 원인을 판정하지 않는다.' },
@@ -3197,6 +3109,7 @@ window.addEventListener('load', () => {
     props:{ purpose:'S1000P/A1000P/CA1180P/CB0104A 등 material DB의 물성을 조회한다.', outputSchema:{envelope:'property',properties:['density_g_cm3','MFR_g_10min_190_2_16','Tm_C','tensile_MPa','elongation_%','HDT_C']}, reading:'get_material_info 또는 get_material_db를 사용한다.' },
     photos:{ purpose:'현장 사진 목록/메타를 읽어 기록 맥락을 보강한다.', outputSchema:{envelope:'sectioned',sections:['사진','관찰','다음조치']}, reading:'photoGrid의 렌더 텍스트와 이미지 개수를 확인한다.' },
     flash:{ purpose:'플래시가 생긴 위치와 시점으로 먼저 확인할 원인, 조건부 조치, 재확인 순서를 좁힌다. 관련 계산은 calc 탭에 있다.', outputSchema:{envelope:'sectioned',sections:['관찰','확인순서','조치']}, reading:'fg-results의 조건부 점검 순서를 읽는다. 확정 진단이 아니다.' },
+    glossary:{ purpose:'현장 용어의 뜻과 중요한 이유를 조회한다.', outputSchema:{envelope:'sectioned',sections:['용어','의미']}, reading:'glossary의 용어 정의를 읽는다.' },
     sources:{ purpose:'계산·점검 안내의 근거 문서, 용어, 적용 범위를 조회한다.', outputSchema:{envelope:'sectioned',sections:['근거','적용범위']}, reading:'렌더된 문서 목록과 적용 범위를 함께 읽는다.' },
     compounding:{ purpose:'grade별 H/S/F 분류, 배합 가이드, 경고를 설명한다.', outputSchema:{envelope:'sectioned',sections:['분류','가이드','주의']}, reading:'PHA_DATA_BRIDGE.classifyForCompounding을 우선 사용한다.' },
     straw:{ purpose:'스트로 압출/성형 guide 컨텍스트를 읽고 공정 조치를 제안한다.', outputSchema:{envelope:'sectioned',sections:['조건','가이드','주의']}, reading:'strawGuideContainer 렌더 내용을 사용한다.' }
@@ -4421,42 +4334,42 @@ window.addEventListener('load', () => {
 <!-- See custom.js for implementation -->
 
   <!-- Phase 4a shared batch-session contract -->
-<script src="anomaly-codes.js?v=44"></script>
-<script src="tars-batch-schema.js?v=44"></script>
-<script src="glossary.js?v=44"></script>
+<script src="anomaly-codes.js?v=45"></script>
+<script src="tars-batch-schema.js?v=45"></script>
+<script src="glossary.js?v=45"></script>
   <!-- Load external script containing material/troubleshooting/photo logic -->
-  <script src="troubleshooting-data.js?v=44"></script>
-  <script src="troubleshooting-visuals-data.js?v=44"></script>
-  <script src="vent-guide-data.js?v=44"></script>
-  <script src="vent-guide.js?v=44"></script>
-  <script src="flash-guide-data.js?v=44"></script>
-  <script src="flash-guide.js?v=44"></script>
-  <script src="troubleshooting-visuals.js?v=44"></script>
-  <script src="custom.js?v=44"></script>
-  <script src="troubleshooting-tree.js?v=44"></script>
-  <script src="grade-compare.js?v=44"></script>
+  <script src="troubleshooting-data.js?v=45"></script>
+  <script src="troubleshooting-visuals-data.js?v=45"></script>
+  <script src="vent-guide-data.js?v=45"></script>
+  <script src="vent-guide.js?v=45"></script>
+  <script src="flash-guide-data.js?v=45"></script>
+  <script src="flash-guide.js?v=45"></script>
+  <script src="troubleshooting-visuals.js?v=45"></script>
+  <script src="custom.js?v=45"></script>
+  <script src="troubleshooting-tree.js?v=45"></script>
+  <script src="grade-compare.js?v=45"></script>
   <!-- Compounding & Straw guide modules -->
-  <script src="compounding-guide.js?v=44"></script>
-  <script src="straw-guide.js?v=44"></script>
-  <script src="pha-integration.js?v=44"></script>
-  <script src="equipment-kinematics.js?v=44"></script>
-  <script src="equipment-study.js?v=44"></script>
-  <script src="equipment-models.js?v=44"></script>
-<script src="machine-surfaces.js?v=44"></script>
-<script src="machine-viewer.js?v=44"></script>
-<script src="equipment-trouble-data.js?v=44"></script>
-<script src="equipment-trouble-fx.js?v=44"></script>
-<script src="equipment-trouble.js?v=44"></script>
-<script src="equipment-motion.js?v=44"></script>
-<script src="injection-motion.js?v=44"></script>
-  <script src="process-atlas.js?v=44"></script>
-  <script src="hmi-panel.js?v=44"></script>
-  <script src="crystallization-data.js?v=44"></script>
-  <script src="crystallization-engine.js?v=44"></script>
-  <script src="crystallization-process.js?v=44"></script>
-  <script src="crystallization-doe.js?v=44"></script>
-  <script src="crystallization-panel.js?v=44"></script>
-  <script src="workspace.js?v=44"></script>
+  <script src="compounding-guide.js?v=45"></script>
+  <script src="straw-guide.js?v=45"></script>
+  <script src="pha-integration.js?v=45"></script>
+  <script src="equipment-kinematics.js?v=45"></script>
+  <script src="equipment-study.js?v=45"></script>
+  <script src="equipment-models.js?v=45"></script>
+<script src="machine-surfaces.js?v=45"></script>
+<script src="machine-viewer.js?v=45"></script>
+<script src="equipment-trouble-data.js?v=45"></script>
+<script src="equipment-trouble-fx.js?v=45"></script>
+<script src="equipment-trouble.js?v=45"></script>
+<script src="equipment-motion.js?v=45"></script>
+<script src="injection-motion.js?v=45"></script>
+  <script src="process-atlas.js?v=45"></script>
+  <script src="hmi-panel.js?v=45"></script>
+  <script src="crystallization-data.js?v=45"></script>
+  <script src="crystallization-engine.js?v=45"></script>
+  <script src="crystallization-process.js?v=45"></script>
+  <script src="crystallization-doe.js?v=45"></script>
+  <script src="crystallization-panel.js?v=45"></script>
+  <script src="workspace.js?v=45"></script>
   <script>
     // Initialize guide tabs and integration after all scripts loaded
     window.addEventListener('load', function(){

@@ -61,7 +61,7 @@ try{
       const screws=afterPlay.nodes.screw.filter(node=>['ScrewA','ScrewB'].includes(node.name));assert.equal(screws.length,2);
       for(const node of screws)assert.ok(rotationStep(beforeStep.nodes.screw.find(before=>before.name===node.name).rotation,node.rotation)<0,'Both compounding screws co-rotate forward during playback');
     }
-    await panel.locator('[data-eq="manual"]').click();
+    await panel.locator('[data-mode="manual"]').click();
     if(kind==='blowmolding'){
       assert.equal(await panel.locator('[data-eq-axis="inflate"]').isDisabled(),true);
       await jog(page,panel,'parison',100);await jog(page,panel,'mold',0);await jog(page,panel,'pin',100);
@@ -163,12 +163,12 @@ try{
       }
       await panel.screenshot({path:resolve(out,kind+'-startup.png')});
       // Back to the cycle: the threaded line runs with its actuators closed and its steady markers shown.
-      await panel.locator('[data-eq="manual"]').click();data=await state();
+      await panel.locator('[data-mode="manual"]').click();data=await state();
       assert.equal(data.startup.shown,data.startup.total-data.startup.extra,kind+' running line shows the whole product');
       for(const key of startup.hidden)assert.ok(data.nodes[key].some(node=>node.visible),kind+' steady '+key+' markers return');
       for(const key of Object.keys(startup.pinned))assert.ok(data.nodes[key].every(node=>node.position.every(v=>Math.abs(v)<1e-4)),kind+' '+key+' actuator closed while running');
       assert.ok(data.startup.release.every(piece=>!piece.visible),kind+' start-up piece hidden while running');
-      await panel.locator('[data-eq="manual"]').click();
+      await panel.locator('[data-mode="manual"]').click();
       checks.push(kind+': start-up order with interlocks - the product grows from the die, the actuator closes on it, locks hold, '
         +(release?'the first cut frees a piece':'the wound roll grows')+', and the running line returns closed and fully threaded');
       const idle={sheet:'the bottom gap adjusters raise the bottom roll half its stroke half-way through the gap step',
@@ -217,7 +217,7 @@ try{
     assert.ok(visible.modelTop>=40&&visible.modelBottom<visible.axisMid&&visible.axisMid<visible.height-20,kind+' keeps the model visible above the active mobile slider: '+JSON.stringify(visible));
     if(kind==='straw')await page.screenshot({path:resolve(out,'straw-mobile-controls-visible.png')});
     await panel.screenshot({path:resolve(out,kind+'-mobile.png')});
-    await panel.locator('[data-eq="reset"]').click();await panel.locator('[data-eq="manual"]').click();
+    await panel.locator('[data-eq="reset"]').click();await panel.locator('[data-mode="manual"]').click();
     await page.setViewportSize({width:1440,height:1100});
   }
   checks.push('All seven lines: Korean/English, mobile model visible during manipulation, manual state retention, focus views and resets');
@@ -236,7 +236,7 @@ try{
   for(const kind of ['extrusion','sheet','castfilm','blownfilm','blowmolding','compounding','straw']){
     const panel=await select(page,kind),heat=await page.evaluate(kind=>PHAEquipmentModels[kind].heat,kind);
     const fields=[...new Set(heat.zones.map(zone=>zone.field))],keysOf=field=>heat.zones.filter(zone=>zone.field===field).map(zone=>zone.key);
-    await panel.locator('[data-eq="heat"]').click();
+    await panel.locator('[data-mode="heat"]').click();
     let data=await page.evaluate(()=>__phaEquipmentTest());
     assert.equal(data.heat.on,true);assert.equal(await panel.locator('.motion-heat').isVisible(),true,kind+' heat panel shown');
     assert.equal(await panel.locator('.heat-zone').count(),fields.length,kind+' one panel row per input field');
@@ -285,7 +285,7 @@ try{
       await chart.screenshot({path:resolve(out,'blowmolding-cycle.png')});
     }
     await panel.screenshot({path:resolve(out,kind+'-heat.png')});
-    await panel.locator('[data-eq="heat"]').click();
+    await panel.locator('[data-mode="heat"]').click();
     assert.equal((await page.evaluate(()=>__phaEquipmentTest())).heat.zones[heat.zones[0].key].visible,false,kind+' heat overlay hides again');
   }
   checks.push('Heat maps on all seven lines: form or panel set points colour real zone meshes, missing values hatch, out-of-reference values outline (straw against CB0400A); mould overlays ride the moving halves');

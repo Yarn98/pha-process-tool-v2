@@ -74,7 +74,6 @@
     const g=PHAEvidence.GRADES[document.getElementById('mat_grade')?.value];
     target.innerHTML=g?`<h3>${t('제조사 시험조건','Manufacturer test conditions')}</h3><p><strong>MFR</strong> ${esc(g.mfr)}</p>${g.tg?`<p><strong>Tg</strong> ${esc(g.tg)}</p>`:''}${g.impact?`<p><strong>Izod</strong> ${esc(g.impact)}</p>`:''}<a href="${g.source}" target="_blank" rel="noopener noreferrer">TDS · ${esc(g.revision)} ↗</a><p>${t('아래 로컬 기록은 별도입니다. 시험온도·하중·충격시험 단위와 노치 조건이 다르면 직접 비교하지 마세요.','Local records below are separate. Different temperature, load, impact units or notch conditions are not directly comparable.')}</p>`:'';
   };
-  function defect(){const node=document.getElementById('defectVisual');if(!node)return;node.innerHTML=`<details class="atlas-defect"><summary>${t('형상으로 이해하기 · 플래시(버)','Recognize the shape · flash (burr)')}</summary><div><img src="assets/flash-example.png" width="1536" height="1024" loading="lazy" alt="${t('트레이 하단 파팅라인 밖으로 얇은 수지가 나온 플래시 예시','Illustration of thin flash extending from the lower parting line of a tray')}"><section><h3>${t('파팅라인 밖의 얇은 수지','Thin polymer outside the parting line')}</h3><p>${t('충전 중 생겼는지, 보압 중 생겼는지 먼저 구분하세요. 금형 접촉면·벤트·압력 응답을 함께 확인합니다.','First distinguish flash formed during filling from flash formed during packing. Check the parting surface, vents and pressure response together.')}</p><p class="atlas-caption">${t('이미지 생성 예시입니다. 실측 불량 사진이나 원인 판정 근거가 아닙니다.','Generated illustration. Not an actual defect photo or evidence of root cause.')}</p></section></div></details>`;}
-  window.addEventListener('load',()=>{renderProcessAtlas();renderPhaMaterialReference();defect();});
-  window.addEventListener('pha-language-change',()=>{renderProcessAtlas();renderPhaMaterialReference();defect();});
+  window.addEventListener('load',()=>{renderProcessAtlas();renderPhaMaterialReference();});
+  window.addEventListener('pha-language-change',()=>{renderProcessAtlas();renderPhaMaterialReference();});
 })();

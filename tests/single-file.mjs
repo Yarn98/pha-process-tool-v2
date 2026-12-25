@@ -112,7 +112,7 @@ async function flashModel(page) {
   if (!(await page.locator('#fg-model-details').evaluate(details => details.open))) await page.locator('#fg-model-details>summary').click();
   await page.waitForFunction(() => PHAFlashGuide.snapshot().model || PHAFlashGuide.snapshot().failed); return page.evaluate(() => PHAFlashGuide.snapshot());
 }
-async function ventGuide(page) { await page.evaluate(() => switchTab('ts')); await page.locator('[data-ts-open="pha-kb-16"]').first().click(); await page.waitForFunction(() => PHATroubleVisuals.getState()?.tab === 'guide'); }
+async function ventGuide(page) { await page.evaluate(() => switchTab('ts')); await page.locator('[data-ts-tree="pha-kb-16"]').click(); await page.locator('#tsDetail .ts-thumb').click(); await page.waitForFunction(() => PHATroubleVisuals.getState()?.tab === 'guide'); }
 async function loadVentModel(page) { await page.locator('#tsv-panel-guide [data-ts-vent-model]').first().click(); await page.waitForFunction(() => ['ready', 'fallback'].includes(PHATroubleVisuals.getState()?.modelState)); return page.evaluate(() => PHATroubleVisuals.getState()); }
 
 try {
@@ -133,7 +133,7 @@ try {
   await page.evaluate(() => switchTab('proc')); await page.selectOption('#process', 'injection');
   const injection = page.locator('#injectionMotion'); await injection.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector('#injectionMotion')?.dataset.motionState === 'ready');
-  await injection.locator('[data-motion=manual]').click(); const injectionBefore = await injection.locator('canvas').screenshot();
+  await injection.locator('[data-mode=manual]').click(); const injectionBefore = await injection.locator('canvas').screenshot();
   await range(page, '#injectionMotion [data-axis=rotation]', 91); await range(page, '#injectionMotion [data-axis=screw]', 0);
   await page.waitForFunction(() => Math.abs(PHAInjectionMotion.getState().manual.screw) < .001 && Math.abs(PHAInjectionMotion.getState().manual.rotation - 91) < .001);
   assert.notEqual(hash(await injection.locator('canvas').screenshot()), hash(injectionBefore)); await screenshot(page, 'injection-file');
@@ -141,7 +141,7 @@ try {
   assert.notEqual(hash(await injection.locator('canvas').screenshot()), viewBefore, 'the view can be raised in the file edition');
   await page.evaluate(() => switchTab('compounding')); const compounding = page.locator('.tabpage.active [data-equipment-model=compounding]');
   await compounding.scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('.tabpage.active [data-equipment-model=compounding]')?.dataset.motionState === 'ready');
-  await compounding.locator('[data-eq=manual]').click(); const compoundingBefore = await compounding.locator('canvas').screenshot();
+  await compounding.locator('[data-mode=manual]').click(); const compoundingBefore = await compounding.locator('canvas').screenshot();
   await range(page, '.tabpage.active [data-eq-axis=screw]', 91); await page.waitForFunction(() => Math.abs(PHAEquipmentMotion.getState().actual.screw - 91) < .001);
   assert.notEqual(hash(await compounding.locator('canvas').screenshot()), hash(compoundingBefore)); await screenshot(page, 'compounding-file');
   record('Embedded injection and compounding controls alter actual rendered geometry and manual-axis state');
@@ -151,7 +151,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#processEquipmentMotion')?.dataset.motionState === 'ready');
   await page.locator('.atlas-step[data-step="3"]').click();
   assert.equal(await tube.locator('[data-eq="focus"]').inputValue(), 'saw');
-  await tube.locator('.equipment-study summary').click();
+  await tube.locator('[data-mode=study]').click();
   await tube.locator('[data-study-drive]').selectOption('cutter');
   assert.match(await tube.locator('.study-result').innerText(), /6\.00 cuts\/min.*10\.00 s\/cut/);
   const beforeSaw = hash(await tube.locator('canvas').screenshot());

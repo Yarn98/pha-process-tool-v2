@@ -92,7 +92,7 @@ body.pha-machine-manual :is(#workNav,.tabs) {position:static}
 
 /* One editable register alongside the inspection surface. */
 .work-grid {display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.1fr);gap:18px;align-items:start;margin-bottom:20px}
-#entry,#processAtlas,#recordNotes,#allValues {min-width:0;background:white;border-radius:10px;border:1px solid var(--rule);margin:0;padding:14px 18px}
+#entry,#processAtlas,#recordNotes {min-width:0;background:white;border-radius:10px;border:1px solid var(--rule);margin:0;padding:14px 18px}
 #entry {--cols:minmax(0,1.14fr) minmax(94px,.72fr) minmax(0,1.16fr);--gap:16px}
 .work-heading,#processAtlas .atlas-heading {display:flex;gap:12px;align-items:center;min-height:40px;margin:0 0 8px}
 .work-heading h2,#processAtlas h2,#calc h2,#hist h2 {margin:0;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
@@ -150,14 +150,13 @@ body.pha-machine-manual :is(#workNav,.tabs) {position:static}
 #recordNotes {margin-top:16px}
 #recordNotes label {font-size:16px!important}
 .record-actions {margin:12px 0}
-#allValues {padding:0 16px}
-#allValues summary {cursor:pointer;padding:16px 0;font-weight:600;color:var(--accent)}
-#allValues .tablewrap {margin:0 0 16px}
+#allValues {margin:0;background:white}
+#allValues[hidden] {display:none}
 #allValues .unknown {color:var(--muted)}
 @media(min-width:1000px) {
-  .work-grid:has(#processAtlas :is(.is-study-open,.motion-manual:not([hidden]))) {grid-template-columns:minmax(0,1fr)}
-  .work-grid:has(#processAtlas :is(.is-study-open,.motion-manual:not([hidden]))) #processAtlas {grid-row:1}
-  .work-grid:has(#processAtlas :is(.is-study-open,.motion-manual:not([hidden]))) .atlas-visual {max-width:100%}
+  .work-grid:has(:is([data-motion-mode=manual],[data-motion-mode=study])) {grid-template-columns:minmax(0,1fr)}
+  .work-grid:has(:is([data-motion-mode=manual],[data-motion-mode=study])) #processAtlas {grid-row:1}
+  .work-grid:has(:is([data-motion-mode=manual],[data-motion-mode=study])) .atlas-visual {max-width:100%}
 }
 
 /* Keep the main actions in reach while editing ranges or using the finder. */
@@ -248,7 +247,7 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   #workNav {margin:0 calc(-1 * var(--gutter)) 10px;gap:0;background:#fff;padding:2px 6px;box-shadow:0 2px 4px #12332a08}
   #workNav button[data-jump] {flex:1 1 0;min-width:0;flex-direction:column;gap:4px;min-height:50px;padding:4px 0;font-size:12px;white-space:nowrap}
   #workNav .work-save {display:none}
-  #entry,#processAtlas,#recordNotes,#allValues {padding:12px;border-radius:8px}
+  #entry,#processAtlas,#recordNotes {padding:12px;border-radius:8px}
   #entry {--gap:10px;--cols:minmax(0,1.05fr) minmax(76px,.83fr) minmax(0,1.13fr)}
   .work-heading,#processAtlas .atlas-heading {gap:8px;margin-bottom:8px}
   .work-heading h2,#processAtlas h2,#hist h2,#calc h2 {font-size:18px}
@@ -266,9 +265,7 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   #guideLinks .guide-links-btn {min-height:44px}
   .record-actions {display:grid;grid-template-columns:1fr 1fr}
   .record-actions .btn {padding:8px!important}
-  #allValues {padding-block:0}
-  #allValues .tablewrap {margin-inline:-12px}
-  #allValues .tablewrap :is(th,td) {font-size:12px!important;white-space:normal;padding:8px 4px!important}
+  #allValues :is(th,td) {font-size:12px!important;white-space:normal;padding:8px 4px!important}
   .history-tools {gap:8px}
   #historyQuery {order:4;width:100%}
   #hist .hist-table-wrap {margin:0}
@@ -310,11 +307,14 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
   .entry-actions button {padding:5px;font-size:11.5px}
   .mobile-tab-bar .mtb-item span {font-size:10px}
 }
-.ts-search-state {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:14px}
-#tsFilters {align-items:end}
-#tsFilters :is(input,select) {min-height:44px}
-#ts #tsClear,#ana #anaStart {min-height:44px}
-#tsClear[hidden],#anaStart[hidden] {display:none!important}
+#ana #anaStart {min-height:44px}
+#anaStart[hidden] {display:none!important}
+#glossary>p {margin:6px 0 16px;color:var(--muted);font-size:14px}
+#glossary dl {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 32px;margin:0}
+#glossary dl>div {border-top:1px solid var(--rule);padding:12px 0;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+#glossary dt {font-weight:700;color:var(--accent)}
+#glossary dd {margin:4px 0 0;font-size:14px}
+#glossary dd+dd {color:var(--muted);font-size:13px}
 #ana #anaStart {margin-top:14px}
 #anaParamSelect {min-height:44px;max-width:100%}
 #myai .ai-jumps {display:none}
@@ -334,6 +334,7 @@ body:has(#quickFind[open]),body:has(#modal[style*="display: flex"]) {overflow:hi
 }
 
 /* Process log */
+#glossary h2 {margin:0;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
 #log h2 {margin:18px 0 12px;font:700 20px/1.3 var(--ui);letter-spacing:-.035em}
 #log h3 {margin:0;font:700 17px/1.35 var(--ui)}
 #log .batch-banner {background:white!important;border:1px solid var(--rule)!important;border-radius:8px;padding:16px;margin:0 0 12px}

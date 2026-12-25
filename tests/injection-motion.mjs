@@ -81,7 +81,7 @@ try{
   // Barrel temperature heat map: entered set points only, light-to-dark by value, hatched when missing, outlined outside the reference band.
   const luminance=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
   for(const [id,value] of [['f_barrel1','150'],['f_barrel2','165'],['f_barrel3','178'],['f_nozzle',''],['f_mold','40']])await page.fill('#'+id,value);
-  await page.locator('#injectionMotion [data-motion="heat"]').click();
+  await page.locator('#injectionMotion [data-mode="heat"]').click();
   let heatState=(await page.evaluate(()=>__phaInjectionMotionTest())).heat;
   assert.equal(heatState.on,true);assert.equal(await page.locator('#injectionMotion .motion-heat').isVisible(),true);
   assert.ok(['Z1','Z2','Z3','nozzle','mold_a','mold_b'].every(key=>heatState.zones[key]?.visible));
@@ -100,7 +100,7 @@ try{
   await page.selectOption('#injectionMotion [data-motion="focus"]','screw');
   await page.locator('#injectionMotion').screenshot({path:resolve(out,'09-heat-map.png')});
   await page.selectOption('#injectionMotion [data-motion="focus"]','all');
-  await page.locator('#injectionMotion [data-motion="heat"]').click();
+  await page.locator('#injectionMotion [data-mode="heat"]').click();
   assert.equal((await page.evaluate(()=>__phaInjectionMotionTest())).heat.zones.Z1.visible,false);
   for(const id of ['f_barrel1','f_barrel2','f_barrel3','f_nozzle','f_mold'])await page.fill('#'+id,'');
   checks.push('Barrel/nozzle/mould heat map: entered set points ordered light-to-dark, hatched when missing, outlined outside the reference, switchable barrel-1 end, overlays follow carriage and moving mould');
@@ -111,7 +111,7 @@ try{
   await page.locator('[data-lang-choice="ko"]').click();
   await page.evaluate(()=>switchTab('proc'));await page.waitForFunction(()=>document.querySelector('#injectionMotion')?.dataset.motionState==='ready');
   assert.equal(await page.locator('.motion-viewport canvas').count(),1);checks.push('Process steps move the machine to that stage; language and page switches retain a single renderer');
-  await page.locator('#injectionMotion [data-motion="manual"]').click();
+  await page.locator('#injectionMotion [data-mode="manual"]').click();
   const axis=key=>page.locator('#injectionMotion [data-axis="'+key+'"]');
   const jog=async(key,value)=>axis(key).evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));},value);
   const settled=async key=>page.waitForFunction(key=>{const s=PHAInjectionMotion.getState();return Math.abs(s.manual[key]-s.target[key])<.001;},key);
@@ -156,7 +156,7 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
   assert.equal(await page.locator('.fab').isVisible(),false,'Floating save action does not cover precision controls');
   await page.locator('#injectionMotion').screenshot({path:resolve(out,'08-manual-mobile.png')});
-  await page.locator('#injectionMotion [data-motion="manual"]').click();
+  await page.locator('#injectionMotion [data-mode="manual"]').click();
   assert.equal(await page.locator('.fab').isVisible(),true);
   await page.setViewportSize({width:1440,height:1050});
   checks.push('Manual mode and precise targets survive Korean/English remounts and mobile layout');
@@ -181,7 +181,7 @@ try{
   const reducedContext=await browser.newContext({reducedMotion:'reduce'}),reducedPage=await open(reducedContext);
   await reducedPage.waitForFunction(()=>document.querySelector('#injectionMotion')?.dataset.motionState==='ready');assert.equal((await reducedPage.evaluate(()=>PHAInjectionMotion.getState())).playing,false);
   await reducedPage.click('#injectionMotion [data-motion="play"]');assert.equal((await reducedPage.evaluate(()=>PHAInjectionMotion.getState())).playing,true);
-  await reducedPage.click('#injectionMotion [data-motion="manual"]');
+  await reducedPage.click('#injectionMotion [data-mode="manual"]');
   await reducedPage.locator('#injectionMotion [data-axis="screw"]').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
   assert.equal((await reducedPage.evaluate(()=>PHAInjectionMotion.getState())).manual.screw,0);
   assert.equal((await reducedPage.evaluate(()=>PHAInjectionMotion.getState())).manual.fill,100);

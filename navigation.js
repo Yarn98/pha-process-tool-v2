@@ -32,6 +32,7 @@
     ] },
     { id: 'data', icon: 'book', label: ['자료', 'Reference'], views: [
       view('props', ['물성 DB', 'Materials DB'], '물성', '재료', 'Materials', 'Properties'),
+      view('glossary', ['용어 사전', 'Glossary'], '용어', '현장 용어', 'Terminology', 'Terms'),
       view('sources', ['근거 자료', 'Sources'], '근거', '출처', '원문', 'Evidence', 'References')
     ] }
   ];

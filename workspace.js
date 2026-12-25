@@ -17,7 +17,6 @@
     field: ['항목', 'Parameter'], value: ['입력값', 'Value'], reference: ['참고 범위 · 출처', 'Reference & source'],
     edit: ['참고 범위 편집', 'Edit references'], rangeNote: ['수정 범위는 현재 재료·공정에만 적용됩니다.', 'Edits apply only to this grade and process.'],
     csv: ['CSV 가져오기', 'Import CSV'], json: ['JSON 가져오기', 'Import JSON'], exportAll: ['전체 내보내기', 'Export all'],
-    allValues: ['전체 입력값과 참고 범위 비교', 'Compare all entries with references'],
     find: ['빠른 찾기', 'Quick find'], close: ['닫기', 'Close'], calcTitle: ['계산기', 'Calculators'],
     residence: ['체류시간', 'Residence time'], cooling: ['냉각시간', 'Cooling time'], film: ['필름 두께', 'Film thickness'],
     coolingTitle: ['사출품 냉각시간 예측', 'Injection cooling time'], filmTitle: ['블로운 필름 두께', 'Blown film thickness'],

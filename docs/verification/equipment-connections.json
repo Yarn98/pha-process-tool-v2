@@ -24,49 +24,49 @@
           "kind": "extrusion",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.3499680000000008
+          "elapsed": 0.46653399999999967
         },
         {
           "kind": "compounding",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.4164000000000015
+          "elapsed": 0.1834000000000015
         },
         {
           "kind": "compounding",
           "drive": "cutter",
           "rpm": 15,
-          "elapsed": 0.566682000000008
+          "elapsed": 0.1999340000000011
         },
         {
           "kind": "sheet",
           "drive": "roll",
           "rpm": 9.54929658551372,
-          "elapsed": 0.3499060000000027
+          "elapsed": 0.23323399999999672
         },
         {
           "kind": "sheet",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.46653800000000045
+          "elapsed": 0.19993399999999742
         },
         {
           "kind": "castfilm",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.19989999999999417
+          "elapsed": 0.1999340000000011
         },
         {
           "kind": "blownfilm",
           "drive": "haul",
           "rpm": 9.54929658551372,
-          "elapsed": 0.36672599999999517
+          "elapsed": 0.2999000000000015
         },
         {
           "kind": "blownfilm",
           "drive": "winder",
           "rpm": 9.54929658551372,
-          "elapsed": 0.2834680000000081
+          "elapsed": 0.283268
         }
       ]
     },
@@ -109,6 +109,14 @@
       }
     },
     {
+      "name": "Straw checkpoints follow a click on their text and survive a language switch",
+      "status": "passed",
+      "evidence": {
+        "textToggles": true,
+        "saved": true
+      }
+    },
+    {
       "name": "Keyboard focus remains on the selected troubleshooting case after rerender",
       "status": "passed",
       "evidence": {
@@ -140,17 +148,17 @@
     }
   ],
   "source_sha256": {
-    "equipment-study.js": "55c0ef3a270c4013bf34097d75a6b0b345a7e13e5d7e5f5039a83189ae923291",
+    "equipment-study.js": "a220fd6f2bed38fceee32d484e7d72a0d08e8e6906349e29f6dd96c8d50dcfcb",
     "equipment-kinematics.js": "23d450bdd83093a43abf2a19a623700a74f7e609d4b4012afd7c67ff38e0bc53",
-    "equipment-motion.js": "a75fca74dce852999fa37e94811b837997a47444a96da9b83e4c9efa62fe6961",
+    "equipment-motion.js": "aa6d0efd54382a39e310fff0de3baff81ba360b3f25c452bb24101beb8ede7ed",
     "equipment-models.js": "23a472bb67857a939e442d6bc79bcb179fc3d4b31dad9cc693f53c4f20adb0fb",
-    "machine-viewer.js": "aabecda46bbc4b7b38a79fb406881ab4d5489cc4a8bb6127d4f73c4f5ce89d30",
-    "process-atlas.js": "29c0f5651b56050bc749ecc1322b6a3bdcc3942ff8602f1a0af8681291801710",
-    "process-atlas.css": "92cfd61e299504079546a0a68a4ec58b3ed76ee0e2187c42cac85cbdaa479aea",
+    "machine-viewer.js": "113876b2418d7c4f585e846fd92b4a1398c33d8f72c2671db40f4a743773e19a",
+    "process-atlas.js": "47aefcf2237eec6b4f06bfd66ebbeea25e24f74e5124389694b8973195b83380",
+    "process-atlas.css": "aa0e933343b39d4c9de4097ac8a3fd0eb0d21581c3ef6272a7eb63651eb7baef",
     "assets/equipment/extrusion-motion.glb": "e2cbc90fac9e23d01fa917e32cd51f8eeeebcad4eb0f8843ebfcbbd2a070ed98",
-    "injection-motion.js": "259de05be6da3c590daf662c51460024cab7cceca72162fbe035e8a70267334f",
-    "troubleshooting-visuals.js": "3bde6cd49b16453db83bbb4b0d24b55643defc1935450e03fe7921945b962c8f",
-    "straw-guide.js": "ec89136b9060ab88d8266965278cf42189fe3ec49adff9b2e11c077870152b00"
+    "injection-motion.js": "505fefcaf7a23a48442163d6c3abd712b4e2ebf23c055d6856d0a65750cbba64",
+    "troubleshooting-visuals.js": "6c320a63330d221fbc2d92767e0d78b80fe60f6ba6ac474c130094cc999b75cf",
+    "straw-guide.js": "dddcef5a07d7fadfa5beb4b08be9b557d54438199234841780193c21e4d71874"
   },
   "hash_basis": "UTF-8 text normalized to LF, binary GLB bytes unchanged.",
   "scope": "Supplementary browser checks for teaching geometry, equipment controls and tab connections. Isolated browser storage. No process solver acceptance or production claim."

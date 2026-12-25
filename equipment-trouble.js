@@ -1,6 +1,6 @@
 /* Trouble examples beside the 3D equipment (window.PHAEquipmentTrouble): pick a fault, read how its cause was
    confirmed, move the operating levers one at a time and watch product, stack light and operator display respond.
-   Both players mount it: mount(host, player) once per host, attach(scene) when the model is on stage, frame() after
+   Both players mount it: mount(host, modes, player) once per host, attach(scene) when the model is on stage, frame() after
    every pose, advance(dt, speed) every tick. The guidance stays usable when 3D cannot be shown. */
 (function(){
   'use strict';
@@ -27,29 +27,24 @@
     });
   }
 
-  function mount(host,player){
+  function mount(host,modes,player){
     const {kind,locale='ko'}=player,scenarios=data()?.forKind(kind)||[];if(!scenarios.length)return null;
     const en=locale==='en',t=(ko,english)=>en?english:ko,text=pair=>pair[en?1:0];
-    if(!saved.has(kind))saved.set(kind,{open:false,id:scenarios[0].id,levers:{}});
-    const state=saved.get(kind);
+    if(!saved.has(kind))saved.set(kind,{id:scenarios[0].id,levers:{}});
+    const state=saved.get(kind),opened=()=>modes.is('trouble');
     let scene=null,fx=null,shown=0,clock=0,screenKey='';
     const scenario=()=>scenarios.find(item=>item.id===state.id)||scenarios[0];
-    const target=()=>state.open?data().severity(scenario(),state.levers):0;
+    const target=()=>opened()?data().severity(scenario(),state.levers):0;
     const band=level=>level>.6?'fault':level>.05?'easing':'stable';
 
-    const button=document.createElement('button');
-    button.type='button';button.dataset.trouble='toggle';button.textContent=t('트러블 예제','Trouble examples');
-    const toolbar=host.querySelector('.motion-toolbar'),heat=toolbar.querySelector('[data-eq="heat"],[data-motion="heat"]');
-    heat?heat.after(button):toolbar.append(button);
     const panel=document.createElement('section');
     panel.className='motion-trouble';panel.setAttribute('aria-label',t('트러블 예제와 조작 개선 방향','Trouble examples and operating changes'));panel.id='trouble-'+kind;
-    button.setAttribute('aria-controls',panel.id);
     host.querySelector('.motion-manual').before(panel);
 
     function photo(item,kb){
       const path=item.image===undefined?kb?.related_images?.[0]:item.image;if(!path)return '';
       const note=/-example\./.test(path)?t('생성 이미지 · 실측 시편 아님','Generated illustration · not a measured sample'):t('개념 모형 · 크기와 색을 강조함','Teaching model · size and colour emphasised');
-      return `<figure class="trouble-photo"><img src="${escape(path)}?v=44" alt="${escape(text(item.title))}" width="960" height="640" loading="lazy" decoding="async"><figcaption>${note}</figcaption></figure>`;
+      return `<figure class="trouble-photo"><img src="${escape(path)}?v=45" alt="${escape(text(item.title))}" width="960" height="640" loading="lazy" decoding="async"><figcaption>${note}</figcaption></figure>`;
     }
     function leverRow(lever){
       const value=state.levers[lever.key]||0,doing=lever.fix==='do';
@@ -75,7 +70,7 @@
             <div class="trouble-tools"><button type="button" data-trouble="next">${t('다음 개선 조작 적용','Apply the next change')}</button><button type="button" data-trouble="reset">${t('처음 상태로','Back to the fault')}</button></div>
           </div></div>
         ${stop?`<p class="trouble-stop"><b>${t('중지·복귀 기준','Stop or revert')}</b> ${escape(stop)}</p>`:''}
-        <div class="trouble-foot">${kb?`<button type="button" data-trouble="kb">${t('트러블슈팅 탭에서 전체 진단 보기','Open the full diagnosis')}</button>`:''}
+        <div class="trouble-foot">${kb?`<button type="button" data-trouble="kb">${t('문제 해결에서 전체 진단 보기','Open the full diagnosis')}</button>`:''}
           ${sources.length?`<details><summary>${t('근거와 적용 범위','Sources and scope')}</summary>${sources.map(source=>`<p><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.title)}</a><br>${escape(source.scope||'')}</p>`).join('')}</details>`:''}</div>`;
       status();
     }
@@ -99,15 +94,15 @@
     }
     function lamps(level){
       if(!scene)return;
-      const lit=!state.open?'green':level>.6?scenario().lamp:level>.12?'amber':'green';
+      const lit=!opened()?'green':level>.6?scenario().lamp:level>.12?'amber':'green';
       for(const [name,color] of Object.entries(LAMPS))for(const material of scene.lamps[name]||[]){material.emissive.setHex(color);material.emissiveIntensity=name===lit?1.5:0;}
     }
     // Operator display in the 3D scene: entered zone temperatures in normal running, the fault while an example is open.
     function screen(level){
       const display=scene?.display;if(!display)return;
-      const playing=player.playing(),beat=playing?Math.floor(clock*3):0,item=scenario(),tone=!state.open||level<=.12?'ok':level>.6&&item.lamp==='red'?'crit':'warn';
-      const key=[state.open,item.id,Math.round(level*25),playing,beat,state.open?'':JSON.stringify(player.zones())].join('|');if(key===screenKey)return;screenKey=key;
-      if(state.open)display.render({title:text(LINES[kind]),tone,status:tone==='ok'?t('정상 운전','NORMAL'):level>.6?text(item.title):t('완화 중','EASING'),page:3,trend:trend(item.trend,level,beat),
+      const playing=player.playing(),beat=playing?Math.floor(clock*3):0,item=scenario(),tone=!opened()||level<=.12?'ok':level>.6&&item.lamp==='red'?'crit':'warn';
+      const key=[opened(),item.id,Math.round(level*25),playing,beat,opened()?'':JSON.stringify(player.zones())].join('|');if(key===screenKey)return;screenKey=key;
+      if(opened())display.render({title:text(LINES[kind]),tone,status:tone==='ok'?t('정상 운전','NORMAL'):level>.6?text(item.title):t('완화 중','EASING'),page:3,trend:trend(item.trend,level,beat),
         rows:item.hmi.map(([label,bad,good])=>{const same=bad[0]===good[0];return [text(label),level>.6||same?text(bad):level>.12?t('회복 중','Recovering'):text(good),same||level<=.12?'ok':level>.6?tone:'warn'];})});
       else display.render({title:text(LINES[kind]),tone:'ok',status:playing?t('운전 중','RUNNING'):t('일시정지','PAUSED'),page:1,trend:trend('',0,beat),
         rows:player.zones().slice(0,5).map(({label,value})=>[label,value==null?t('미입력','Not set'):value+' °C'])});
@@ -115,21 +110,21 @@
     function settle(){if(reduced.matches||!scene)shown=target();status();player.redraw();}
     function build(){
       fx?.dispose();fx=null;
-      if(scene&&state.open){fx=window.PHAEquipmentTroubleFx?.create(state.id,scene)||null;shown=reduced.matches?target():Math.min(target(),.25);}
+      if(scene&&opened()){fx=window.PHAEquipmentTroubleFx?.create(state.id,scene)||null;shown=reduced.matches?target():Math.min(target(),.25);}
     }
     function choose(id,levers={}){
       state.id=id;state.levers=levers;render();build();if(scene)player.cue(scenario());settle();
     }
     function set(key,value){state.levers={...state.levers,[key]:value};settle();}
-    function open(id=state.id,levers){
-      state.open=true;panel.hidden=false;button.setAttribute('aria-pressed','true');button.setAttribute('aria-expanded','true');
-      player.enter?.();choose(id,levers||(id===state.id?state.levers:{}));
+    // Shows one example from its fault; the mode row opens the last one as it was left.
+    function open(id){
+      state.id=id;state.levers={};
+      if(opened())choose(id);else modes.set('trouble');
     }
-    function close(){
-      if(!state.open)return;state.open=false;panel.hidden=true;button.setAttribute('aria-pressed','false');button.setAttribute('aria-expanded','false');
-      fx?.dispose();fx=null;shown=0;player.leave?.();player.redraw();
-    }
-    button.onclick=()=>{state.open?close():open();};
+    modes.add('trouble',panel,{
+      enter(){player.enter();choose(state.id,state.levers);},
+      leave(){fx?.dispose();fx=null;shown=0;player.leave();player.redraw();}
+    });
     panel.addEventListener('click',event=>{
       const control=event.target.closest('button');if(!control)return;
       if(control.dataset.troubleId){choose(control.dataset.troubleId);panel.querySelector(`[data-trouble-id="${state.id}"]`)?.focus({preventScroll:true});}
@@ -138,43 +133,38 @@
       else if(control.dataset.trouble==='reset'){state.levers={};settle();}
       else if(control.dataset.trouble==='kb')openDiagnosis(scenario().kb);
     });
-    panel.hidden=!state.open;button.setAttribute('aria-pressed',String(state.open));button.setAttribute('aria-expanded',String(state.open));
-    if(state.open)render();
-    // An example asked for from the troubleshooting tab opens as soon as its machine is here.
+    if(opened())render();
+    // An example asked for from the symptom page opens as soon as its machine is here.
     function arrive(){
       if(!wanted||!scenarios.some(item=>item.id===wanted))return false;
-      const id=wanted;wanted=null;open(id,{});return true;
+      const id=wanted;wanted=null;open(id);return true;
     }
     const api={
-      open,close,
       attach(stage){
         const lamps={};stage.root.traverse(node=>{const [,name]=/^Lamp \/ (\w+)/.exec(node.isMesh&&node.material.name||'')||[];if(name&&!(lamps[name]||=[]).includes(node.material))lamps[name].push(node.material);});
         scene={...stage,lamps};screenKey='';
-        if(!arrive()&&state.open){player.enter?.();build();player.cue(scenario());settle();}
+        if(!arrive()&&opened()){build();player.cue(scenario());settle();}
       },
       // 3D is not available: the written guidance keeps working.
-      enable(){button.disabled=false;panel.querySelectorAll('button').forEach(control=>{control.disabled=false;});arrive();status();},
-      moving:()=>!!(scene&&state.open&&Math.abs(target()-shown)>.002),
+      enable(){panel.querySelectorAll('button').forEach(control=>{control.disabled=false;});arrive();status();},
+      moving:()=>!!(scene&&opened()&&Math.abs(target()-shown)>.002),
       advance(dt,speed){clock+=dt*speed;const goal=target();shown=Math.abs(goal-shown)<.002?goal:shown+(goal-shown)*(1-Math.exp(-1.7*dt));},
       frame(){if(!scene)return;fx?.apply(shown,clock);lamps(shown);screen(shown);},
-      dispose(){fx?.dispose();fx=null;if(scene){state.open&&lampsOff();scene=null;}if(current===api)current=null;},
-      snapshot:()=>({open:state.open,id:state.id,levers:{...state.levers},target:target(),shown,effect:!!fx})
+      dispose(){fx?.dispose();fx=null;if(scene){opened()&&lampsOff();scene=null;}if(current===api)current=null;},
+      snapshot:()=>({open:opened(),id:state.id,levers:{...state.levers},target:target(),shown,effect:!!fx})
     };
     function lampsOff(){for(const list of Object.values(scene.lamps))for(const material of list)material.emissiveIntensity=0;}
     current=api;
     return api;
   }
 
-  // Troubleshooting tab, scrolled to one entry with its full diagnosis open.
+  // The symptom page with one entry chosen, whatever was filtered there before.
   function openDiagnosis(id){
     window.switchTab?.('ts');
-    const filter=document.getElementById('tsProcessFilter'),search=document.getElementById('tsSearch');
-    if(filter)filter.value='all';if(search)search.value='';window.renderTS?.();
-    const entry=document.querySelector(`[data-ts-open="${id}"]`)?.closest('.ts-kb-item');if(!entry)return;
-    const detail=entry.querySelector('.ts-kb-detail');if(detail)detail.open=true;
-    entry.scrollIntoView({block:'start',behavior:'instant'});detail?.querySelector('summary')?.focus({preventScroll:true});
+    document.getElementById('tsProcessFilter').value='all';document.getElementById('tsSearch').value='';
+    window.PHASymptoms?.show(id,true);
   }
-  // From the troubleshooting tab back to the machine that shows the fault.
+  // From the symptom page back to the machine that shows the fault.
   function show(id){
     const item=data()?.scenarios.find(entry=>entry.id===id);if(!item)return;
     wanted=id;

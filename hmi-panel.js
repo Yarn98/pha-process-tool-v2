@@ -4,7 +4,7 @@
 (function(){
   'use strict';
   const state={page:'overview'};
-  let host=null,observer=null;
+  let host=null,view=null,values=null;
   const lang=()=>typeof LANG!=='undefined'&&LANG==='en'?'en':'ko';
   const t=(ko,en)=>lang()==='en'?en:ko;
   const esc=value=>String(value).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
@@ -71,7 +71,7 @@
   function temperatures(data){
     const temps=data.fields.filter(field=>field.unit==='°C');
     const melt=temps.filter(field=>MELT.test(field.id)),tooling=temps.filter(field=>TOOLING.test(field.id)||!MELT.test(field.id));
-    const order=data.proc==='injection'?t('배럴 1–3 번호의 위치(호퍼/노즐 쪽)는 장비마다 다릅니다. 3D의 온도 표시에서 현장 표기에 맞춰 선택하세요.','Barrel 1–3 numbering starts at the hopper or the nozzle depending on the machine; match your site convention in the 3D temperature view.'):t('존 번호는 호퍼 쪽부터 다이 방향으로 읽습니다.','Zones are read from the hopper toward the die.');
+    const order=data.proc==='injection'?t('배럴 1–3 번호의 위치(호퍼/노즐 쪽)는 장비마다 다릅니다. 3D의 온도 모드에서 현장 표기에 맞춰 선택하세요.','Barrel 1–3 numbering starts at the hopper or the nozzle depending on the machine; match your site convention in the 3D temperature view.'):t('존 번호는 호퍼 쪽부터 다이 방향으로 읽습니다.','Zones are read from the hopper toward the die.');
     return bandChart(t('용융 측 존 · 설정값과 참고 범위','Melt-side zones · set points and reference bands'),melt)+bandChart(t('금형·롤·냉각 · 설정값과 참고 범위','Mould, rolls and cooling · set points and reference bands'),tooling)
       +'<p class="hmi-note">'+esc(order)+' '+esc(t('막대는 입력한 설정값이며 실측 온도나 용융온도가 아닙니다. 회색 띠는 선택한 그레이드의 근거 또는 사용자 수정 범위입니다.','Ticks are entered set points, not measured or melt temperatures. Grey bands are the selected grade source or your edited ranges.'))+'</p>';
   }
@@ -120,6 +120,7 @@
   function pages(proc){
     const list=[['overview',t('개요','Overview')],['temps',t('온도 프로파일','Temperatures')]];
     list.push(proc==='injection'?['inject',t('사출·보압','Injection & hold')]:['drives',t('구동·라인','Drives & line')]);
+    list.push(['values',t('전체 값','All values')]);
     return list;
   }
   function render(){
@@ -130,16 +131,19 @@
     const list=pages(data.proc);if(!list.some(([key])=>key===state.page))state.page='overview';
     const entered=data.fields.filter(field=>field.value!=null).length,outside=data.fields.filter(field=>abnormal(field.status)).length;
     const body=state.page==='temps'?temperatures(data):state.page==='inject'?injectionProfile(data):state.page==='drives'?drives(data):overview(data);
-    host.innerHTML='<div class="hmi-status"><span class="hmi-tag">'+esc(t('입력값 · 실측 아님','Entered values · not measured'))+'</span><span>'+esc(data.grade||'')+' · '+esc(document.getElementById('process')?.selectedOptions?.[0]?.textContent||data.proc)+'</span><span>'+esc(t('입력 ','Entered '))+entered+'/'+data.fields.length+(outside?' · <b class="hmi-alarm">'+esc(t('범위 밖 ','Outside ')+outside)+'</b>':'')+'</span></div>'
+    // The full comparison table is the page's own (the index fills it); this panel only shows it as its last page.
+    values.hidden=state.page!=='values';
+    view.innerHTML='<div class="hmi-status"><span class="hmi-tag">'+esc(t('입력값 · 실측 아님','Entered values · not measured'))+'</span><span>'+esc(data.grade||'')+' · '+esc(document.getElementById('process')?.selectedOptions?.[0]?.textContent||data.proc)+'</span><span>'+esc(t('입력 ','Entered '))+entered+'/'+data.fields.length+(outside?' · <b class="hmi-alarm">'+esc(t('범위 밖 ','Outside ')+outside)+'</b>':'')+'</span></div>'
       +'<div class="hmi-pages" role="tablist" aria-label="'+esc(t('공정 조건 화면','Process condition pages'))+'">'+list.map(([key,label])=>'<button type="button" role="tab" data-hmi-page="'+key+'" aria-selected="'+(key===state.page)+'">'+esc(label)+'</button>').join('')+'</div>'
-      +'<div class="hmi-body" role="tabpanel">'+body+'</div>';
+      +(values.hidden?'<div class="hmi-body" role="tabpanel">'+body+'</div>':'');
   }
   function attach(){
     host=document.getElementById('hmiPanel');if(!host)return;
+    view=document.getElementById('hmiView');values=document.getElementById('allValues');
     host.addEventListener('click',event=>{const button=event.target.closest('[data-hmi-page]');if(!button)return;state.page=button.dataset.hmiPage;render();host.querySelector('[data-hmi-page="'+state.page+'"]')?.focus();});
     const fields=document.getElementById('dynamicFields');
     // The form is rebuilt on grade/process/import/reset; re-render whenever its inputs are replaced.
-    if(fields){observer=new MutationObserver(()=>render());observer.observe(fields,{childList:true});fields.addEventListener('input',render);}
+    if(fields){new MutationObserver(render).observe(fields,{childList:true});fields.addEventListener('input',render);}
     document.addEventListener('click',event=>{if(event.target.closest?.('#modalSaveBtn'))setTimeout(render,0);});
     window.addEventListener('pha-language-change',()=>requestAnimationFrame(render));
     // Charts take the panel width at render time, so redraw when it changes noticeably.

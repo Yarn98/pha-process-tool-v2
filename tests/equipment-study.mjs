@@ -38,17 +38,28 @@ try{
   const context=await browser.newContext({viewport:{width:1440,height:1100},reducedMotion:'reduce'}),page=await open(context);
   for(const kind of kinds){
     let panel=await select(page,kind);
-    await panel.locator('[data-study-view="photo"]').click();
+    await panel.locator('[data-mode="photo"]').click();
     await imageReady(panel);
     assert.equal(await panel.locator('.study-photo img').evaluate(img=>img.naturalWidth),1600);
     assert.equal(await panel.locator('.motion-viewport').isVisible(),false);
     const held=(await data(page,kind)).frames;
     await page.waitForTimeout(120);assert.equal((await data(page,kind)).frames,held,'Photo pauses WebGL '+kind);
     await panel.screenshot({path:resolve(out,kind+'-render.png')});
-    await panel.locator('[data-study-view="model"]').click();
+    await panel.locator('[data-mode="auto"]').click();
     assert.equal(await panel.locator('.motion-viewport canvas').isVisible(),true);
+    // One mode at a time: the pressed button and the only panel on show always agree, and pressing it again returns to the running line.
+    const panels={manual:'.motion-manual',trouble:'.motion-trouble',heat:'.motion-heat',study:'.equipment-study',photo:'.study-photo'};
+    const modes=await panel.locator('.motion-modes button').evaluateAll(list=>list.map(button=>button.dataset.mode));
+    assert.deepEqual(modes,['auto',...Object.keys(panels)],kind+' offers every mode in one row');
+    for(const mode of modes){
+      if(mode!=='auto')await panel.locator(`[data-mode="${mode}"]`).click();
+      const seen=await panel.evaluate((el,panels)=>({mode:el.dataset.motionMode,pressed:[...el.querySelectorAll('.motion-modes [aria-pressed=true]')].map(button=>button.dataset.mode),
+        shown:Object.keys(panels).filter(key=>el.querySelector(panels[key]).offsetHeight>0)}),panels);
+      assert.deepEqual(seen,{mode,pressed:[mode],shown:mode==='auto'?[]:[mode]},kind+' '+mode);
+    }
+    await panel.locator('[data-mode="photo"]').click();assert.equal(await panel.getAttribute('data-motion-mode'),'auto',kind+' pressing the active mode returns to the line');
     if(['injection','extrusion'].includes(kind)){
-      const button=panel.locator(kind==='injection'?'[data-motion="heat"]':'[data-eq="heat"]');
+      const button=panel.locator('[data-mode="heat"]');
       const test=await button.evaluate(button=>{
         const original=window.getReco;
         try{
@@ -62,7 +73,7 @@ try{
       assert.deepEqual(test,{warning:true,shown:true,comparisons:0});
       await button.click();assert.equal(await panel.locator('.heat-reference-error').count(),0);
     }
-    await panel.locator('.equipment-study summary').click();
+    await panel.locator('[data-mode="study"]').click();
     assert.equal(await panel.locator('[data-study-run]').isEnabled(),true,kind+' accepts its own example');
     if(kind==='blowmolding'){
       await fields(panel,{stroke:10,velocity:20,scale:1});
@@ -101,7 +112,7 @@ try{
     }
     checks.push(kind+': 1600×900 rendered image, pause/resume and physical-unit motion on real GLB nodes');
     await page.locator('[data-lang-choice="en"]').click();panel=await select(page,kind);
-    assert.equal(await panel.locator('.equipment-study').evaluate(el=>el.open),true);
+    assert.equal(await panel.locator('.equipment-study').isVisible(),true);
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,kind+' mobile overflow');
     assert.equal(await page.locator('.fab').isVisible(),false,kind+' study controls are not covered by floating save');
@@ -111,14 +122,17 @@ try{
     assert.deepEqual(overflow,[],kind+' narrow controls do not clip');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,kind+' at 320px');
     await page.setViewportSize({width:390,height:844});
-    await panel.locator('[data-study-view="photo"]').click();
+    await panel.locator('[data-mode="photo"]').click();
     await imageReady(panel);
     await panel.screenshot({path:resolve(out,kind+'-mobile-en.png')});
-    await panel.locator('[data-study-view="model"]').click();
+    await panel.locator('[data-mode="study"]').click();
     await page.setViewportSize({width:1440,height:1100});await page.locator('[data-lang-choice="ko"]').click();
   }
-  checks.push('Fractional defaults, camera changes during playback, 320px controls and temperature reference failure/recovery');
-  let panel=await select(page,'straw');
+  checks.push('Fractional defaults, camera changes during playback, 320px controls and temperature reference failure/recovery','Six modes in one row on every machine: one pressed button, one panel, and back to the running line');
+  // Leaves blow moulding in the middle of its calculated motion for the regression below.
+  let panel=await select(page,'blowmolding');await fields(panel,{stroke:200,velocity:20,scale:.1});await panel.locator('[data-study-run]').click();
+  assert.equal((await data(page,'blowmolding')).mode,'study');
+  panel=await select(page,'straw');
   await panel.locator('[data-study-drive]').selectOption('cutter');await fields(panel,{speed:6,pitch:200,scale:1});
   assert.match(await panel.locator('.study-result').textContent(),/30\.00 rpm.*30\.00/);
   await panel.locator('[data-study-run]').click();await page.waitForFunction(()=>PHAEquipmentMotion.getState().study?.elapsed>.1);
@@ -158,18 +172,19 @@ try{
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   // Wait for 'load': the app applies its start-up defaults then, and acting earlier raced them.
   await context.setOffline(true);await page.reload({waitUntil:'load'});await login(page);
-  for(const kind of kinds){panel=await select(page,kind);await panel.locator('[data-study-view="photo"]').click();await imageReady(panel);}
+  for(const kind of kinds){panel=await select(page,kind);await panel.locator('[data-mode="photo"]').click();await imageReady(panel);}
   checks.push('All eight rendered images and models remain available after offline reload');
   await context.close();
   const fallbackContext=await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'}),fallbackPage=await open(fallbackContext);
   await fallbackPage.route('**/*-motion.glb*',route=>route.abort());
-  panel=await select(fallbackPage,'sheet',false);await panel.locator('[data-study-view="photo"]').click();await imageReady(panel);
-  await panel.locator('.equipment-study summary').click();assert.equal(await panel.locator('[data-study-run]').isDisabled(),true);
+  panel=await select(fallbackPage,'sheet',false);await panel.locator('[data-mode="photo"]').click();await imageReady(panel);
+  await panel.locator('[data-mode="study"]').click();assert.equal(await panel.locator('[data-study-run]').isDisabled(),true);
+  assert.deepEqual(await panel.locator('.motion-modes button:disabled').evaluateAll(list=>list.map(button=>button.dataset.mode)),['manual','heat'],'only the modes that need the model are off');
   checks.push('Failed GLB keeps the rendered image and calculator usable while disabling motion');
   panel=await select(fallbackPage,'injection');
   await panel.locator('.motion-viewport canvas').evaluate(canvas=>canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
   assert.equal(await panel.getAttribute('data-motion-state'),'fallback');
-  await panel.locator('[data-study-view="photo"]').click();await imageReady(panel);
+  await panel.locator('[data-mode="photo"]').click();await imageReady(panel);
   checks.push('WebGL context loss leaves the rendered image button available');
   assert.deepEqual(errors,[]);
   await fallbackContext.close();

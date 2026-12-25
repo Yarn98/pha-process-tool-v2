@@ -1,5 +1,4 @@
 (() => {
-  const STORAGE_KEY = 'pha.glossary.seen.v1';
   const TERM_ORDER = [
     'moisture',
     'hydrolysis',
@@ -386,41 +385,16 @@
   }
 
   function renderPhaGlossary(container, lang) {
-    if (!container) return;
     const locale = currentLang(lang || window.LANG);
-    const seen = localStorage.getItem(STORAGE_KEY) === '1';
-    const titles = {
-      ko: {
-        title: '현장 용어 사전 · Field terminology',
-        intro: '현장 대응에서 자주 나오는 용어만 추렸습니다. 의미와 왜 중요한지까지 바로 확인할 수 있습니다.',
-        why: '왜 중요한가'
-      },
-      en: {
-        title: 'Field terminology · 현장 용어 사전',
-        intro: 'Common floor terms only. Each entry states what it means and why it matters.',
-        why: 'Why it matters'
-      }
-    };
-    const ui = titles[locale];
-    const detailsOpen = seen ? '' : ' open';
-    if (!seen) localStorage.setItem(STORAGE_KEY, '1');
-    const rows = TERM_ORDER.map(key => {
+    const ui = {
+      ko: { title: '현장 용어 사전', intro: '현장 대응에서 자주 나오는 용어만 추렸습니다. 의미와 왜 중요한지까지 바로 확인할 수 있습니다.', why: '왜 중요한가' },
+      en: { title: 'Field terminology', intro: 'Common floor terms only. Each entry states what it means and why it matters.', why: 'Why it matters' }
+    }[locale];
+    container.dataset.glossarySkip = 'true';
+    container.innerHTML = `<h2>${escapeHtml(ui.title)}</h2><p>${escapeHtml(ui.intro)}</p><dl>${TERM_ORDER.map(key => {
       const entry = GLOSSARY_PHA[key];
-      return `
-        <div style="padding:8px 0;border-top:1px solid #E2DAC6;">
-          <div style="font-weight:600;color:#2C5D3F;">${escapeHtml(entry.label[locale])}</div>
-          <div style="margin-top:4px;color:#3A352D;line-height:1.55;">${escapeHtml(entry.gloss[locale])}</div>
-          <div style="margin-top:4px;color:#757065;font-size:13px;"><strong>${escapeHtml(ui.why)}:</strong> ${escapeHtml(entry.why[locale])}</div>
-        </div>
-      `;
-    }).join('');
-    container.innerHTML = `
-      <details class="card" data-glossary-skip="true"${detailsOpen}>
-        <summary style="cursor:pointer;font-weight:700;color:#2C5D3F;">${escapeHtml(ui.title)}</summary>
-        <p style="margin:10px 0 0;color:#6B665C;line-height:1.55;">${escapeHtml(ui.intro)}</p>
-        <div style="margin-top:10px;">${rows}</div>
-      </details>
-    `;
+      return `<div><dt>${escapeHtml(entry.label[locale])}</dt><dd>${escapeHtml(entry.gloss[locale])}</dd><dd><strong>${escapeHtml(ui.why)}</strong> ${escapeHtml(entry.why[locale])}</dd></div>`;
+    }).join('')}</dl>`;
   }
 
   function glossFirstInRoot(root, lang) {

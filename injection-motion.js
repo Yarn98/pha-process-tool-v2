@@ -4,16 +4,16 @@
   'use strict';
   const viewer=()=>window.PHAMachineViewer;
   // Shares the service worker's precached asset version (sw.js ASSET_V).
-  const VERSION='?v=44',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
+  const VERSION='?v=45',MODEL='./assets/equipment/injection-motion.glb'+VERSION;
   // Timing, strokes, part path and views come from the GLB (MachineControls.pha_machine).
   let STARTS=[0,4,6,10],DURATION=14,meta=null;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const state={time:1.2,speed:1,playing:!reduced.matches,phase:0,ready:false,visible:false,frames:0,mode:'cycle',focus:'all'};
+  const state={time:1.2,speed:1,playing:!reduced.matches,phase:0,ready:false,visible:false,frames:0,mode:'cycle',focus:'all',resume:false};
   const axes=['screw','rotation','mold','ejector'];
   const manual={screw:100,rotation:0,mold:0,ejector:0,fill:0,released:false,fall:0,releaseAt:null,flow:''};
   const target={screw:100,rotation:0,mold:0,ejector:0};
   let host=null,locale='ko',onStage=()=>{},runtime=null,loading=null,token=0,raf=0,lastTick=0,failed=false;
-  let unwatch=null,studyPanel=null,pendingPaint=0,chart=null,trouble=null;
+  let unwatch=null,modes=null,studyPanel=null,pendingPaint=0,chart=null,trouble=null;
   const t=(ko,en)=>locale==='en'?en:ko;
   // Steady cycle: stages are not time-ordered (dosing for the next shot overlaps cooling).
   const phaseAt=time=>{
@@ -25,7 +25,7 @@
   const names=[['가소화·계량','Plasticize & meter'],['형폐·충전','Close & fill'],['보압·냉각','Pack & cool'],['금형 개방·취출','Open & eject']];
   /* Barrel/nozzle/mould temperature overlay. Values are the user's entered set points (#f_barrel1 ...),
      never measured melt temperatures; reference bands are the selected grade's source or local ranges. */
-  const heat={on:false,order:'hopper'};
+  const heat={order:'hopper'};
   try{heat.order=localStorage.getItem('pha_heat_barrel1')==='nozzle'?'nozzle':'hopper';}catch{}
   const heatZoneLabel=key=>({Z1:['Z1','Z1'],Z2:['Z2','Z2'],Z3:['Z3','Z3'],nozzle:['노즐','Nozzle'],mold:['금형','Mould']})[key]||[key,key];
   // Zone key -> input field, honouring which end of the barrel the site calls "barrel 1".
@@ -49,17 +49,15 @@
     for(const row of rows)row.fieldLabel=row.field.replace('barrel',t('배럴 ','Barrel ')).replace('nozzle',t('노즐','Nozzle')).replace('mold',t('금형','Mould'));
     // Melt-side zones and the mould sit ~100 °C apart, so each gets its own fixed comparison range.
     const scales=viewer().heatScales(rows);
-    runtime.heat.update(viewer().heatValues(zones,rows,scales));runtime.heat.setVisible(heat.on);
-    panel.hidden=!heat.on;
+    runtime.heat.update(viewer().heatValues(zones,rows,scales));runtime.heat.setVisible(modes.is('heat'));
     panel.querySelector('[data-heat="order"]').value=heat.order;
     viewer().renderHeatPanel(panel,{rows,scales,colorOf:runtime.heat.colorOf,locale,scaleLabels:{melt:['배럴·노즐','Barrel & nozzle'],tool:['금형','Mould']}});
-    const toggle=host.querySelector('[data-motion="heat"]');if(toggle)toggle.setAttribute('aria-pressed',String(heat.on));
     paint();
   }
 
   function cancel(){if(raf)cancelAnimationFrame(raf);raf=0;lastTick=0;}
   function movingManual(){return state.mode==='manual'&&(axes.some(key=>Math.abs(manual[key]-target[key])>.001)||(manual.released&&manual.fall<1));}
-  function canRun(){return !!(runtime&&state.ready&&(state.playing||state.studyPlaying||movingManual()||trouble?.moving())&&state.visible&&host?.isConnected&&!host.classList.contains('is-study-photo')&&document.visibilityState==='visible');}
+  function canRun(){return !!(runtime&&state.ready&&(state.playing||state.studyPlaying||movingManual()||trouble?.moving())&&state.visible&&host?.isConnected&&!modes.is('photo')&&document.visibilityState==='visible');}
   function canJog(axis){
     if(axis==='ejector')return manual.mold>=99.99&&target.mold>=99.99;
     if(axis==='mold')return manual.ejector<.01&&target.ejector<.01;
@@ -135,10 +133,6 @@
     const step=stepAt(state.time);
     if(status)status.textContent=state.mode==='manual'?t('직접 조작 · 금형 개방 ','Manual · Mold opening ')+manual.mold.toFixed(1)+'% · '+t('충전 ','Fill ')+manual.fill.toFixed(1)+'%':String(phase+1).padStart(2,'0')+' · '+names[phase][locale==='en'?1:0]+(step?' — '+step:'');
     const isManual=state.mode==='manual';
-    const toggle=host.querySelector('[data-motion="manual"]');
-    if(toggle){toggle.setAttribute('aria-pressed',String(isManual));toggle.textContent=isManual?t('자동 공정으로 돌아가기','Return to cycle'):t('직접 조작','Manual controls');}
-    const panel=host.querySelector('.motion-manual');if(panel)panel.hidden=!isManual;
-    if(window.phaSyncMachineOverlay)window.phaSyncMachineOverlay();else document.body.classList.toggle('pha-machine-manual',isManual);
     for(const key of ['play','speed','progress']){const input=host.querySelector('[data-motion="'+key+'"]');if(input)input.disabled=!state.ready||isManual;}
     if(state.mode==='study')host.querySelector('[data-motion="speed"]').disabled=true;
     host.querySelectorAll('[data-axis]').forEach(input=>{
@@ -160,8 +154,12 @@
     if(state.ready){paint();update();}
   }
   function leaveStudy(){if(state.mode==='study'){stopStudy();leaveManual();}}
+  // A mode that takes the machine over holds it; going back carries on if it was running before.
+  function hold(){state.resume=state.playing;state.playing=false;cancel();update();}
+  function release(){state.playing=state.resume;state.resume=false;paint();update();schedule();}
   function startStudy(drive){
-    trouble?.close();stopStudy();state.playing=false;prepareShot();state.mode='study';state.study={...drive,elapsed:0};state.studyPlaying=drive.type==='travel'||drive.rpm>0;
+    if(state.mode==='study')stopStudy();else hold();
+    prepareShot();state.mode='study';state.study={...drive,elapsed:0};state.studyPlaying=drive.type==='travel'||drive.rpm>0;
     advanceStudy(0);update();focusView('screw');schedule();
   }
   function advanceStudy(dt){
@@ -190,15 +188,10 @@
     state.mode='cycle';
     if(runtime){for(const name of ['MoldedPart','RunnerFill'])runtime.nodes[name].visible=true;runtime.particles.forEach(node=>node.visible=true);}
   }
-  function seek(time){stopStudy();leaveManual();state.time=Math.min(DURATION-.001,Math.max(0,time));state.playing=false;cancel();paint();update();}
+  function seek(time){if(modes.is('manual')||modes.is('photo'))modes.set('auto');stopStudy();leaveManual();state.time=Math.min(DURATION-.001,Math.max(0,time));state.playing=false;cancel();paint();update();}
   function prepareShot(){
     Object.assign(manual,{screw:100,rotation:0,mold:0,ejector:0,fill:0,released:false,fall:0,releaseAt:null,flow:''});
     Object.assign(target,{screw:100,rotation:0,mold:0,ejector:0});cancel();paint();update();
-  }
-  function toggleManual(){
-    trouble?.close();state.playing=false;cancel();
-    if(state.mode==='manual'){leaveManual();paint();update();}
-    else{state.mode='manual';prepareShot();}
   }
   function resetView(front=false){
     if(!runtime)return;
@@ -218,7 +211,7 @@
     if(!runtime||!host?.isConnected)return;
     const viewport=host.querySelector('.motion-viewport');
     const width=viewport?.clientWidth||0;if(!width)return;
-    const compact=host.classList.contains('is-study-open')&&matchMedia('(max-width:760px)').matches;
+    const compact=modes.is('study')&&matchMedia('(max-width:760px)').matches;
     const height=Math.round(compact?Math.min(width*.55,220):width*(width<480?.66:.50));
     viewport.style.height=height+'px';
     runtime.renderer.setSize(width,height,false);
@@ -229,12 +222,11 @@
   /* What the trouble examples (equipment-trouble.js) may do with this player: hold the cycle where the moulded part
      can be seen, look closely at it and redraw. */
   function troublePlayer(){
-    let resume=false;
     return {
       kind:'injection',locale,playing:()=>state.playing&&state.mode==='cycle',
       zones:()=>meta?.heat?heatZones().filter((zone,i,all)=>all.findIndex(other=>other.field===zone.field)===i).map(zone=>({label:zone.label[locale==='en'?1:0],value:String(document.getElementById('f_'+zone.field)?.value??'').trim()||null})):[],
-      enter(){resume=state.playing;leaveStudy();if(state.mode==='manual')leaveManual();if(state.ready)studyPanel?.showModel();},
-      leave(){if(!runtime)return;state.playing=resume;focusView(state.focus);update();schedule();},
+      enter:hold,
+      leave(){if(runtime)focusView(state.focus);release();},
       cue(item){
         const [a,b]=meta.steps.find(row=>row[4]==='ejector');state.time=a+(b-a)*.92;state.playing=false;
         viewer().aim(runtime,{target:item.view.center,position:item.view.position,zoom:item.view.zoom});update();
@@ -274,13 +266,13 @@
     const poster=host.querySelector('.motion-poster');if(poster)poster.hidden=false;
     host.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
     state.studyPlaying=false;
-    host.querySelectorAll('.study-viewbar button,.equipment-study input,.equipment-study select,.equipment-study [data-study-reset]').forEach(el=>el.disabled=false);studyPanel?.refresh();trouble?.enable();
+    leaveManual();modes.withoutModel();
+    host.querySelectorAll('.equipment-study :is(input,select,[data-study-reset])').forEach(el=>el.disabled=false);studyPanel.refresh();trouble?.enable();
   }
   function detach(){
     token++;stopStudy();cancel();trouble?.dispose();trouble=null;state.visible=false;
     runtime?.renderer.domElement.remove();
-    if(window.phaSyncMachineOverlay)window.phaSyncMachineOverlay();else document.body.classList.remove('pha-machine-manual');
-    unwatch?.();unwatch=null;host=null;onStage=()=>{};chart=null;
+    unwatch?.();unwatch=null;host=null;modes=null;onStage=()=>{};chart=null;window.phaSyncMachineOverlay();
   }
   async function mount(targetHost,options={}){
     detach();host=targetHost;locale=options.locale||'ko';onStage=options.onStage||(()=>{});const current=token;
@@ -288,18 +280,24 @@
     host.innerHTML=`<div class="motion-load" role="status">${t('움직이는 사출 설비 불러오는 중…','Loading the animated injection machine…')}</div>
       <img class="motion-poster" src="assets/equipment/injection-motion-poster.png${VERSION}" width="1280" height="640" alt="${t('토글 형체부, 절개한 배럴·스크류와 금형을 갖춘 사출기 모델','Injection machine model with a toggle clamp and a cutaway barrel, screw and mold')}">
       <div class="motion-viewport" hidden></div>
-      <div class="motion-toolbar"><button type="button" data-motion="play" disabled>${t('재생','Play')}</button><label>${t('재생 속도','Playback speed')} <select data-motion="speed" aria-label="${t('설명 재생 속도','Illustration playback speed')}" disabled><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><button type="button" data-motion="manual" aria-pressed="false" disabled>${t('직접 조작','Manual controls')}</button><label>${t('관찰 부위','View')} <select data-motion="focus" aria-label="${t('관찰 부위','Inspection area')}" disabled><option value="all">${t('전체','Whole machine')}</option><option value="screw">${t('스크류','Screw')}</option><option value="mold">${t('금형·취출','Mold & ejector')}</option></select></label><button type="button" data-motion="front" disabled>${t('측면 보기','Side view')}</button><button type="button" data-motion="view" disabled>${t('시점 초기화','Reset view')}</button><button type="button" data-motion="heat" aria-pressed="false" disabled>${t('온도 표시','Temperatures')}</button><span class="motion-phase"></span></div>
-      <label class="motion-progress">${t('공정 진행 위치','Cycle position')}<input type="range" min="0" max="100" step="0.1" data-motion="progress" aria-label="${t('공정 진행 위치','Cycle position')}" disabled></label>
-      <figure class="motion-cycle" hidden><div class="cycle-host"></div><figcaption>${t('장비별 사이클 단계 · 가로축은 재생 시간(초) · 누르거나 끌면 그 시점으로 이동','Cycle by actuator · horizontal axis in playback seconds · press or drag to jump there')}</figcaption></figure>
-      <p class="motion-hint">${t('정상 연속 사이클: 14초 재생 = 예시 30초 사이클, 다음 샷 계량은 냉각 중 진행 · 초록색은 수지 · 단계 선택 시 일시정지','Steady cycle: 14 s playback = 30 s example cycle; next-shot dosing runs during cooling · Green is polymer · Stage selection pauses playback')}<br>${viewer().cameraHint(locale)}</p>
+      <div class="motion-toolbar"><button type="button" data-motion="play" disabled>${t('재생','Play')}</button><label>${t('재생 속도','Playback speed')} <select data-motion="speed" aria-label="${t('설명 재생 속도','Illustration playback speed')}" disabled><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label><label>${t('관찰 부위','View')} <select data-motion="focus" aria-label="${t('관찰 부위','Inspection area')}" disabled><option value="all">${t('전체','Whole machine')}</option><option value="screw">${t('스크류','Screw')}</option><option value="mold">${t('금형·취출','Mold & ejector')}</option></select></label><button type="button" data-motion="front" disabled>${t('측면 보기','Side view')}</button><button type="button" data-motion="view" disabled>${t('시점 초기화','Reset view')}</button><span class="motion-phase"></span></div>
       <div class="motion-heat" hidden><div class="heat-head"><strong>${t('배럴·노즐·금형 온도 (입력한 설정값)','Barrel, nozzle and mould temperatures (entered set points)')}</strong><label>${t('배럴 1 위치','Barrel 1 is at')} <select data-heat="order" aria-label="${t('배럴 1 위치','Barrel 1 position')}"><option value="hopper">${t('호퍼 쪽','Hopper end')}</option><option value="nozzle">${t('노즐 쪽','Nozzle end')}</option></select></label></div><ol class="heat-zones"></ol><div class="heat-scale"></div><p class="heat-note">${t('공정 조건에 입력한 설정값을 존별 색으로 표시합니다. 배럴 설정값이며 실제 용융온도나 실측값이 아닙니다. 참고 범위는 선택한 그레이드의 근거 또는 사용자 수정 범위이고, 굵은 테두리는 범위 밖, 빗금은 미입력입니다. 배럴 1이 어느 쪽인지는 장비마다 다르므로 현장 표기에 맞춰 선택하세요.','Colours show the set points entered under process conditions. They are barrel set points, not melt or measured temperatures. Reference bands come from the selected grade source or your edits; a heavy outline marks values outside the band and hatching marks missing values. Machines number barrel zones from different ends, so match your site convention.')}</p></div>
       <div class="motion-manual" hidden><p class="motion-manual-intro">${t('계량 완료 상태입니다. 후퇴량을 100→0%로 줄여 스크류를 전진시키고, 금형을 연 뒤 취출하세요.','The shot is metered. Move the screw forward (retraction 100→0%) to fill, then open the mold and eject.')}</p><div class="motion-axes">${[
         ['screw','스크류 후퇴량','Screw retraction',100,.1],['rotation','스크류 회전각','Screw rotation',720,1],['mold','금형 개방량','Mold opening',100,.1],['ejector','이젝터 전진량','Ejector advance',100,.1]
-      ].map(([key,ko,en,max,step])=>'<label class="motion-axis"><span>'+t(ko,en)+'<output data-axis-value="'+key+'"></output></span><input type="range" data-axis="'+key+'" min="0" max="'+max+'" step="'+step+'" aria-label="'+t(ko,en)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-motion="shot" disabled>${t('새 샷 준비','Prepare new shot')}</button><small>${t('%는 모형의 이동 비율입니다. 실제 장비 설정값이 아닙니다.','% is model travel, not a real machine setting.')}</small></div></div>`;
+      ].map(([key,ko,en,max,step])=>'<label class="motion-axis"><span>'+t(ko,en)+'<output data-axis-value="'+key+'"></output></span><input type="range" data-axis="'+key+'" min="0" max="'+max+'" step="'+step+'" aria-label="'+t(ko,en)+'" disabled></label>').join('')}</div><p class="motion-interlock" role="status"></p><div class="motion-manual-footer"><button type="button" data-motion="shot" disabled>${t('새 샷 준비','Prepare new shot')}</button><small>${t('%는 모형의 이동 비율입니다. 실제 장비 설정값이 아닙니다.','% is model travel, not a real machine setting.')}</small></div></div>
+      <label class="motion-progress">${t('공정 진행 위치','Cycle position')}<input type="range" min="0" max="100" step="0.1" data-motion="progress" aria-label="${t('공정 진행 위치','Cycle position')}" disabled></label>
+      <figure class="motion-cycle" hidden><div class="cycle-host"></div><figcaption>${t('장비별 사이클 단계 · 가로축은 재생 시간(초) · 누르거나 끌면 그 시점으로 이동','Cycle by actuator · horizontal axis in playback seconds · press or drag to jump there')}</figcaption></figure>
+      <p class="motion-hint">${t('정상 연속 사이클: 14초 재생 = 예시 30초 사이클, 다음 샷 계량은 냉각 중 진행 · 초록색은 수지 · 단계 선택 시 일시정지','Steady cycle: 14 s playback = 30 s example cycle; next-shot dosing runs during cooling · Green is polymer · Stage selection pauses playback')}<br>${viewer().cameraHint(locale)}</p>`;
     host.querySelector('[data-motion="speed"]').value=String(state.speed);
     host.querySelector('[data-motion="focus"]').value=state.focus;
-    studyPanel=window.PHAEquipmentStudy?.mount(host,{kind:'injection',locale,start:startStudy,stop:stopStudy,pause:()=>{state.playing=false;cancel();update();}});
-    trouble=window.PHAEquipmentTrouble?.mount(host,troublePlayer())||null;
+    modes=window.PHAEquipmentStudy.createModes(host,{kind:'injection',locale,changed(){window.phaSyncMachineOverlay();if(state.ready)resize();}});
+    modes.add('manual',host.querySelector('.motion-manual'),{model:true,
+      enter(){hold();state.mode='manual';prepareShot();host.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});},
+      leave(){leaveManual();release();}});
+    trouble=window.PHAEquipmentTrouble?.mount(host,modes,troublePlayer())||null;
+    modes.add('heat',host.querySelector('.motion-heat'),{model:true,enter:refreshHeat,leave:refreshHeat});
+    studyPanel=window.PHAEquipmentStudy.mount(host,modes,{kind:'injection',locale,start:startStudy,stop:stopStudy,leave(){if(state.mode==='study'){leaveStudy();release();}},hold,release});
+    modes.show();
     if(failed){fallback();return;}
     try{
       if(!loading)loading=create();await loading;
@@ -309,7 +307,7 @@
       host.querySelector('.motion-viewport').hidden=false;host.querySelector('.motion-poster').hidden=true;
       host.querySelector('.motion-load').hidden=true;host.dataset.motionState='ready';
       host.querySelectorAll('button,input,select').forEach(el=>el.disabled=false);
-      studyPanel?.refresh();
+      studyPanel.refresh();
       if(meta.lanes){
         chart=viewer().createCycleChart(host.querySelector('.cycle-host'),meta,{locale,stageNames:names.map(name=>name[locale==='en'?1:0]),onSeek:seek});
         host.querySelector('.motion-cycle').hidden=false;
@@ -320,9 +318,7 @@
       host.querySelector('[data-motion="front"]').onclick=()=>resetView(true);
       host.querySelector('[data-motion="view"]').onclick=()=>resetView();
       host.querySelector('[data-motion="focus"]').onchange=event=>focusView(event.target.value);
-      host.querySelector('[data-motion="manual"]').onclick=()=>{leaveStudy();toggleManual();};
       host.querySelector('[data-motion="shot"]').onclick=prepareShot;
-      host.querySelector('[data-motion="heat"]').onclick=()=>{heat.on=!heat.on;refreshHeat();};
       host.querySelector('[data-heat="order"]').onchange=event=>{
         heat.order=event.target.value==='nozzle'?'nozzle':'hopper';
         try{localStorage.setItem('pha_heat_barrel1',heat.order);}catch{}
@@ -349,14 +345,14 @@
   }
   window.addEventListener('pha-language-change',()=>requestAnimationFrame(syncSurface));
   // Entered set points, grade/mould-mode changes and saved reference edits update the heat map at once.
-  document.addEventListener('input',event=>{if(heat.on&&event.target.closest?.('#dynamicFields'))refreshHeat();});
-  document.addEventListener('change',event=>{if(heat.on&&['grade','moldMode','process'].includes(event.target.id))setTimeout(refreshHeat,0);});
-  document.addEventListener('click',event=>{if(heat.on&&event.target.closest?.('#modalSaveBtn'))setTimeout(refreshHeat,0);});
+  document.addEventListener('input',event=>{if(modes?.is('heat')&&event.target.closest?.('#dynamicFields'))refreshHeat();});
+  document.addEventListener('change',event=>{if(modes?.is('heat')&&['grade','moldMode','process'].includes(event.target.id))setTimeout(refreshHeat,0);});
+  document.addEventListener('click',event=>{if(modes?.is('heat')&&event.target.closest?.('#modalSaveBtn'))setTimeout(refreshHeat,0);});
   reduced.addEventListener('change',event=>{if(event.matches){state.playing=false;stopStudy();cancel();if(state.mode==='manual'){stepManual(10);manual.flow='';paint();}update();}});
   function seekStage(index){
     if(!host||!Number.isInteger(index)||index<0||index>=4)return;
     seek(STARTS[index]+.35);
-    if(state.ready){studyPanel?.showModel();focusView(index===0?'screw':'mold');}
+    if(state.ready)focusView(index===0?'screw':'mold');
   }
   window.PHAInjectionMotion={mount,detach,syncSurface,seekStage,getState:()=>({...state,manual:{...manual},target:{...target}})};
   if(['localhost','127.0.0.1'].includes(location.hostname))window.__phaInjectionMotionTest=()=>{
@@ -366,7 +362,7 @@
       ...state,manual:{...manual},target:{...target},meta,camera:runtime?{zoom:viewer().zoomOf(runtime),target:runtime.controls.target.toArray(),position:runtime.camera.position.toArray()}:null,
       clips:runtime?[...runtime.groups].map(([name,group])=>({name,duration:group.duration,tracks:group.tracks})):[],
       quality:runtime?{level:runtime.governor.level,cost:runtime.governor.cost}:null,
-      heat:{on:heat.on,order:heat.order,zones:runtime?.heat?Object.fromEntries(runtime.heat.keys.map(key=>{const mesh=runtime.model.getObjectByName('PHAHeat_'+key);return [key,mesh?{visible:mesh.visible,color:'#'+mesh.material.color.getHexString(),hatched:!!mesh.material.map,outline:!!mesh.children[0]?.visible,parent:mesh.parent?.name}:null];})):null},
+      heat:{on:!!modes?.is('heat'),order:heat.order,zones:runtime?.heat?Object.fromEntries(runtime.heat.keys.map(key=>{const mesh=runtime.model.getObjectByName('PHAHeat_'+key);return [key,mesh?{visible:mesh.visible,color:'#'+mesh.material.color.getHexString(),hatched:!!mesh.material.map,outline:!!mesh.children[0]?.visible,parent:mesh.parent?.name}:null];})):null},
       nodes:Object.fromEntries(['ScrewSlide','ScrewSpin','MovingMold','Ejector','MoldedPart','PartFill','RunnerFill','FeedPellet00','FillFlow00','MeltReservoir','Crosshead','ToggleRearUpper','Carriage','CheckRing'].map(name=>{const n=runtime?.model.getObjectByName(name);return [name,n?{position:n.position.toArray(),quaternion:n.quaternion.toArray(),scale:n.scale.toArray(),visible:n.visible}:null];})),
       linkage:runtime?{kneeUpper:world('ToggleKneeUpper'),frontTipUpper:tip('ToggleFrontUpper',meta.toggle.L2),kneeLower:world('ToggleKneeLower'),frontTipLower:tip('ToggleFrontLower',meta.toggle.L2),pinUpper:world('ToggleCrossPinUpper'),crossTipUpper:tip('ToggleCrossLinkUpper',meta.toggle.L3)}:null
     };

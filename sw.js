@@ -2,11 +2,11 @@
    The activate handler deletes any cache whose name !== CACHE, so bumping the
    version string is how we force a full refresh of cached assets. Keep a short
    trailing token describing the change so the log is auditable. */
-const CACHE = 'pha-cache-v44-equipment';
+const CACHE = 'pha-cache-v45-equipment';
 /* Keep the ?v= token in sync with the asset links in index.html.
    netlify.toml serves css/js with a 1-year immutable cache, so the
    query token is what actually invalidates browser HTTP caches. */
-const ASSET_V = '?v=44';
+const ASSET_V = '?v=45';
 importScripts('./troubleshooting-visuals-sw.js' + ASSET_V);
 const PRECACHE_URLS = [
   './',
@@ -92,7 +92,6 @@ const PRECACHE_URLS = [
   './assets/equipment/castfilm.png' + ASSET_V,
   './assets/equipment/compounding.png' + ASSET_V,
   './assets/equipment/straw.png' + ASSET_V,
-  './assets/flash-example.png',
   './manifest.webmanifest',
   './data/grades/CA1180P_talc10_wax0p3.json'
 ];

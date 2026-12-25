@@ -10,6 +10,7 @@
     "compounding: 1600×900 rendered image, pause/resume and physical-unit motion on real GLB nodes",
     "straw: 1600×900 rendered image, pause/resume and physical-unit motion on real GLB nodes",
     "Fractional defaults, camera changes during playback, 320px controls and temperature reference failure/recovery",
+    "Six modes in one row on every machine: one pressed button, one panel, and back to the running line",
     "Straw cut length drives 30 cuts/min; roll circumference gives 9.55 RPM; invalid and blank fields block playback",
     "Guide roll diameter ratio preserves surface speed; injection completes the specified one-way stroke with mold closed",
     "All eight rendered images and models remain available after offline reload",

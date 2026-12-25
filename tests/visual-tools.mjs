@@ -36,24 +36,28 @@ try{
   await hmi.locator('[data-hmi-page="temps"]').click();
   assert.equal(await hmi.locator('figure').count(),2,'melt-side zones and tooling on separate axes');
   await hmi.screenshot({path:resolve(out,'hmi-temperatures.png')});
-  checks.push('HMI: entered-value tag, single abnormal readout, whole-number pressure axis at pixel width, separate melt/tooling temperature charts');
+  await hmi.locator('[data-hmi-page="values"]').click();
+  assert.equal(await hmi.locator('.hmi-body').count(),0);assert.equal(await hmi.locator('#paramTable tr').first().isVisible(),true,'the full comparison table is a page of the same panel');
+  assert.equal(await hmi.locator('#paramTable tr').count(),await page.locator('#dynamicFields input').count());
+  await hmi.locator('[data-hmi-page="overview"]').click();assert.equal(await hmi.locator('#allValues').isHidden(),true);
+  checks.push('HMI: full value table as the last page, entered-value tag, single abnormal readout, whole-number pressure axis at pixel width, separate melt/tooling temperature charts');
 
   // Troubleshooting decision flow: every reviewed entry reachable from the tree; flow quotes that entry.
   await page.evaluate(()=>switchTab('ts'));
-  const tree=page.locator('#tsTree');await tree.waitFor({state:'visible'});
+  const tree=page.locator('#tsTree'),detail=page.locator('#tsDetail');await tree.waitFor({state:'visible'});
   const kb=await page.evaluate(()=>(window.tsData||window.PHA_TROUBLESHOOTING_DATA).map(item=>({id:item.id,process:item.process,diagnostics:item.diagnostics_ko||item.diagnostics})));
   assert.equal(await tree.locator('[data-ts-tree]').count(),kb.length,'every KB entry is in the tree');
   const target=kb[4];
   await tree.locator(`[data-ts-tree="${target.id}"]`).click();
   assert.equal(await tree.locator(`[data-ts-tree="${target.id}"]`).getAttribute('aria-pressed'),'true');
-  assert.equal(await tree.locator('.ts-flowchart>li').count(),7,'stop gate, 4 steps and 2 decisions');
-  assert.ok((await tree.locator('.ts-node.is-measure').innerText()).includes(target.diagnostics.slice(0,20)),'measurement box quotes the reviewed diagnostics');
+  assert.equal(await detail.locator('.ts-flowchart>li').count(),7,'stop gate, 4 steps and 2 decisions');
+  assert.ok((await detail.locator('.ts-node.is-measure').innerText()).includes(target.diagnostics.slice(0,20)),'measurement box quotes the reviewed diagnostics');
   await page.selectOption('#tsProcessFilter','injection');
   const injection=kb.filter(item=>item.process==='injection').length;
   assert.equal(await tree.locator('[data-ts-tree]').count(),injection,'the process filter applies to the tree');
-  await page.fill('#tsSearch','zzzz-no-match');assert.equal(await tree.isHidden(),true,'no match hides the flow');
+  await page.fill('#tsSearch','zzzz-no-match');assert.equal(await detail.isHidden(),true,'no match hides the flow');
   await page.fill('#tsSearch','');await page.selectOption('#tsProcessFilter','all');
-  await tree.screenshot({path:resolve(out,'troubleshooting-flow.png')});
+  await page.locator('#tsContainer').screenshot({path:resolve(out,'troubleshooting-flow.png')});
   checks.push('Troubleshooting: all '+kb.length+' reviewed entries in the tree, flow quotes the entry, process filter and search apply');
 
   // Grade comparison: MFR only within the same test condition; selected grade drawn dark.

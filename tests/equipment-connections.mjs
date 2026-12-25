@@ -23,7 +23,7 @@ async function select(page,kind){
   const panel=page.locator(kind==='injection'?'#injectionMotion':`.tabpage.active [data-equipment-model="${kind}"]`);
   await panel.waitFor();await page.waitForFunction(kind=>document.querySelector(kind==='injection'?'#injectionMotion':`.tabpage.active [data-equipment-model="${kind}"]`)?.dataset.motionState==='ready',kind,{timeout:MODEL_READY_MS});
   await panel.evaluate(el=>el.scrollIntoView({block:'nearest',behavior:'instant'}));
-  if(!await panel.locator('.equipment-study').evaluate(el=>el.open))await panel.locator('.equipment-study summary').click();
+  if(await panel.getAttribute('data-motion-mode')!=='study')await panel.locator('[data-mode="study"]').click();
   return panel;
 }
 const snapshot=(page,kind)=>page.evaluate(k=>k==='injection'?__phaInjectionMotionTest():__phaEquipmentTest(),kind);
@@ -92,7 +92,7 @@ try{
     await translated.locator('[data-study-input="pitch"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     await page.waitForFunction(()=>{
       const host=document.querySelector('#processEquipmentMotion'),model=host.querySelector('.motion-viewport').getBoundingClientRect(),
-        bar=host.querySelector('.study-viewbar').getBoundingClientRect(),input=host.querySelector('[data-study-input="pitch"]').getBoundingClientRect();
+        bar=host.querySelector('.motion-modes').getBoundingClientRect(),input=host.querySelector('[data-study-input="pitch"]').getBoundingClientRect();
       return bar.top>=0&&Math.abs(bar.bottom-model.top)<2&&model.bottom<input.top&&input.bottom<innerHeight;
     });
     await page.screenshot({path:resolve('output/playwright/equipment-study/extrusion-saw-mobile-en.png'),animations:'disabled'});

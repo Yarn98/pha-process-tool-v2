@@ -39,7 +39,7 @@ try{
   if(kinds.length){
     const context=await browser.newContext({viewport:{width:1280,height:1000},reducedMotion:'reduce',serviceWorkers:'block'}),page=await open(context);
     for(const kind of kinds){
-      const host=await select(page,kind),before=await player(page,kind),toggle=host.locator('[data-trouble="toggle"]'),panel=host.locator('.motion-trouble');
+      const host=await select(page,kind),before=await player(page,kind),toggle=host.locator('[data-mode="trouble"]'),panel=host.locator('.motion-trouble');
       assert.equal(await panel.isVisible(),false);await toggle.click();assert.equal(await panel.isVisible(),true);
       const ids=await panel.locator('[data-trouble-id]').evaluateAll(list=>list.map(node=>node.dataset.troubleId));
       assert.deepEqual(ids,await page.evaluate(kind=>PHAEquipmentTroubleData.forKind(kind).map(item=>item.id),kind));
@@ -74,8 +74,9 @@ try{
   if(shared){
     const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'}),page=await open(context);
     // From the written diagnosis to the machine and back.
-    await page.evaluate(()=>{switchTab('ts');renderTS();});
-    await page.locator('[data-trouble-example="roll-sticking"]').first().click();
+    const kb=await page.evaluate(()=>PHAEquipmentTroubleData.scenarios.find(item=>item.id==='roll-sticking').kb);
+    await page.evaluate(()=>switchTab('ts'));await page.locator(`[data-ts-tree="${kb}"]`).click();
+    await page.locator('#tsDetail [data-trouble-example="roll-sticking"]').click();
     const host=await settled(page,'sheet'),panel=host.locator('.motion-trouble');
     await page.waitForFunction(()=>PHAEquipmentTrouble.getState()?.id==='roll-sticking'&&PHAEquipmentTrouble.getState().open);
     assert.equal(await panel.isVisible(),true);
@@ -85,20 +86,22 @@ try{
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.leverValue!==undefined),true,'focus stays on the lever');
     await page.screenshot({path:resolve(out,'mobile-ko.png')});
     // The study and manual modes take over from an example.
-    await host.locator('[data-eq="manual"]').click();assert.equal((await trouble(page)).open,false);await host.locator('[data-eq="manual"]').click();
-    await host.locator('[data-trouble="toggle"]').click();await panel.locator('[data-trouble="kb"]').click();
-    const kb=await page.evaluate(()=>PHAEquipmentTroubleData.scenarios.find(item=>item.id==='roll-sticking').kb);
-    assert.equal(await page.locator(`[data-ts-open="${kb}"]`).first().isVisible(),true);
-    assert.equal(await page.locator('.ts-kb-item',{has:page.locator(`[data-ts-open="${kb}"]`)}).first().locator('.ts-kb-detail').evaluate(node=>node.open),true);
+    await host.locator('[data-mode="manual"]').click();assert.equal((await trouble(page)).open,false);await host.locator('[data-mode="manual"]').click();
+    await host.locator('[data-mode="trouble"]').click();
+    // A filter left on the symptom page must not hide the entry.
+    await page.evaluate(()=>{document.getElementById('tsSearch').value='zzz';renderTS();});
+    await panel.locator('[data-trouble="kb"]').click();
+    assert.equal(await page.locator(`#tsTree [data-ts-tree="${kb}"]`).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator(`#tsDetail [data-ts-open="${kb}"]`).first().isVisible(),true);
     await context.close();
     checks.push('Diagnosis tab opens the example on its machine and back; phone layout, focus and mode changes hold');
     const plain=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
     const fallback=await open(plain,page=>page.route('**/*-motion.glb*',route=>route.abort())),flat=await select(fallback,'castfilm','fallback');
-    await flat.locator('[data-trouble="toggle"]').click();await flat.locator('[data-trouble="next"]').click();
+    await flat.locator('[data-mode="trouble"]').click();await flat.locator('[data-trouble="next"]').click();
     const state=await trouble(fallback);assert.equal(state.open,true);assert.ok(state.target<1);assert.equal(state.effect,false);
     checks.push('Without 3D the written example still answers its levers');
     const bare=await open(plain,page=>page.route('**/equipment/studio/**',route=>route.abort())),stage=await select(bare,'extrusion');
-    await stage.locator('[data-trouble="toggle"]').click();assert.equal((await trouble(bare)).effect,true);
+    await stage.locator('[data-mode="trouble"]').click();assert.equal((await trouble(bare)).effect,true);
     checks.push('Without the hall images the plain studio keeps the machine and its examples');
     await bare.evaluate(()=>setLanguage('en'));await settled(bare,'extrusion');
     const english=await bare.locator('.tabpage.active .motion-trouble').innerText();assert.doesNotMatch(english,/[가-힣]/);assert.match(english,/Operating levers/i);

@@ -24,10 +24,12 @@ async function images(page){await page.waitForFunction(()=>[...document.querySel
 async function phase(page,value){await page.locator('#tsModelPhase').evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},value);}
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1100},reducedMotion:'reduce',serviceWorkers:'block'}),page=await app(context);
-  assert.equal(await page.locator('.ts-visual-entry').count(),16);
+  assert.equal(await page.locator('#tsTree [data-ts-tree]').count(),16);assert.equal(await page.locator('#tsTree [data-ts-open]').count(),32);assert.equal(await page.locator('.ts-visual-entry').count(),1);
   await page.locator('[data-ts-open="pha-kb-9"]').first().click();await images(page);
   await page.locator('#tsVisualDialog').screenshot({path:resolve(out,'comparison-ko.png')});await close(page);
-  record('16 actual card entry points and click-to-open comparison');
+  assert.deepEqual(await page.evaluate(()=>({...document.activeElement.dataset})),{tsOpen:'pha-kb-9',tsOpenTab:'compare'},'closing returns to the button that opened it');
+  await page.locator('#tsTree [data-ts-open="pha-kb-9"][data-ts-open-tab="model"]').click();await ready(page);assert.equal((await state(page)).tab,'model');await close(page);
+  record('16 symptoms with a direct look and a direct 3D button each');
   for(const entry of data.entries){
     for(const c of entry.cases){
       await open(page,entry.kb_id,'model',c.id);await ready(page);
@@ -73,7 +75,7 @@ try{
   await page.evaluate(()=>setLanguage('en'));
   for(const entry of data.entries){await open(page,entry.kb_id,'flow');assert.ok((await page.locator('.ts-flow-stop').textContent()).includes(kb.find(x=>x.id===entry.kb_id).stop_conditions));assert.equal(await page.locator('#tsVisualClose').textContent(),'Close ×');await close(page);}
   await open(page,'pha-kb-11','compare','thermo-whitening');await images(page);assert.ok((await page.locator('#tsVisualDialog').textContent()).includes('Local whitening during thermoforming'));await page.locator('#tsVisualDialog').screenshot({path:resolve(out,'comparison-en.png')});await close(page);
-  await page.evaluate(()=>setLanguage('ko'));await page.locator('#tsProcessFilter').selectOption('thermoforming');assert.equal(await page.locator('.ts-visual-entry').count(),1);await page.locator('#tsProcessFilter').selectOption('all');await page.locator('#tsSearch').fill('벤트 역류');assert.equal(await page.locator('.ts-visual-entry').count(),1);assert.equal(await page.locator('.ts-kb-detail[open]').count(),1);await page.locator('#tsSearch').fill('');
+  await page.evaluate(()=>setLanguage('ko'));await page.locator('#tsProcessFilter').selectOption('thermoforming');assert.equal(await page.locator('#tsTree [data-ts-tree]').count(),1);await page.locator('#tsProcessFilter').selectOption('all');await page.locator('#tsSearch').fill('벤트 역류');assert.equal(await page.locator('#tsTree [data-ts-tree]').count(),1);assert.equal(await page.locator('#tsDetail .ts-visual-entry [data-ts-open="pha-kb-16"]').first().isVisible(),true);assert.equal(await page.locator('#tsDetail .ts-flowchart').isVisible(),true);await page.locator('#tsSearch').fill('');
   record('All 16 EN action flows, new terminology, KO/EN switching and original filters');
 
   await page.evaluate(()=>{window.tsData.find(x=>x.id==='pha-kb-9').diagnostics+=' changed fixture';});await open(page,'pha-kb-9','flow');assert.equal(await page.locator('.ts-visual-mismatch').count(),1);assert.equal(await page.locator('.ts-flow-stop').count(),0);await close(page);
@@ -102,7 +104,7 @@ try{
   const oc=await browser.newContext({viewport:{width:1280,height:1000},reducedMotion:'reduce'}),op=await app(oc);
   await op.evaluate(()=>localStorage.setItem('ts-visual-retention-fixture','preserve'));
   await op.evaluate(async()=>{await navigator.serviceWorker.ready;});
-  await op.waitForFunction(async()=>{const cache=await caches.open('pha-cache-v44-equipment');const keys=await cache.keys();return keys.some(k=>k.url.includes('thermoforming.glb?v=44'))&&keys.some(k=>k.url.includes('troubleshooting-viewer.js?v=44'));},{},{timeout:60000});
+  await op.waitForFunction(async()=>{const cache=await caches.open('pha-cache-v45-equipment');const keys=await cache.keys();return keys.some(k=>k.url.includes('thermoforming.glb?v=45'))&&keys.some(k=>k.url.includes('troubleshooting-viewer.js?v=45'));},{},{timeout:60000});
   await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await openView(op,'ts');await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await oc.setOffline(true);await op.reload({waitUntil:'domcontentloaded'});await unlock(op);await openView(op,'ts');
   for(const entry of data.entries){await open(op,entry.kb_id,'model');await ready(op);assert.ok((await state(op)).compatible);await close(op);}

@@ -1,7 +1,7 @@
 /* Symptom imagery and explanation, connected to the reviewed KB by stable ID. */
 (() => {
   'use strict';
-  const VERSION='?v=44',data=window.PHATroubleVisualData;
+  const VERSION='?v=45',data=window.PHATroubleVisualData;
   if(!data?.entries?.length)return;
   const entries=new Map(data.entries.map(entry=>[entry.kb_id,entry]));
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -18,7 +18,7 @@
   const asset=path=>path+VERSION;
   const selected=()=>current.entry.cases[current.caseIndex];
   const hasGuide=(entry=current?.entry)=>!!window.PHAVentGuide&&entry?.kb_id===window.PHAVentGuideData?.kb_id;
-  const guideTabs=()=>[...(hasGuide()?[['guide',txt('벤트 가이드','Vent guide')]]:[]),['compare',txt('외관 비교','Comparison')],['model',txt('3D·설비','3D & equipment')],['flow',txt('확인·조치 흐름','Checks & actions')]];
+  const guideTabs=entry=>[...(hasGuide(entry)?[['guide',txt('벤트 가이드','Vent guide')]]:[]),['compare',txt('외관 비교','Comparison')],['model',txt('3D·설비','3D & equipment')],['flow',txt('확인·조치 흐름','Checks & actions')]];
   const stateGroup=(normal=current.normal)=>current.ventModel?current.ventConfig+'_full':((normal?selected().normal:selected().state)+(current.section&&selected().section?'_section':'_full'));
   function poster(normal=false){return 'assets/troubleshooting/'+current.entry.family+'-'+(normal?selected().normal:selected().state)+(current.section&&selected().section?'_section':'_full')+'.webp';}
   function modelPoster(){return current.ventModel?window.PHAVentGuide.poster(current.ventConfig):(current.context?contextPoster():poster(current.normal));}
@@ -29,18 +29,24 @@
   function guideCompatible(){return hasGuide()&&compatible()&&kbItem(current.entry.kb_id).review_version===window.PHAVentGuideData.review_version;}
   function guidePanel(){return guideCompatible()?window.PHAVentGuide.render(locale(),current.ventConfig,current.ventSymptom):`<p class="ts-visual-mismatch" role="status">${txt('벤트 가이드와 점검 자료의 검토 버전이 다릅니다. 최신 자료가 함께 로드된 뒤 확인하세요.','The vent guide and reviewed checks do not match. Load the current resources together before using this guide.')}</p>`;}
   function mediaButton(path,alt,source,type){return `<figure><button type="button" class="ts-image-button" data-ts-zoom="${type}" aria-label="${escape(txt('이미지 확대: ','Enlarge image: ')+alt)}"><img src="${asset(path)}" alt="${escape(alt)}" width="960" height="640"></button><figcaption>${escape(source)}</figcaption></figure>`;}
-  function card(item,lang){
+  // The entry's picture and one button per view, so a look or a 3D model is one press away.
+  function card(item){
     const entry=entries.get(item.id);if(!entry)return '';
-    const ko=lang==='ko',vent=hasGuide(entry);
-    return `<div class="ts-visual-entry"><button type="button" class="ts-thumb" data-ts-open="${escape(item.id)}" aria-label="${escape((ko?'형상 가이드 열기: ':'Open visual guide: ')+(ko?item.symptom_ko:item.symptom))}"><img loading="lazy" decoding="async" src="${asset(vent?window.PHAVentGuide.poster('without_reverse'):entry.thumbnail)}" alt="${escape(vent?(ko?'대기·진공 벤트의 새 개념 모형':'New atmospheric and vacuum vent model'):local(entry.cases[0],'label'))}" width="360" height="240"></button><div><p>${escape(vent?(ko?'두 벤트의 역할 · 역이송 유무 · MI와 조정 가이드':'Two vent roles · reverse-element comparison · MFR and adjustment guidance'):(ko?entry.cases.length+'개 형상 · 정상 비교 · 3D · 확인 순서':entry.cases.length+' visual cases · comparison · 3D · checks'))}</p><button type="button" class="btn ts-open" data-ts-open="${escape(item.id)}">${vent?(ko?'벤트 가이드·3D 보기':'Open vent guide & 3D'):(ko?'형상·해결 순서 보기':'View shapes & actions')} ↗</button><span class="ts-media-label">${ko?'교육용 예시':'Educational examples'}</span></div></div>`;
+    const vent=hasGuide(entry),picture=vent?window.PHAVentGuide.poster('without_reverse'):entry.thumbnail;
+    const alt=vent?txt('대기·진공 벤트의 새 개념 모형','New atmospheric and vacuum vent model'):local(entry.cases[0],'label');
+    const button=(tab,className,content,label='')=>`<button type="button" class="${className}" data-ts-open="${escape(item.id)}" data-ts-open-tab="${tab}"${label}>${content}</button>`;
+    return `<div class="ts-visual-entry">${button(vent?'guide':'compare','ts-thumb',`<img loading="lazy" decoding="async" src="${asset(picture)}" alt="${escape(alt)}" width="360" height="240">`,` aria-label="${escape(txt('형상 가이드 열기: ','Open visual guide: ')+kbField(item,'symptom'))}"`)}<div>
+      <p>${vent?txt('두 벤트의 역할 · 역이송 유무 · MI와 조정 가이드','Two vent roles · reverse-element comparison · MFR and adjustment guidance'):txt(entry.cases.length+'개 형상과 정상 비교','Compared with the reference shape: '+entry.cases.length)} · ${txt('교육용 예시','Educational examples')}</p>
+      <div class="ts-open-row">${guideTabs(entry).filter(([tab])=>tab!=='flow').map(([tab,label])=>button(tab,'btn',label)).join('')}</div></div></div>`;
   }
   function stop(){cancelAnimationFrame(animation);animation=undefined;previousTime=0;if(current)current.playing=false;const button=$('[data-ts-play]');if(button){button.textContent=txt('재생','Play');button.setAttribute('aria-pressed','false');}}
   function dispose(){stop();loadToken++;viewer?.dispose();viewer=undefined;}
   function close(){if(dialog.open)dialog.close();else dispose();}
-  dialog.addEventListener('close',()=>{const id=current?.entry.kb_id;dispose();current=undefined;document.querySelector(`[data-ts-open="${id}"]`)?.focus();});
+  // The page may have been redrawn (language) while the dialog was open, so the opener is found again by its data.
+  dialog.addEventListener('close',()=>{const opener=current?.opener;dispose();current=undefined;if(opener)document.querySelector(opener)?.focus({preventScroll:true});});
   function open(id,options={}){
     const entry=entries.get(id);if(!entry)return;
-    dispose();current={entry,caseIndex:Math.max(0,entry.cases.findIndex(c=>c.id===options.caseId)),tab:options.tab||(hasGuide(entry)?'guide':'compare'),normal:false,section:false,context:false,ventModel:false,ventConfig:'without_reverse',ventSymptom:'particles',phase:.98,playing:false,modelState:'idle',flowStep:0};
+    dispose();current={entry,opener:options.opener,caseIndex:Math.max(0,entry.cases.findIndex(c=>c.id===options.caseId)),tab:options.tab||(hasGuide(entry)?'guide':'compare'),normal:false,section:false,context:false,ventModel:false,ventConfig:'without_reverse',ventSymptom:'particles',phase:.98,playing:false,modelState:'idle',flowStep:0};
     current.section=!!selected().default_section;
     render();if(!dialog.open)dialog.showModal();$('#tsVisualClose').focus();if(current.tab==='model')loadModel();
   }
@@ -175,7 +181,11 @@
     if(event.key==='ArrowRight')index=(index+1)%tabs.length;else if(event.key==='ArrowLeft')index=(index+tabs.length-1)%tabs.length;else if(event.key==='Home')index=0;else if(event.key==='End')index=tabs.length-1;else return;
     event.preventDefault();selectTab(tabs[index],true);
   });
-  document.addEventListener('click',event=>{const button=event.target.closest('[data-ts-open]');if(button)open(button.dataset.tsOpen);});
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-ts-open]');if(!button)return;
+    const {tsOpen,tsOpenTab}=button.dataset,area=button.closest('[id]').id;
+    open(tsOpen,{tab:tsOpenTab,opener:`#${area} [data-ts-open="${tsOpen}"][data-ts-open-tab="${tsOpenTab}"]`});
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>stop());
   window.addEventListener('pha-language-change',()=>{if(current){dispose();render();if(current.tab==='model')loadModel();}});
